@@ -27,7 +27,7 @@
         <a href="."
           ><img class="logo float-left" src="../assets/logo.png" alt="logo" />
           <div class="title float-left">systeminformation</div>
-          <div class="title-version float-left">v6.0.0-rc.1</div>
+          <div class="title-version float-left">v6.0.0-rc.2</div>
         </a>
         <div class="text float-right github">
           <a href="https://github.com/sebhildebrandt/systeminformation">View on Github <i class="fab fa-github"></i></a>
@@ -269,6 +269,7 @@
                       <span class="code">4</span>) - the old GPU family keys no longer exist, so <span class="code">metalVersion</span> was always empty (macOS)
                     </li>
                     <li><span class="code">wifiConnections()</span> connection details are now queried by NetworkManager connection UUID instead of the connection name - fixes wrong data when the name differs from the SSID or contains spaces (Linux, #872)</li>
+                    <li><span class="code">dockerContainers()</span>, <span class="code">dockerImages()</span>, <span class="code">dockerContainerStats()</span> skip failed inspect / stats calls instead of returning broken entries, <span class="code">netIO</span> sums all networks of a container instead of reporting the last one only, <span class="code">dockerAll()</span> no longer hangs on invalid ids</li>
                   </ul>
                   <h4 id="breaking-changes">Breaking Changes</h4>
                   <p><span class="bold">Be aware</span>, that the new version 6.x is <span class="bold">NOT fully backward compatible</span> to version 5.x ...</p>

@@ -91,6 +91,8 @@ For major (breaking) changes - **version 4, 3 and 2** - see end of page.
 
 | Version | Date       | Comment                                                                                             |
 | ------- | ---------- | --------------------------------------------------------------------------------------------------- |
+| 5.33.29 | 2026-11-29 | `dockerContainers()`, `dockerImages()`, `dockerContainerStats()` skip failed calls, fixed netIO       |
+| 5.33.28 | 2026-11-28 | `docs` v6 release candidate 6.0.0-rc.1                                                              |
 | 5.33.27 | 2026-11-28 | `docs` v6 release candidate                                                                         |
 | 5.33.26 | 2026-11-24 | `processes()`, `services()`, `processLoad()` fixed crash (E2BIG) on many processes (linux)          |
 | 5.33.25 | 2026-11-24 | `cpu()` fixed AMD base frequency matching, added new AMD CPUs, fixed exec options (pkg)             |

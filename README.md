@@ -47,7 +47,7 @@ who contributed to this project!
 If you want to test the new version 6.0 (currently release candidate), you can install it this way:
 
 ```bash
-npm i systeminformation@6.0.0-rc.1
+npm i systeminformation@6.0.0-rc.2
 ```
 
 ### Breaking changes
@@ -83,7 +83,7 @@ npm run ci      # for the whole test run
 npm run test    # for testing individual functions
 ```
 
-Thank you for testing and reporting! Please report any issue with the prefix "v6.rc.1: "
+Thank you for testing and reporting! Please report any issue with the prefix "v6.rc.2: "
 
 ## Please support this project ... ☕️
 
