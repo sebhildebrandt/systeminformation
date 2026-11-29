@@ -50,12 +50,12 @@
                   I unfortunately was getting unexpected warnings on other platforms. So I decided to drop this optional dependency for macOS - so by default,
                   you will not get correct values.</p>
 
-                <p>But if you need to detect macOS temperature just run the following additional installation command. Wether you have Intel or Apple Silicon machines, install one of the following packages:</p>
+                <p>But if you need to detect macOS temperature just run the following additional installation command. Whether you have Intel or Apple Silicon machines, install one of the following packages:</p>
 
                 <pre>$ npm install osx-temperature-sensor      # deprecated - for intel based machines</pre>
                 <pre>$ npm install macos-temperature-sensor    # for apple silicon machines</pre>
 
-                <p>systeminformation will then detect this additional library and return the temperature when calling systeminformations standard function <span class="code">cpuTemperature()</span>. On Apple Silicon machines <span class="code">macos-temperature-sensor</span> also enables the GPU temperature (<span class="code">temperatureGpu</span>) in the <span class="code">graphics()</span> controllers.</p>
+                <p>systeminformation will then detect this additional library and return the temperature when calling systeminformation's standard function <span class="code">cpuTemperature()</span>. On Apple Silicon machines <span class="code">macos-temperature-sensor</span> also enables the GPU temperature (<span class="code">temperatureGpu</span>) in the <span class="code">graphics()</span> controllers.</p>
 
                 <h4>Windows Temperature, Battery, ...</h4>
 
@@ -90,7 +90,7 @@
                 <p>If you discover empty or incorrect values, please keep in mind that some underlying commands need to be run under admin privileges. So if you run your scripts as normal users, not all system information values can be determined. For linux this is e.g. the case for `memLayout()`, advances `system()`, `bios()`, `baseboard()`, `cpu()`information, S.M.A.R.T. status and others... </p>
 
                 <h4>Encoding issues - Windows</h4>
-                <p>I now reimplemented all windows functions to avoid encoding problems (special chacarters). And as Windows 11 also dropped <span class="code">wmic</span> support, I had to move completely to <span class="code">powershell</span>. Be sure that powershell version 5+ is installed on your machine. On older Windows versions (7, 8) you might still see encoding problems due to the old powershell version.</p>
+                <p>I now reimplemented all windows functions to avoid encoding problems (special characters). And as Windows 11 also dropped <span class="code">wmic</span> support, I had to move completely to <span class="code">powershell</span>. Be sure that powershell version 5+ is installed on your machine. On older Windows versions (7, 8) you might still see encoding problems due to the old powershell version.</p>
 
                 <h4>Finding New Issues</h4>
                 <p>If you still have problems, please feel free to open an issue on our <a href="https://github.com/sebhildebrandt/systeminformation/issues">github page</a></p>

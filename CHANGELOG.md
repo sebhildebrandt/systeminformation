@@ -68,7 +68,7 @@ and adapt your own code to be again compatible to the new version 5.
 - `memLayout()`: extended manufacturer list (decoding)
 - `memLayout()`: added ECC flag
 - `osInfo()`: better fqdn (win)
-- `osinfo()`: added hypervizor if hyper-v is enabled (win only)
+- `osinfo()`: added hypervisor if hyper-v is enabled (win only)
 - `osInfo()`: added remoteSession (win only)
 - `system()`: better Raspberry PI detection
 - `system()`: added virtual and virtualHost (if system is virtual instance)
@@ -82,7 +82,7 @@ and adapt your own code to be again compatible to the new version 5.
 
 If you want to see all function results on your machine, please head over to
 [Testing section](https://systeminformation.io/tests.html). We implemented a
-tiny test suite where you can easily go through all functions and test resuls on
+tiny test suite where you can easily go through all functions and test results on
 your machine without coding.
 
 For major (breaking) changes - **version 4, 3 and 2** - see end of page.
@@ -105,7 +105,7 @@ For major (breaking) changes - **version 4, 3 and 2** - see end of page.
 | 5.33.18 | 2026-10-28 | `fsSize()` fixed uncaught TypeError on non-string drive (linux, macOS, bsd)                         |
 | 5.33.17 | 2026-10-28 | `inetChecksite()` fixed unhandled rejection on invalid URLs                                         |
 | 5.33.16 | 2026-10-19 | `utils()` sanitizeShellString extended (windows)                                                    |
-| 5.33.15 | 2026-09-30 | `system()` updated Mac 2026 mopdel numbers (mac OS)                                                 |
+| 5.33.15 | 2026-09-30 | `system()` updated Mac 2026 model numbers (mac OS)                                                 |
 | 5.33.14 | 2026-09-28 | `networkStats()` prevent path traversal via interface name (linux)                                  |
 | 5.33.13 | 2026-09-20 | `networkStats()` fix prototype pollution, `mamLayout()` fix clock speed reading                     |
 | 5.33.12 | 2026-09-18 | `fsSize()` strict drive letter whitelist (windows)                                                  |
@@ -117,27 +117,27 @@ For major (breaking) changes - **version 4, 3 and 2** - see end of page.
 | 5.33.6  | 2026-08-29 | `audio()` fallback to ALSA (/proc/asound) (linux)                                                   |
 | 5.33.5  | 2026-08-27 | `osInfo()` updated macOS detection - Golden Gate (macOS)                                            |
 | 5.33.4  | 2026-08-26 | `diskLayout()` fix - serial number (windows)                                                        |
-| 5.33.3  | 2026-08-25 | relase versiopn 6 first beta                                                                        |
+| 5.33.3  | 2026-08-25 | release version 6 first beta                                                                        |
 | 5.33.2  | 2026-07-24 | `powerShellStart()` fix - deadlock (windows)                                                        |
 | 5.33.1  | 2026-07-23 | `networkStats()` fix - changes underlying command (windows)                                         |
 | 5.33.0  | 2026-07-20 | `dockerContainers()` added status (healthy, ..)                                                     |
 | 5.32.0  | 2026-07-17 | fixes for #764, #853, #855, #866, #888, #940, #997, code refactoring                                |
 | 5.31.17 | 2026-07-13 | `fsSize()` fixed parsing - spaces (linux)                                                           |
 | 5.31.16 | 2026-07-10 | `currentLoad` changed calculation (windows)                                                         |
-| 5.31.15 | 2026-07-08 | code refacroting, hardening                                                                         |
-| 5.31.14 | 2026-07-07 | `diskLayout()` fix USB drives fallbask (macOS)                                                      |
-| 5.31.13 | 2026-07-05 | `baseboard()` fix latest Mac itentifier keys (macOS)                                                |
-| 5.31.12 | 2026-07-03 | `cpuTemperature()` fix parsing improvments cpuThermal (linux)                                       |
+| 5.31.15 | 2026-07-08 | code refactoring, hardening                                                                         |
+| 5.31.14 | 2026-07-07 | `diskLayout()` fix USB drives fallback (macOS)                                                      |
+| 5.31.13 | 2026-07-05 | `baseboard()` fix latest Mac identifier keys (macOS)                                                |
+| 5.31.12 | 2026-07-03 | `cpuTemperature()` fix parsing improvements cpuThermal (linux)                                       |
 | 5.31.11 | 2026-06-25 | `graphics()` fix vram parsing with correct units (linux)                                            |
-| 5.31.10 | 2026-06-24 | `memory()` fix acive mem (macOS)                                                                    |
+| 5.31.10 | 2026-06-24 | `memory()` fix active mem (macOS)                                                                    |
 | 5.31.9  | 2026-06-22 | `baseboard()` fix parsing (macOS)                                                                   |
 | 5.31.8  | 2026-06-21 | `cpu()` fix efficiency cores detection (macOS > M5)                                                 |
 | 5.31.7  | 2026-05-29 | `networkInterfaces()` fix unsanitized command (linux)                                               |
 | 5.31.6  | 2026-05-07 | `networkInterfaces()` fix unsanitized command (linux)                                               |
 | 5.31.5  | 2026-03-19 | `netStats()` netstat command adaption (mac OS)                                                      |
 | 5.31.4  | 2026-03-09 | `diskLayout()` USB tahoe compatibility (mac OS)                                                     |
-| 5.31.3  | 2026-03-04 | `system()` updated Mac 2026 mopdel numbers (mac OS)                                                 |
-| 5.31.2  | 2026-03-03 | `system()` updated Mac mopdel numbers (mac OS)                                                      |
+| 5.31.3  | 2026-03-04 | `system()` updated Mac 2026 model numbers (mac OS)                                                 |
+| 5.31.2  | 2026-03-03 | `system()` updated Mac model numbers (mac OS)                                                      |
 | 5.31.1  | 2026-02-17 | `docs` updated (security advisory)                                                                  |
 | 5.31.0  | 2026-02-15 | `diskLayout()` added smartmontools support (macOS), `versions()` command injection issue (linux)    |
 | 5.30.8  | 2026-02-14 | `wifiNetworks()` fixed CWE-78 command injection issue (linux)                                       |
@@ -161,7 +161,7 @@ For major (breaking) changes - **version 4, 3 and 2** - see end of page.
 | 5.28.3  | 2025-12-28 | `processes()`, `processLoad()` fix command line parsing (windows)                                   |
 | 5.28.2  | 2025-12-27 | `networkConnections()` fix missing PIDs ss command (linux)                                          |
 | 5.28.1  | 2025-12-26 | `networkInterface()` fix secondary and link-local ip (linux, macOS)                                 |
-| 5.28.0  | 2025-12-25 | `cpuTemperature()` added suppurt for macos-temperature-sensor (macOS)                               |
+| 5.28.0  | 2025-12-25 | `cpuTemperature()` added support for macos-temperature-sensor (macOS)                               |
 | 5.27.17 | 2025-12-24 | `graphics()` fix nvidia-smi candidateDir (windows)                                                  |
 | 5.27.16 | 2025-12-23 | `cpuTemperature()` fix sensors parsing AMD (linux)                                                  |
 | 5.27.15 | 2025-12-22 | Updated docs                                                                                        |
@@ -193,7 +193,7 @@ For major (breaking) changes - **version 4, 3 and 2** - see end of page.
 | 5.25.4  | 2025-01-06 | `versions()` improved powerShell parsing (windows)                                                  |
 | 5.25.3  | 2025-01-05 | `memLayout()` improved speed parsing (windows)                                                      |
 | 5.25.2  | 2025-01-05 | `battery()` improved serial and model parsing (macOS)                                               |
-| 5.25.1  | 2025-01-05 | `cpuCurrentSpeed()` Deno CPU speed workarround (linux)                                              |
+| 5.25.1  | 2025-01-05 | `cpuCurrentSpeed()` Deno CPU speed workaround (linux)                                              |
 | 5.25.0  | 2025-01-05 | `versions()` added homebrew                                                                         |
 | 5.24.9  | 2025-01-04 | `checkWebsite()` reestablished certificate validation                                               |
 | 5.24.9  | 2025-01-04 | `checkWebsite()` reestablished certificate validation                                               |
@@ -214,9 +214,9 @@ For major (breaking) changes - **version 4, 3 and 2** - see end of page.
 | 5.23.20 | 2024-12-24 | `cpu()` fix timeout                                                                                 |
 | 5.23.19 | 2024-12-24 | `cpu()` refactored using internal node functions                                                    |
 | 5.23.18 | 2024-12-24 | `cpu()` Handle RISC-V CPU Manufacturer and Brand                                                    |
-| 5.23.17 | 2024-12-23 | `wifiConnections()` refactored - Sequoia compatibel (macOS)                                         |
+| 5.23.17 | 2024-12-23 | `wifiConnections()` refactored - Sequoia compatible (macOS)                                         |
 | 5.23.16 | 2024-12-22 | `networkConnections()` refactored PID parsing (macOS)                                               |
-| 5.23.15 | 2024-12-21 | `users()`, `wifiNetworks()` fixed parsing (macOS Seguoia)                                           |
+| 5.23.15 | 2024-12-21 | `users()`, `wifiNetworks()` fixed parsing (macOS Sequoia)                                           |
 | 5.23.14 | 2024-12-18 | `chassis()` new chassis detection (macOS)                                                           |
 | 5.23.13 | 2024-12-14 | `wifiConnections()` improved BSSID parsing (windows)                                                |
 | 5.23.12 | 2024-12-13 | `networkConnections()` fixed wrong PID parsing (macOS)                                              |
@@ -242,7 +242,7 @@ For major (breaking) changes - **version 4, 3 and 2** - see end of page.
 | 5.22.4  | 2024-03-16 | `uuid()` improved parsing machine id (linux)                                                        |
 | 5.22.3  | 2024-03-15 | `chassis()` improved parsing memory bank (windows)                                                  |
 | 5.22.2  | 2024-03-14 | `chassis()` type, assetTag, sku improved parsing (macOS)                                            |
-| 5.22.1  | 2024-03-12 | `wifiConnections()` patch for macOS Sonome 14.4 (macOS)                                             |
+| 5.22.1  | 2024-03-12 | `wifiConnections()` patch for macOS Sonoma 14.4 (macOS)                                             |
 | 5.22.0  | 2024-02-18 | `wifiConnections()` added signal quality attribute                                                  |
 | 5.21.25 | 2024-02-17 | `wifiConnections()` fixed signal strength (windows)                                                 |
 | 5.21.24 | 2024-01-21 | `osInfo()` improved release version parsing (linux)                                                 |
@@ -270,7 +270,7 @@ For major (breaking) changes - **version 4, 3 and 2** - see end of page.
 | 5.21.2  | 2023-08-30 | `cpuTemperature()` improved parsing for AMD (linux)                                                 |
 | 5.21.1  | 2023-08-28 | `graphics()` subVendor fix (linux)                                                                  |
 | 5.21.0  | 2023-08-28 | `graphics()` added subVendor (linux) `memLayout()` DDR5 detection (windows)                         |
-| 5.20.0  | 2023-08-25 | `mem()` added writenack and dirty (linux)                                                           |
+| 5.20.0  | 2023-08-25 | `mem()` added writeback and dirty (linux)                                                           |
 | 5.19.1  | 2023-08-23 | `wifiNetworks()` improved SSID parsing (macOS)                                                      |
 | 5.19.0  | 2023-08-22 | `currentLoad()` added steal and guest time (linux)                                                  |
 | 5.18.15 | 2023-08-10 | `npm` command extended                                                                              |
@@ -346,7 +346,7 @@ For major (breaking) changes - **version 4, 3 and 2** - see end of page.
 | 5.12.2  | 2022-08-01 | `services()` Ubuntu 22.04 fix                                                                       |
 | 5.12.1  | 2022-07-14 | `cpuTemperature()` Apple Silicon support (see docs)                                                 |
 | 5.12.0  | 2022-07-12 | `cpu()` added performance and efficiency cores (linux)                                              |
-| 5.11.26 | 2022-07-12 | `cpu()` fix iussue parsing physical cores (linux)                                                   |
+| 5.11.26 | 2022-07-12 | `cpu()` fix issue parsing physical cores (linux)                                                   |
 | 5.11.25 | 2022-07-11 | `fsSize()` fix issue filtering (linux)                                                              |
 | 5.11.24 | 2022-07-10 | `fsSize()` fix parsing linux (df)                                                                   |
 | 5.11.23 | 2022-07-09 | `fsSize()` fixes (linux), `baseboard()` fix (windows), `cpuTemperatur()` fix linux                  |
@@ -392,7 +392,7 @@ For major (breaking) changes - **version 4, 3 and 2** - see end of page.
 | 5.9.10  | 2021-11-11 | `powerShell` transition from `wmic` (windows)                                                       |
 | 5.9.9   | 2021-10-27 | `graphics()` fixed screen resolution issue (windows)                                                |
 | 5.9.8   | 2021-10-22 | `wmic` fixed code page issues (windows)                                                             |
-| 5.9.7   | 2021-10-09 | `battery()` fixed typo seperator (windows)                                                          |
+| 5.9.7   | 2021-10-09 | `battery()` fixed typo separator (windows)                                                          |
 | 5.9.6   | 2021-10-08 | `system()` fixed virtual on WSL2                                                                    |
 | 5.9.5   | 2021-10-08 | `battery()` fixed isCharging (windows)                                                              |
 | 5.9.4   | 2021-09-23 | `processes()` fixed memVsz, Memrss (macOS M1)                                                       |
@@ -424,7 +424,7 @@ For major (breaking) changes - **version 4, 3 and 2** - see end of page.
 | 5.7.3   | 2021-05-26 | `osInfo()` improved UEFI detection (windows)                                                        |
 | 5.7.2   | 2021-05-24 | `system()` virtual detection improvement                                                            |
 | 5.7.1   | 2021-05-20 | `graphics()` Check for qwMemorySize on Windows                                                      |
-| 5.7.0   | 2021-05-20 | `diskLayout()` added smartdata for win (if istalled)                                                |
+| 5.7.0   | 2021-05-20 | `diskLayout()` added smartdata for win (if installed)                                                |
 | 5.6.22  | 2021-05-18 | `diskLayout()` fixed to small buffer smartdata (linux)                                              |
 | 5.6.21  | 2021-05-14 | `graphics()` fixed dual gpu issue (macOS)                                                           |
 | 5.6.20  | 2021-05-07 | `system()` fixed vm detection (linux)                                                               |
@@ -484,7 +484,7 @@ For major (breaking) changes - **version 4, 3 and 2** - see end of page.
 | 4.34.7  | 2021-01-13 | `services()` improved service discovery (linux)                                                     |
 | 4.34.6  | 2021-01-12 | `networkInterfaces()` catch errors                                                                  |
 | 4.34.5  | 2021-01-07 | `networkInterfaceDefault()` fixed CMD popup (windows)                                               |
-| 4.34.4  | 2021-01-06 | `system()` fixed vitrual catch error                                                                |
+| 4.34.4  | 2021-01-06 | `system()` fixed virtual catch error                                                                |
 | 4.34.3  | 2021-01-06 | `graphics()` fixed non nvidia-smi controllers (win)                                                 |
 | 4.34.2  | 2021-01-05 | `system()` uuid lowercase as in uuid()                                                              |
 | 4.34.1  | 2021-01-05 | `graphics()` nvidia-smi detection improved                                                          |
@@ -500,7 +500,7 @@ For major (breaking) changes - **version 4, 3 and 2** - see end of page.
 | 4.33.0  | 2020-12-21 | `graphics()` nvidia-smi support (linux, windows)                                                    |
 | 4.32.0  | 2020-12-14 | `graphics()` clinfo support (linux)                                                                 |
 | 4.31.2  | 2020-12-14 | `graphics()` Windows 7 Graphics Fixes (Multi Monitor)                                               |
-| 4.31.1  | 2020-12-11 | `inetLatency()` command injection vulnaribility fix                                                 |
+| 4.31.1  | 2020-12-11 | `inetLatency()` command injection vulnerability fix                                                 |
 | 4.31.0  | 2020-12-06 | `osInfo()` added FQDN                                                                               |
 | 4.30.11 | 2020-12-02 | `cpu()` bug fix speed parsing                                                                       |
 | 4.30.10 | 2020-12-01 | `cpu()` handled speed parsing error (Apple Silicon)                                                 |
@@ -658,7 +658,7 @@ For major (breaking) changes - **version 4, 3 and 2** - see end of page.
 | 4.1.2   | 2019-03-23 | updated docs                                                                                        |
 | 4.1.1   | 2019-03-13 | updated typescript typings                                                                          |
 | 4.1.0   | 2019-03-13 | `versions()` added pip, pip3                                                                        |
-| 4.0.16  | 2019-03-12 | Happy birthday - 5th aniversary                                                                     |
+| 4.0.16  | 2019-03-12 | Happy birthday - 5th anniversary                                                                     |
 | 4.0.15  | 2019-03-02 | `versions()` added java, python3, optimized gcc                                                     |
 | 4.0.14  | 2019-03-01 | updated typescript typings                                                                          |
 | 4.0.13  | 2019-03-01 | `diskLayout()` added device (/dev/sda...) linux, mac                                                |
@@ -692,7 +692,7 @@ For major (breaking) changes - **version 4, 3 and 2** - see end of page.
 | 3.51.1  | 2018-11-26 | `processLoad()` bugfix windows                                                                      |
 | 3.51.0  | 2018-11-25 | `processLoad()` added for windows                                                                   |
 | 3.50.3  | 2018-11-25 | `processLoad()`, `services()` fixed cpu data (linux)                                                |
-| 3.50.2  | 2018-11-23 | network mac adresses: ip support fix                                                                |
+| 3.50.2  | 2018-11-23 | network mac addresses: ip support fix                                                                |
 | 3.50.1  | 2018-11-23 | `services()` added possibility to specify ALL services "*" for win                                  |
 | 3.50.0  | 2018-11-23 | `services()` added possibility to specify ALL services "*" for linux                                |
 | 3.49.4  | 2018-11-21 | `battery()` timeremaining optimization (linux) thanks to Jorai Rijsdijk                             |
@@ -715,7 +715,7 @@ For major (breaking) changes - **version 4, 3 and 2** - see end of page.
 | 3.45.5  | 2018-09-07 | `diskLayout()` tiny bug S.M.A.R.T status windows                                                    |
 | 3.45.4  | 2018-09-06 | added icon to README.md                                                                             |
 | 3.45.3  | 2018-09-06 | `diskLayout()` optimized media type detection (HD, SSD) on Windows                                  |
-| 3.45.2  | 2018-09-05 | updated imags shields icons                                                                         |
+| 3.45.2  | 2018-09-05 | updated images shields icons                                                                         |
 | 3.45.1  | 2018-09-05 | updated documentation                                                                               |
 | 3.45.0  | 2018-09-04 | `diskLayout()` added smartStatus                                                                    |
 | 3.44.2  | 2018-08-28 | added code quality badges                                                                           |
@@ -913,7 +913,7 @@ version 3.x ...
 - `cpuCurrentspeed`: now returns an object with current minimal, maximal and
   average CPU frequencies of all cores.
 - `mem`: now supports also newer versions of `free` (Version 3.3.10 and above);
-  extended information `avaliable` (potentially available memory)
+  extended information `available` (potentially available memory)
 - `fsStats`: added information sum bytes read + write (tx) and sum transfer
   rate/sec (tx_sec)
 - `networkInterfaces`: now providing one more detail: internal - true if this is
@@ -969,7 +969,7 @@ Bug Fixes / improvements
 - bugfix `disksIO` - on OSX read and write got mixed up
 - several bug fixes (like assess errors in `cpuCurrentspeed`, potentially
   incorrect results in `users`, ...)
-- testet on even more platforms and linux distributions
+- tested on even more platforms and linux distributions
 
 **Be aware**, that the new version 3.x is **NOT fully backward compatible** to
 version 2.x ...
@@ -1015,7 +1015,7 @@ Function Changes
 - `cpu_temperature`/`cpuTemperature`: new result `max` which returns max
   temperature of all cores
 - `cpu_currentspeed`/`cpuCurrentspeed`: now in GHz
-- `cpu`: splitted `manufacturer` (e.g. Intel) and `brand` (e.g. Core 2 Duo)
+- `cpu`: split `manufacturer` (e.g. Intel) and `brand` (e.g. Core 2 Duo)
 - `network_speed`/`networkStats`: now better support for OS X (also support for
   `operstate`)
 - `network_speed`/`networkStats`: overall received and transferred bytes (rx,

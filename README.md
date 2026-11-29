@@ -39,7 +39,7 @@ who contributed to this project!
 
 > 🏆🏆🏆 We're proud to have just released the first release candidate of the new version 6 of systeminformation.
 > Version 6 of this package (written completely in TypeScript) is
-> comming with a lot of new features and improvements. We also cleaned up the API so
+> coming with a lot of new features and improvements. We also cleaned up the API so
 > there will also be some breaking changes.
 >
 > **Thanks to everyone testing this new version!**
@@ -93,13 +93,13 @@ Currently I am working very hard on the next **new version 6.0** completely
 rewritten in TypeScript and with a lot of new features. Any support is highly
 appreciated - [Buy me a coffee](https://www.buymeacoffee.com/systeminfo)... ☕️
 
-**Your contribution** make it possible for me to keep working on this project,
+**Your contribution** makes it possible for me to keep working on this project,
 add new features and support more platforms. Thank you in advance!
 
 ## Node.js ✅, Bun ✅ and Deno ✅
 
 I tested this library with Node.js, Bun and Deno (V2.x) with no issues. There
-was only one problem on Denos side in version <= 2.1.4: os.freemem() pollyfill
+was only one problem on Deno's side in version <= 2.1.4: os.freemem() polyfill
 was not correct but this is now fixed with Deno >= 2.1.5.
 
 **Attention**: This library is supposed to be used as a backend/server-side
@@ -207,12 +207,12 @@ si.cpu()
 
 (last 7 major and minor version releases)
 
-- Version 5.33.0: `dockerContainer()` added status (healtthy, ...)
+- Version 5.33.0: `dockerContainer()` added status (healthy, ...)
 - Version 5.32.0: `graphics()` added temperature values (macOS), `dockerContainers()` added labels
 - Version 5.31.0: `diskLayout()` added smartmontools support (macOS)
 - Version 5.30.0: `processes()` added user (windows) - needed to be reverted
 - Version 5.29.0: `osInfo()` added OS code name (windows)
-- Version 5.28.0: `cpuTemperature()` added suppurt for macos-temperature-sensor (macOS)
+- Version 5.28.0: `cpuTemperature()` added support for macos-temperature-sensor (macOS)
 - Version 5.27.0: `mem()` added reclaimable memory
 - Version 5.26.0: `getStatic()`, `getAll()` added usb, audio, bluetooth, printer
 - Version 5.25.0: `versions()` added homebrew
@@ -1070,7 +1070,7 @@ $ npm install macos-temperature-sensor --save
 ```
 
 `systeminformation` will then detect this additional library and return the
-temperature when calling systeminformations standard function `cpuTemperature()`.
+temperature when calling systeminformation's standard function `cpuTemperature()`.
 On Apple Silicon machines `macos-temperature-sensor` also enables the GPU
 temperature (`temperatureGpu`) in the `graphics()` controllers
 
@@ -1097,7 +1097,7 @@ running `sudo apt-get install smartmontools`
 #### Windows Encoding Issues
 
 I now reimplemented all windows functions to avoid encoding problems (special
-chacarters). And as Windows 11 now dropped `wmic` support, I had to move
+characters). And as Windows 11 now dropped `wmic` support, I had to move
 completely to `powershell`. Be sure that powershell version 5+ is installed on
 your machine. On older Windows versions (7, 8) you might still see encoding
 problems due to the old powershell version.
