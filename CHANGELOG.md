@@ -92,7 +92,7 @@ For major (breaking) changes - **version 4, 3 and 2** - see end of page.
 | Version | Date       | Comment                                                                                             |
 | ------- | ---------- | --------------------------------------------------------------------------------------------------- |
 | 5.33.30 | 2026-11-29 | `system()` fixed VM detection on bare metal KVM hosts (linux)                                       |
-| 5.33.29 | 2026-11-29 | `dockerContainers()`, `dockerImages()`, `dockerContainerStats()` skip failed calls, fixed netIO       |
+| 5.33.29 | 2026-11-29 | `dockerContainers()`, `dockerImages()`, `dockerContainerStats()` skip failed calls, fixed netIO     |
 | 5.33.28 | 2026-11-28 | `docs` v6 release candidate 6.0.0-rc.1                                                              |
 | 5.33.27 | 2026-11-28 | `docs` v6 release candidate                                                                         |
 | 5.33.26 | 2026-11-24 | `processes()`, `services()`, `processLoad()` fixed crash (E2BIG) on many processes (linux)          |
@@ -106,7 +106,7 @@ For major (breaking) changes - **version 4, 3 and 2** - see end of page.
 | 5.33.18 | 2026-10-28 | `fsSize()` fixed uncaught TypeError on non-string drive (linux, macOS, bsd)                         |
 | 5.33.17 | 2026-10-28 | `inetChecksite()` fixed unhandled rejection on invalid URLs                                         |
 | 5.33.16 | 2026-10-19 | `utils()` sanitizeShellString extended (windows)                                                    |
-| 5.33.15 | 2026-09-30 | `system()` updated Mac 2026 model numbers (mac OS)                                                 |
+| 5.33.15 | 2026-09-30 | `system()` updated Mac 2026 model numbers (mac OS)                                                  |
 | 5.33.14 | 2026-09-28 | `networkStats()` prevent path traversal via interface name (linux)                                  |
 | 5.33.13 | 2026-09-20 | `networkStats()` fix prototype pollution, `mamLayout()` fix clock speed reading                     |
 | 5.33.12 | 2026-09-18 | `fsSize()` strict drive letter whitelist (windows)                                                  |
@@ -128,17 +128,17 @@ For major (breaking) changes - **version 4, 3 and 2** - see end of page.
 | 5.31.15 | 2026-07-08 | code refactoring, hardening                                                                         |
 | 5.31.14 | 2026-07-07 | `diskLayout()` fix USB drives fallback (macOS)                                                      |
 | 5.31.13 | 2026-07-05 | `baseboard()` fix latest Mac identifier keys (macOS)                                                |
-| 5.31.12 | 2026-07-03 | `cpuTemperature()` fix parsing improvements cpuThermal (linux)                                       |
+| 5.31.12 | 2026-07-03 | `cpuTemperature()` fix parsing improvements cpuThermal (linux)                                      |
 | 5.31.11 | 2026-06-25 | `graphics()` fix vram parsing with correct units (linux)                                            |
-| 5.31.10 | 2026-06-24 | `memory()` fix active mem (macOS)                                                                    |
+| 5.31.10 | 2026-06-24 | `memory()` fix active mem (macOS)                                                                   |
 | 5.31.9  | 2026-06-22 | `baseboard()` fix parsing (macOS)                                                                   |
 | 5.31.8  | 2026-06-21 | `cpu()` fix efficiency cores detection (macOS > M5)                                                 |
 | 5.31.7  | 2026-05-29 | `networkInterfaces()` fix unsanitized command (linux)                                               |
 | 5.31.6  | 2026-05-07 | `networkInterfaces()` fix unsanitized command (linux)                                               |
 | 5.31.5  | 2026-03-19 | `netStats()` netstat command adaption (mac OS)                                                      |
 | 5.31.4  | 2026-03-09 | `diskLayout()` USB tahoe compatibility (mac OS)                                                     |
-| 5.31.3  | 2026-03-04 | `system()` updated Mac 2026 model numbers (mac OS)                                                 |
-| 5.31.2  | 2026-03-03 | `system()` updated Mac model numbers (mac OS)                                                      |
+| 5.31.3  | 2026-03-04 | `system()` updated Mac 2026 model numbers (mac OS)                                                  |
+| 5.31.2  | 2026-03-03 | `system()` updated Mac model numbers (mac OS)                                                       |
 | 5.31.1  | 2026-02-17 | `docs` updated (security advisory)                                                                  |
 | 5.31.0  | 2026-02-15 | `diskLayout()` added smartmontools support (macOS), `versions()` command injection issue (linux)    |
 | 5.30.8  | 2026-02-14 | `wifiNetworks()` fixed CWE-78 command injection issue (linux)                                       |
@@ -194,7 +194,7 @@ For major (breaking) changes - **version 4, 3 and 2** - see end of page.
 | 5.25.4  | 2025-01-06 | `versions()` improved powerShell parsing (windows)                                                  |
 | 5.25.3  | 2025-01-05 | `memLayout()` improved speed parsing (windows)                                                      |
 | 5.25.2  | 2025-01-05 | `battery()` improved serial and model parsing (macOS)                                               |
-| 5.25.1  | 2025-01-05 | `cpuCurrentSpeed()` Deno CPU speed workaround (linux)                                              |
+| 5.25.1  | 2025-01-05 | `cpuCurrentSpeed()` Deno CPU speed workaround (linux)                                               |
 | 5.25.0  | 2025-01-05 | `versions()` added homebrew                                                                         |
 | 5.24.9  | 2025-01-04 | `checkWebsite()` reestablished certificate validation                                               |
 | 5.24.9  | 2025-01-04 | `checkWebsite()` reestablished certificate validation                                               |
@@ -347,7 +347,7 @@ For major (breaking) changes - **version 4, 3 and 2** - see end of page.
 | 5.12.2  | 2022-08-01 | `services()` Ubuntu 22.04 fix                                                                       |
 | 5.12.1  | 2022-07-14 | `cpuTemperature()` Apple Silicon support (see docs)                                                 |
 | 5.12.0  | 2022-07-12 | `cpu()` added performance and efficiency cores (linux)                                              |
-| 5.11.26 | 2022-07-12 | `cpu()` fix issue parsing physical cores (linux)                                                   |
+| 5.11.26 | 2022-07-12 | `cpu()` fix issue parsing physical cores (linux)                                                    |
 | 5.11.25 | 2022-07-11 | `fsSize()` fix issue filtering (linux)                                                              |
 | 5.11.24 | 2022-07-10 | `fsSize()` fix parsing linux (df)                                                                   |
 | 5.11.23 | 2022-07-09 | `fsSize()` fixes (linux), `baseboard()` fix (windows), `cpuTemperatur()` fix linux                  |
@@ -425,7 +425,7 @@ For major (breaking) changes - **version 4, 3 and 2** - see end of page.
 | 5.7.3   | 2021-05-26 | `osInfo()` improved UEFI detection (windows)                                                        |
 | 5.7.2   | 2021-05-24 | `system()` virtual detection improvement                                                            |
 | 5.7.1   | 2021-05-20 | `graphics()` Check for qwMemorySize on Windows                                                      |
-| 5.7.0   | 2021-05-20 | `diskLayout()` added smartdata for win (if installed)                                                |
+| 5.7.0   | 2021-05-20 | `diskLayout()` added smartdata for win (if installed)                                               |
 | 5.6.22  | 2021-05-18 | `diskLayout()` fixed to small buffer smartdata (linux)                                              |
 | 5.6.21  | 2021-05-14 | `graphics()` fixed dual gpu issue (macOS)                                                           |
 | 5.6.20  | 2021-05-07 | `system()` fixed vm detection (linux)                                                               |
@@ -659,7 +659,7 @@ For major (breaking) changes - **version 4, 3 and 2** - see end of page.
 | 4.1.2   | 2019-03-23 | updated docs                                                                                        |
 | 4.1.1   | 2019-03-13 | updated typescript typings                                                                          |
 | 4.1.0   | 2019-03-13 | `versions()` added pip, pip3                                                                        |
-| 4.0.16  | 2019-03-12 | Happy birthday - 5th anniversary                                                                     |
+| 4.0.16  | 2019-03-12 | Happy birthday - 5th anniversary                                                                    |
 | 4.0.15  | 2019-03-02 | `versions()` added java, python3, optimized gcc                                                     |
 | 4.0.14  | 2019-03-01 | updated typescript typings                                                                          |
 | 4.0.13  | 2019-03-01 | `diskLayout()` added device (/dev/sda...) linux, mac                                                |
@@ -693,7 +693,7 @@ For major (breaking) changes - **version 4, 3 and 2** - see end of page.
 | 3.51.1  | 2018-11-26 | `processLoad()` bugfix windows                                                                      |
 | 3.51.0  | 2018-11-25 | `processLoad()` added for windows                                                                   |
 | 3.50.3  | 2018-11-25 | `processLoad()`, `services()` fixed cpu data (linux)                                                |
-| 3.50.2  | 2018-11-23 | network mac addresses: ip support fix                                                                |
+| 3.50.2  | 2018-11-23 | network mac addresses: ip support fix                                                               |
 | 3.50.1  | 2018-11-23 | `services()` added possibility to specify ALL services "*" for win                                  |
 | 3.50.0  | 2018-11-23 | `services()` added possibility to specify ALL services "*" for linux                                |
 | 3.49.4  | 2018-11-21 | `battery()` timeremaining optimization (linux) thanks to Jorai Rijsdijk                             |
@@ -716,7 +716,7 @@ For major (breaking) changes - **version 4, 3 and 2** - see end of page.
 | 3.45.5  | 2018-09-07 | `diskLayout()` tiny bug S.M.A.R.T status windows                                                    |
 | 3.45.4  | 2018-09-06 | added icon to README.md                                                                             |
 | 3.45.3  | 2018-09-06 | `diskLayout()` optimized media type detection (HD, SSD) on Windows                                  |
-| 3.45.2  | 2018-09-05 | updated images shields icons                                                                         |
+| 3.45.2  | 2018-09-05 | updated images shields icons                                                                        |
 | 3.45.1  | 2018-09-05 | updated documentation                                                                               |
 | 3.45.0  | 2018-09-04 | `diskLayout()` added smartStatus                                                                    |
 | 3.44.2  | 2018-08-28 | added code quality badges                                                                           |
