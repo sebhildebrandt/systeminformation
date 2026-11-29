@@ -1101,7 +1101,7 @@ For Apple Silicon (ARM) based machines install
 $ npm install macos-smc --save
 ```
 
-`systeminformation` will then detect this additional library and return the temperature when calling systeminformations standard function `cpuTemperature()`.
+`systeminformation` will then detect this additional library and return the temperature when calling systeminformation's standard function `cpuTemperature()`.
 On Apple Silicon machines `macos-smc` also enables the GPU temperature (`temperatureGpu`) in `gpu()`, the fan speeds in `fans()`
 the real current CPU frequency in `cpuCurrentSpeed()` and the uncached read test in `diskSpeed()` (`os.cpus()` only reports a fixed value there). `macos-smc` replaces
 the former `macos-temperature-sensor` package, which is no longer used.
@@ -1132,7 +1132,7 @@ To be able to detect S.M.A.R.T. status on Linux you need to install `smartmontoo
 
 #### Windows Encoding Issues
 
-I now reimplemented all windows functions to avoid encoding problems (special chacarters). And as Windows 11 now dropped `wmic` support, I had to move completely to `powershell`. Be sure that powershell version 5+ is installed on your machine. On older Windows versions (7, 8) you might still see encoding problems due to the old powershell version.
+I now reimplemented all windows functions to avoid encoding problems (special characters). And as Windows 11 now dropped `wmic` support, I had to move completely to `powershell`. Be sure that powershell version 5+ is installed on your machine. On older Windows versions (7, 8) you might still see encoding problems due to the old powershell version.
 
 #### Windows - PowerShell Processes
 

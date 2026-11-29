@@ -130,7 +130,7 @@
                 </table>
                 <p>Keep in mind, that there is another function <span class="code">si.versions()</span> that will return versions of other system libraries and software packages</p>
                 <h2>Get Defined Result Object</h2>
-                <p>Normally you would call each of the functions (where you want to get detailed system information) seperately. The docs pages contain a full reference (with examples) for each available function. But there is also another really handy way to get a self-defined result object in one single call:</p>
+                <p>Normally you would call each of the functions (where you want to get detailed system information) separately. The docs pages contain a full reference (with examples) for each available function. But there is also another really handy way to get a self-defined result object in one single call:</p>
                 <p>The <span class="code">si.get()</span> function is an alternative, where you can obtain several system information data in one call. You can define a json object which represents the data structure you are expecting and the <span class="code">si.get()</span> call will then return all of the requested data in a single result object</p>
                 <table class="table table-sm table-bordered table-striped">
                   <thead>
@@ -227,7 +227,7 @@ si.get(valueObject).then(data => console.log(data));</code></pre class="example"
                     <td>X</td>
                     <td>X</td>
                     <td>X</td>
-                    <td>example with parameters:<br>value in paretheses goes as parameter<br>to the given function:</td>
+                    <td>example with parameters:<br>value in parentheses goes as parameter<br>to the given function:</td>
                   </tr>
                   <tr class="example">
                     <td></td>
@@ -236,7 +236,7 @@ si.get(valueObject).then(data => console.log(data));</code></pre class="example"
                       <pre><code class="js">const si = require('systeminformation');
 
 // define all values, you want to get back
-// here the value in paretheses goes as a parameter
+// here the value in parentheses goes as a parameter
 // to the processLoad function
 
 valueObject = {
@@ -306,9 +306,9 @@ si.get(valueObject).then(data => console.log(data));</code></pre class="example"
                     </tr>
                   </tbody>
                 </table>
-                <p><strong>Static data</strong> is all hardware related (or more or less constant) data like system, baseboard, bios, OS, versions, cpu, network interfces, memory and disk layout</p>
+                <p><strong>Static data</strong> is all hardware related (or more or less constant) data like system, baseboard, bios, OS, versions, cpu, network interfaces, memory and disk layout</p>
                 <p><strong>Dynamic data</strong> will return user, cpu-speed, load, processes, services, temperature, file system, network and disk stats, ... </p>
-                <p>As not all funtions are supported in each operating system the result object might be different in each OS.</p>
+                <p>As not all functions are supported in each operating system the result object might be different in each OS.</p>
                 <p><strong>ATTENTION</strong>: Use this only if you really need ALL information. Especially on Windows this can take really long (up to 20 seconds) because the underlying <span class="code">WMIC</span> command is very slow when using it the first time.</p>
               </div>
             </div>

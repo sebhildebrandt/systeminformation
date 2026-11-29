@@ -201,7 +201,7 @@ await si.powerShellRelease();</code></pre>
                   </table>
                   <h2>Get Defined Result Object</h2>
                   <p>
-                    Normally you would call each of the functions (where you want to get detailed system information) seperately. The docs pages contain a full reference (with examples) for each available function. But there is also another really handy way to get a self-defined result object in one
+                    Normally you would call each of the functions (where you want to get detailed system information) separately. The docs pages contain a full reference (with examples) for each available function. But there is also another really handy way to get a self-defined result object in one
                     single call:
                   </p>
                   <p class="bold">
@@ -311,7 +311,7 @@ si.get(valueObject).then(data => console.log(data));</code></pre>
                         <td>X</td>
                         <td>X</td>
                         <td>X</td>
-                        <td>example with parameters:<br />value in paretheses goes as parameter<br />to the given function:</td>
+                        <td>example with parameters:<br />value in parentheses goes as parameter<br />to the given function:</td>
                       </tr>
                       <tr class="example">
                         <td></td>
@@ -320,7 +320,7 @@ si.get(valueObject).then(data => console.log(data));</code></pre>
                           <pre><code class="js">const si = require('systeminformation');
 
 // define all values, you want to get back
-// here the value in paretheses goes as a parameter
+// here the value in parentheses goes as a parameter
 // to the processLoad function
 
 valueObject = {
@@ -445,9 +445,9 @@ si.get(valueObject).then(data => console.log(data));</code></pre>
                       </tr>
                     </tbody>
                   </table>
-                  <p><strong>Static data</strong> is all hardware related (or more or less constant) data like system, baseboard, bios, OS, versions, cpu, network interfces, memory and disk layout</p>
+                  <p><strong>Static data</strong> is all hardware related (or more or less constant) data like system, baseboard, bios, OS, versions, cpu, network interfaces, memory and disk layout</p>
                   <p><strong>Dynamic data</strong> will return user, cpu-speed, load, processes, services, temperature, file system, network and disk stats, ...</p>
-                  <p>As not all funtions are supported in each operating system the result object might be different in each OS.</p>
+                  <p>As not all functions are supported in each operating system the result object might be different in each OS.</p>
                   <p><strong>ATTENTION</strong>: Use this only if you really need ALL information. Especially on Windows this can take really long (up to 20 seconds) because the underlying <span class="code">get-WmiObject</span> command is very slow when using it the first time.</p>
                 </div>
               </div>
