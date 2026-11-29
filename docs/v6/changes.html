@@ -269,7 +269,6 @@
                       <span class="code">4</span>) - the old GPU family keys no longer exist, so <span class="code">metalVersion</span> was always empty (macOS)
                     </li>
                     <li><span class="code">wifiConnections()</span> connection details are now queried by NetworkManager connection UUID instead of the connection name - fixes wrong data when the name differs from the SSID or contains spaces (Linux, #872)</li>
-                    <li><span class="code">get()</span> returns a migration hint for the removed <span class="code">graphics</span> key instead of silently dropping it</li>
                   </ul>
                   <h4 id="breaking-changes">Breaking Changes</h4>
                   <p><span class="bold">Be aware</span>, that the new version 6.x is <span class="bold">NOT fully backward compatible</span> to version 5.x ...</p>
@@ -308,7 +307,7 @@
                         <td>
                           <span class="code">gpu()<br />displays()</span>
                         </td>
-                        <td>graphics() was removed and split into two functions,<br />each returning a plain array.<br />get() returns a migration hint for the removed graphics key</td>
+                        <td>graphics() was split into two functions,<br />each returning a plain array.<br />graphics() is still available as deprecated wrapper</td>
                       </tr>
                       <tr>
                         <td>language</td>
@@ -344,11 +343,12 @@
                     </tbody>
                   </table>
                   <h4>Deprecated</h4>
-                  <p>The following functions were renamed for naming consistency. The old names still work as aliases but will be removed in a future major version:</p>
+                  <p>The following functions were renamed for naming consistency or split. The old functions still work but will be removed in a future major version:</p>
                   <ul>
                     <li><span class="code">currentLoad()</span> - use <span class="code">cpuCurrentLoad()</span></li>
                     <li><span class="code">fullLoad()</span> - use <span class="code">cpuFullLoad()</span></li>
                     <li><span class="code">inetChecksite()</span> - use <span class="code">inetCheckSite()</span></li>
+                    <li><span class="code">graphics()</span> - use <span class="code">gpu()</span> and <span class="code">displays()</span> (still returns the v5 result <span class="code">{ controllers, displays }</span>)</li>
                   </ul>
                   <h4>Modular Imports (new)</h4>
                   <p>The whole library, a single operating system, or a single function can now be imported individually:</p>
