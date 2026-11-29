@@ -30,6 +30,7 @@ function createMenu() {
     [1, 'security', 'Security Advisories'],
     [1, 'issues', 'Known Issues'],
     [1, 'changes', 'Version 6 Changes'],
+    [1, 'migration', 'Migrating from V5'],
     [1, '../index', 'Version 5 Docs'],
     [1, 'history', 'Version History'],
     [1, 'tests', 'Testing'],

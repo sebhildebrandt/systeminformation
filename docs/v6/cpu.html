@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="https://pro.fontawesome.com/releases/v5.15.1/css/all.css" integrity="sha384-9ZfPnbegQSumzaE7mks2IYgHoayLtuto3AS6ieArECeaR8nCfliJVuLh/GaQ1gyM" crossorigin="anonymous" />
     <link rel="stylesheet" href="../roboto/css/roboto.css" />
     <link rel="stylesheet" href="styles.css" />
-    <script src="main.js"></script>
+    <script src="main.js?921839"></script>
 
     <!-- Favicon -->
     <link rel="icon" type="image/png" sizes="192x192" href="/assets/android-icon-192x192.png" />
@@ -794,8 +794,8 @@ si.npu().then(data => console.log(data));</code></pre>
                   <pre>$ npm install osx-temperature-sensor      # deprecated - for intel based machines</pre>
                   <pre>$ npm install macos-smc                   # for apple silicon machines</pre>
                   <p>
-                    systeminformation will then detect this additional library and return the temperature when calling systeminformation's standard function <span class="code">cpuTemperature()</span>. On Apple Silicon machines <span class="code">macos-smc</span> also enables the fan speeds in <span class="code">fans()</span>, the current CPU frequency in <span class="code">cpuCurrentSpeed()</span> and the GPU
-                    temperature (<span class="code">temperatureGpu</span>) in <span class="code">gpu()</span>.
+                    systeminformation will then detect this additional library and return the temperature when calling systeminformation's standard function <span class="code">cpuTemperature()</span>. On Apple Silicon machines <span class="code">macos-smc</span> also enables the fan speeds in
+                    <span class="code">fans()</span>, the current CPU frequency in <span class="code">cpuCurrentSpeed()</span> and the GPU temperature (<span class="code">temperatureGpu</span>) in <span class="code">gpu()</span>.
                   </p>
                   <p>
                     Windows itself does not expose actual fan speeds: <span class="code">Win32_Fan</span> only reports that a fan exists, its <span class="code">DesiredSpeed</span> is the requested speed and is left empty by virtually every mainboard. <span class="code">fans()</span> therefore reads
@@ -838,6 +838,7 @@ si.npu().then(data => console.log(data));</code></pre>
             <ul class="list-unstyled">
               <li><a href="gettingstarted.html">Quick Start</a></li>
               <li><a href="changes.html">Version 6 Changes</a></li>
+              <li><a href="migration.html">Migrating from V5</a></li>
               <li><a href="history.html">Full Version History</a></li>
               <li><a href="tests.html">Testing</a></li>
               <li><a href="issues.html">Known Issues</a></li>

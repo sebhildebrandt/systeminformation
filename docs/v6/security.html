@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="https://pro.fontawesome.com/releases/v5.15.1/css/all.css" integrity="sha384-9ZfPnbegQSumzaE7mks2IYgHoayLtuto3AS6ieArECeaR8nCfliJVuLh/GaQ1gyM" crossorigin="anonymous" />
     <link rel="stylesheet" href="../roboto/css/roboto.css" />
     <link rel="stylesheet" href="styles.css" />
-    <script src="main.js"></script>
+    <script src="main.js?921839"></script>
 
     <!-- Favicon -->
     <link rel="icon" type="image/png" sizes="192x192" href="/assets/android-icon-192x192.png" />
@@ -46,142 +46,183 @@
                 <div class="title">Security Advisories</div>
                 <div class="text">
                   <h2>processes(), services(), processLoad() Crash on Many Processes (Denial of Service)</h2>
-                  <p><span class="bold">Affected versions:</span>
-                    &lt; 5.33.26 (version 6 not affected)<br>
-                    <span class="bold">Date:</span> 2026-11-24<br>
+                  <p>
+                    <span class="bold">Affected versions:</span> &lt; 5.33.26 (version 6 not affected)<br />
+                    <span class="bold">Date:</span> 2026-11-24<br />
                     <span class="bold">CVSS Score:</span> 5.5 (Medium)
                   </p>
 
                   <h4>Impact</h4>
-                  <p>On Linux <span class="code">processes()</span>, <span class="code">services()</span> and <span class="code">processLoad()</span> added one <span class="code">cat /proc/&lt;pid&gt;/stat</span> per process to a single shell command. With about 6,500 processes this command exceeded the kernel limit of 128 KiB for one argument, <span class="code">exec()</span> threw <span class="code">E2BIG</span> synchronously and the Node.js process terminated. Any unprivileged local user could trigger this by starting many idle processes, large hosts could hit it without an attacker. No confidentiality or integrity impact. Only Linux is affected.</p>
+                  <p>
+                    On Linux <span class="code">processes()</span>, <span class="code">services()</span> and <span class="code">processLoad()</span> added one <span class="code">cat /proc/&lt;pid&gt;/stat</span> per process to a single shell command. With about 6,500 processes this command exceeded
+                    the kernel limit of 128 KiB for one argument, <span class="code">exec()</span> threw <span class="code">E2BIG</span> synchronously and the Node.js process terminated. Any unprivileged local user could trigger this by starting many idle processes, large hosts could hit it without
+                    an attacker. No confidentiality or integrity impact. Only Linux is affected.
+                  </p>
 
                   <h4>Patch</h4>
                   <p>Version 6 is not affected, it reads <span class="code">/proc/&lt;pid&gt;/stat</span> directly via <span class="code">fs</span>. Version 5: problem was fixed by reading these files via <span class="code">fs</span> as well, please upgrade to version >= 5.33.26.</p>
-                  <hr>
-                  <br>
+                  <hr />
+                  <br />
                   <h2>networkStats() NUL Byte in Interface Name (Denial of Service)</h2>
-                  <p><span class="bold">Affected versions:</span>
-                    &lt; 5.33.24 (version 6 not affected)<br>
-                    <span class="bold">Date:</span> 2026-11-23<br>
+                  <p>
+                    <span class="bold">Affected versions:</span> &lt; 5.33.24 (version 6 not affected)<br />
+                    <span class="bold">Date:</span> 2026-11-23<br />
                     <span class="bold">CVSS Score:</span> 5.9 (Medium)
                   </p>
 
                   <h4>Impact</h4>
-                  <p>On macOS, FreeBSD, OpenBSD and NetBSD an interface name containing a NUL byte passed to <span class="code">networkStats()</span> (also via <span class="code">get()</span>, <span class="code">observe()</span>, <span class="code">getDynamicData()</span> and <span class="code">getAllData()</span>) made <span class="code">exec()</span> throw synchronously inside a <span class="code">process.nextTick()</span> callback. The resulting uncaught exception terminated the Node.js process (denial of service). No command execution is possible, the NUL byte is rejected before a shell is started. Exploitation requires an application that passes untrusted input to these functions. Linux and Windows are not affected.</p>
+                  <p>
+                    On macOS, FreeBSD, OpenBSD and NetBSD an interface name containing a NUL byte passed to <span class="code">networkStats()</span> (also via <span class="code">get()</span>, <span class="code">observe()</span>, <span class="code">getDynamicData()</span> and
+                    <span class="code">getAllData()</span>) made <span class="code">exec()</span> throw synchronously inside a <span class="code">process.nextTick()</span> callback. The resulting uncaught exception terminated the Node.js process (denial of service). No command execution is possible,
+                    the NUL byte is rejected before a shell is started. Exploitation requires an application that passes untrusted input to these functions. Linux and Windows are not affected.
+                  </p>
 
                   <h4>Patch</h4>
-                  <p>Problem was fixed by removing NUL bytes in <span class="code">sanitizeShellString()</span>. Version 6 was not affected (commands run via <span class="code">execSecure()</span>), the sanitizer was hardened in 6.0.0-beta.27 as well. Version 5: please upgrade to version >= 5.33.24.</p>
-                  <hr>
-                  <br>
+                  <p>
+                    Problem was fixed by removing NUL bytes in <span class="code">sanitizeShellString()</span>. Version 6 was not affected (commands run via <span class="code">execSecure()</span>), the sanitizer was hardened in 6.0.0-beta.27 as well. Version 5: please upgrade to version >= 5.33.24.
+                  </p>
+                  <hr />
+                  <br />
                   <h2>Windows Command Search Path Hijacking (Current Working Directory)</h2>
-                  <p><span class="bold">Affected versions:</span>
-                    &lt; 5.33.23 and version 6 &lt; 6.0.0-beta.26<br>
-                    <span class="bold">Date:</span> 2026-11-15<br>
+                  <p>
+                    <span class="bold">Affected versions:</span> &lt; 5.33.23 and version 6 &lt; 6.0.0-beta.26<br />
+                    <span class="bold">Date:</span> 2026-11-15<br />
                     <span class="bold">CVSS Score:</span> 7.8 (High)
                   </p>
 
                   <h4>Impact</h4>
-                  <p>On Windows several commands (<span class="code">chcp</span>, <span class="code">netstat</span>, <span class="code">ipconfig</span>, <span class="code">netsh</span>, <span class="code">reg</span>, <span class="code">where</span>) were called by name only. <span class="code">cmd.exe</span> and node look in the current working directory before <span class="code">PATH</span>, so a file like <span class="code">chcp.cmd</span> in the directory node was started from was executed instead of the system command. <span class="code">chcp</span> is already called while the module is loaded, so <span class="code">require('systeminformation')</span> was enough to trigger it. Exploitation requires that a user starts an application using systeminformation from a directory containing attacker controlled files.</p>
+                  <p>
+                    On Windows several commands (<span class="code">chcp</span>, <span class="code">netstat</span>, <span class="code">ipconfig</span>, <span class="code">netsh</span>, <span class="code">reg</span>, <span class="code">where</span>) were called by name only.
+                    <span class="code">cmd.exe</span> and node look in the current working directory before <span class="code">PATH</span>, so a file like <span class="code">chcp.cmd</span> in the directory node was started from was executed instead of the system command.
+                    <span class="code">chcp</span> is already called while the module is loaded, so <span class="code">require('systeminformation')</span> was enough to trigger it. Exploitation requires that a user starts an application using systeminformation from a directory containing attacker
+                    controlled files.
+                  </p>
 
                   <h4>Patch</h4>
                   <p>Problem was fixed by running all Windows commands with the Windows system directory as working directory, so command names can no longer resolve to files in the current working directory. Please upgrade to version >= 6.0.0-beta.26 (version 5: >= 5.33.23).</p>
-                  <hr>
-                  <br>
+                  <hr />
+                  <br />
                   <h2>services() String.prototype Hardening (Command Injection)</h2>
-                  <p><span class="bold">Affected versions:</span>
-                    &lt; 5.33.22 and version 6 &lt; 6.0.0-beta.23<br>
-                    <span class="bold">Date:</span> 2026-11-13<br>
+                  <p>
+                    <span class="bold">Affected versions:</span> &lt; 5.33.22 and version 6 &lt; 6.0.0-beta.23<br />
+                    <span class="bold">Date:</span> 2026-11-13<br />
                     <span class="bold">CVSS Score:</span> ?.? (Low)
                   </p>
 
                   <h4>Impact</h4>
-                  <p>On Windows <span class="code">services()</span> restored several native <span class="code">String.prototype</span> methods before parsing the service list, but not <span class="code">split</span>. If <span class="code">String.prototype.split</span> was replaced by a function, the returned values could bypass the allowlist and were inserted into a PowerShell command. Exploitation requires that an attacker can already execute JavaScript code in the node process.</p>
+                  <p>
+                    On Windows <span class="code">services()</span> restored several native <span class="code">String.prototype</span> methods before parsing the service list, but not <span class="code">split</span>. If <span class="code">String.prototype.split</span> was replaced by a function, the
+                    returned values could bypass the allowlist and were inserted into a PowerShell command. Exploitation requires that an attacker can already execute JavaScript code in the node process.
+                  </p>
 
                   <h4>Patch</h4>
                   <p>Problem was fixed by calling the native <span class="code">split</span> and <span class="code">replace</span> methods explicitly and by extending the prototype pollution check. Please upgrade to version >= 6.0.0-beta.23 (version 5: >= 5.33.22).</p>
-                  <hr>
-                  <br>
+                  <hr />
+                  <br />
                   <h2>Windows Environment Variable Command Injection Vulnerability</h2>
-                  <p><span class="bold">Affected versions:</span>
-                    &lt; 5.33.22 and version 6 &lt; 6.0.0-beta.23<br>
-                    <span class="bold">Date:</span> 2026-11-13<br>
+                  <p>
+                    <span class="bold">Affected versions:</span> &lt; 5.33.22 and version 6 &lt; 6.0.0-beta.23<br />
+                    <span class="bold">Date:</span> 2026-11-13<br />
                     <span class="bold">CVSS Score:</span> ?.? (Medium)
                   </p>
 
                   <h4>Impact</h4>
-                  <p>On Windows <span class="code">osInfo()</span> (FQDN, UEFI detection) and <span class="code">uuid()</span> passed <span class="code">%COMPUTERNAME%</span>, <span class="code">%USERDNSDOMAIN%</span>, <span class="code">%windir%</span> and <span class="code">%firmware_type%</span> to <span class="code">cmd.exe</span>. cmd.exe expands environment variables before parsing the command line, so metacharacters like <span class="code">&amp;</span> in one of these values were interpreted as command separators. Exploitation requires that an attacker can already control the environment of the node process.</p>
+                  <p>
+                    On Windows <span class="code">osInfo()</span> (FQDN, UEFI detection) and <span class="code">uuid()</span> passed <span class="code">%COMPUTERNAME%</span>, <span class="code">%USERDNSDOMAIN%</span>, <span class="code">%windir%</span> and
+                    <span class="code">%firmware_type%</span> to <span class="code">cmd.exe</span>. cmd.exe expands environment variables before parsing the command line, so metacharacters like <span class="code">&amp;</span> in one of these values were interpreted as command separators.
+                    Exploitation requires that an attacker can already control the environment of the node process.
+                  </p>
 
                   <h4>Patch</h4>
-                  <p>Problem was fixed by reading these values directly from the process environment, reading <span class="code">setupact.log</span> without a shell and calling <span class="code">reg.exe</span> via <span class="code">execFile()</span> without a shell. Please upgrade to version >= 6.0.0-beta.23 (version 5: >= 5.33.22).</p>
-                  <hr>
-                  <br>
+                  <p>
+                    Problem was fixed by reading these values directly from the process environment, reading <span class="code">setupact.log</span> without a shell and calling <span class="code">reg.exe</span> via <span class="code">execFile()</span> without a shell. Please upgrade to version >=
+                    6.0.0-beta.23 (version 5: >= 5.33.22).
+                  </p>
+                  <hr />
+                  <br />
                   <h2>getMacAddresses() Command Injection Vulnerability</h2>
-                  <p><span class="bold">Affected versions:</span>
-                    &gt;= 3.50.2 and &lt; 5.33.20 (version 6 is not affected)<br>
-                    <span class="bold">Date:</span> 2026-11-12<br>
+                  <p>
+                    <span class="bold">Affected versions:</span> &gt;= 3.50.2 and &lt; 5.33.20 (version 6 is not affected)<br />
+                    <span class="bold">Date:</span> 2026-11-12<br />
                     <span class="bold">CVSS Score:</span> 6.4 (Medium)
                   </p>
 
                   <h4>Impact</h4>
-                  <p>On linux and BSD machines the path of the <span class="code">ip</span> binary was resolved with <span class="code">which ip</span> and then used unsanitized in a shell command (used by <span class="code">networkInterfaces()</span> when node reports masked MAC addresses). If the <span class="code">PATH</span> of the node process contained a directory with shell metacharacters in its name holding an <span class="code">ip</span> executable, these characters were interpreted by the shell. Exploitation requires that an attacker can already control the <span class="code">PATH</span> environment of the node process.</p>
+                  <p>
+                    On linux and BSD machines the path of the <span class="code">ip</span> binary was resolved with <span class="code">which ip</span> and then used unsanitized in a shell command (used by <span class="code">networkInterfaces()</span> when node reports masked MAC addresses). If the
+                    <span class="code">PATH</span> of the node process contained a directory with shell metacharacters in its name holding an <span class="code">ip</span> executable, these characters were interpreted by the shell. Exploitation requires that an attacker can already control the
+                    <span class="code">PATH</span> environment of the node process.
+                  </p>
 
                   <h4>Patch</h4>
                   <p>Problem was fixed by accepting only resolved paths containing safe characters. Any other path is ignored and the fallback is used. If you are using version 5, please upgrade to version >= 5.33.20.</p>
-                  <hr>
-                  <br>
+                  <hr />
+                  <br />
                   <h2>get() Uncaught TypeError (Denial of Service)</h2>
-                  <p><span class="bold">Affected versions:</span>
-                    &lt; 5.33.19 (version 6 is not affected)<br>
+                  <p>
+                    <span class="bold">Affected versions:</span> &lt; 5.33.19 (version 6 is not affected)<br />
                     <span class="bold">Date:</span> 2026-10-30
                   </p>
 
                   <h4>Impact</h4>
-                  <p>We had an issue that a parameter given in a <span class="code">get()</span> value (e.g. <span class="code">{ cpu: '(a)' }</span>) was also passed to functions that only accept a callback. Those functions then tried to call the parameter string as callback, which caused an uncaught TypeError inside an asynchronous callback and could terminate the node process. Applications passing untrusted input to <span class="code">get()</span> or <span class="code">observe()</span> could be crashed with a single request (denial of service).</p>
+                  <p>
+                    We had an issue that a parameter given in a <span class="code">get()</span> value (e.g. <span class="code">{ cpu: '(a)' }</span>) was also passed to functions that only accept a callback. Those functions then tried to call the parameter string as callback, which caused an
+                    uncaught TypeError inside an asynchronous callback and could terminate the node process. Applications passing untrusted input to <span class="code">get()</span> or <span class="code">observe()</span> could be crashed with a single request (denial of service).
+                  </p>
 
                   <h4>Patch</h4>
                   <p>Problem was fixed by passing parameters only to functions that accept a parameter. All other functions are now called without arguments. If you are using version 5, please upgrade to version >= 5.33.19.</p>
-                  <hr>
-                  <br>
+                  <hr />
+                  <br />
                   <h2>fsSize() Uncaught TypeError (Denial of Service)</h2>
-                  <p><span class="bold">Affected versions:</span>
-                    &lt; 5.33.18<br>
+                  <p>
+                    <span class="bold">Affected versions:</span> &lt; 5.33.18<br />
                     <span class="bold">Date:</span> 2026-10-28
                   </p>
 
                   <h4>Impact</h4>
-                  <p>We had an issue that on linux, macOS and BSD machines a non-string value (e.g. a number or an object) passed as <span class="code">drive</span> parameter to <span class="code">fsSize()</span> caused an uncaught TypeError inside an asynchronous callback, which could terminate the node process. Applications passing untrusted input to <span class="code">fsSize()</span> could be crashed with a single request (denial of service).</p>
+                  <p>
+                    We had an issue that on linux, macOS and BSD machines a non-string value (e.g. a number or an object) passed as <span class="code">drive</span> parameter to <span class="code">fsSize()</span> caused an uncaught TypeError inside an asynchronous callback, which could terminate the
+                    node process. Applications passing untrusted input to <span class="code">fsSize()</span> could be crashed with a single request (denial of service).
+                  </p>
 
                   <h4>Patch</h4>
                   <p>Problem was fixed by checking the type of the drive parameter. Non-string values now match no drive (same behavior as on windows). If you are using version 5, please upgrade to version >= 5.33.18.</p>
-                  <hr>
-                  <br>
+                  <hr />
+                  <br />
                   <h2>inetChecksite() Unhandled Rejection (Denial of Service)</h2>
-                  <p><span class="bold">Affected versions:</span>
-                    &lt; 5.33.17<br>
+                  <p>
+                    <span class="bold">Affected versions:</span> &lt; 5.33.17<br />
                     <span class="bold">Date:</span> 2026-10-28
                   </p>
 
                   <h4>Impact</h4>
-                  <p>We had an issue that malformed URLs (e.g. <span class="code">http://</span>) passed to <span class="code">inetChecksite()</span> caused the underlying HTTP request to throw synchronously. The resulting promise rejection was not handled, which could terminate the node process. Applications passing untrusted URLs to <span class="code">inetChecksite()</span> could be crashed with a single request (denial of service).</p>
+                  <p>
+                    We had an issue that malformed URLs (e.g. <span class="code">http://</span>) passed to <span class="code">inetChecksite()</span> caused the underlying HTTP request to throw synchronously. The resulting promise rejection was not handled, which could terminate the node process.
+                    Applications passing untrusted URLs to <span class="code">inetChecksite()</span> could be crashed with a single request (denial of service).
+                  </p>
 
                   <h4>Patch</h4>
                   <p>Problem was fixed by catching synchronous request errors so that <span class="code">inetChecksite()</span> always resolves. If you are using version 5, please upgrade to version >= 5.33.17.</p>
-                  <hr>
-                  <br>
+                  <hr />
+                  <br />
                   <h2>services() Command Injection Vulnerability</h2>
-                  <p><span class="bold">Affected versions:</span>
-                    &lt; 5.33.16<br>
-                    <span class="bold">Date:</span> 2026-10-19<br>
+                  <p>
+                    <span class="bold">Affected versions:</span> &lt; 5.33.16<br />
+                    <span class="bold">Date:</span> 2026-10-19<br />
                     <span class="bold">CVE identifier</span> CVE-2026-116576
                   </p>
 
                   <h4>Impact</h4>
-                  <p>We had an issue that on windows machines the service name passed to <span class="code">services()</span> was inserted into a PowerShell command. The sanitizer removed ASCII quotes but kept unicode quotation marks like <span class="code">“ ”</span>, which PowerShell also accepts as string delimiters. A crafted service name could break out of the filter string and execute PowerShell commands with the permissions of the node process.</p>
+                  <p>
+                    We had an issue that on windows machines the service name passed to <span class="code">services()</span> was inserted into a PowerShell command. The sanitizer removed ASCII quotes but kept unicode quotation marks like <span class="code">“ ”</span>, which PowerShell also accepts
+                    as string delimiters. A crafted service name could break out of the filter string and execute PowerShell commands with the permissions of the node process.
+                  </p>
 
                   <h4>Patch</h4>
                   <p>Problem was fixed by removing unicode quotes and dashes in the sanitizer and by allowing only a whitelist of characters for windows service names. If you are using version 5, please upgrade to version >= 5.33.16.</p>
-                  <hr>
-                  <br>
+                  <hr />
+                  <br />
 
                   <h2>networkStats() Path Traversal Vulnerability</h2>
                   <p>
@@ -581,6 +622,7 @@
             <ul class="list-unstyled">
               <li><a href="gettingstarted.html">Quick Start</a></li>
               <li><a href="changes.html">Version 6 Changes</a></li>
+              <li><a href="migration.html">Migrating from V5</a></li>
               <li><a href="history.html">Full Version History</a></li>
               <li><a href="tests.html">Testing</a></li>
               <li><a href="issues.html">Known Issues</a></li>

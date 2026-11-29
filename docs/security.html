@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="https://pro.fontawesome.com/releases/v5.15.1/css/all.css" integrity="sha384-9ZfPnbegQSumzaE7mks2IYgHoayLtuto3AS6ieArECeaR8nCfliJVuLh/GaQ1gyM" crossorigin="anonymous" />
     <link rel="stylesheet" href="roboto/css/roboto.css" />
     <link rel="stylesheet" href="styles.css" />
-    <script src="main.js"></script>
+    <script src="main.js?921839"></script>
 
     <!-- Favicon -->
     <link rel="icon" type="image/png" sizes="192x192" href="/assets/android-icon-192x192.png" />
@@ -53,7 +53,9 @@
 
                   <h4>Impact</h4>
                   <p>
-                    On Linux <span class="code">processes()</span>, <span class="code">services()</span> and <span class="code">processLoad()</span> added one <span class="code">cat /proc/&lt;pid&gt;/stat</span> per process to a single shell command. With about 6,500 processes this command exceeded the kernel limit of 128 KiB for one argument, <span class="code">exec()</span> threw <span class="code">E2BIG</span> synchronously and the Node.js process terminated. Any unprivileged local user could trigger this by starting many idle processes, large hosts could hit it without an attacker. No confidentiality or integrity impact. Only Linux is affected.
+                    On Linux <span class="code">processes()</span>, <span class="code">services()</span> and <span class="code">processLoad()</span> added one <span class="code">cat /proc/&lt;pid&gt;/stat</span> per process to a single shell command. With about 6,500 processes this command exceeded
+                    the kernel limit of 128 KiB for one argument, <span class="code">exec()</span> threw <span class="code">E2BIG</span> synchronously and the Node.js process terminated. Any unprivileged local user could trigger this by starting many idle processes, large hosts could hit it without
+                    an attacker. No confidentiality or integrity impact. Only Linux is affected.
                   </p>
 
                   <h4>Patch</h4>
@@ -69,7 +71,9 @@
 
                   <h4>Impact</h4>
                   <p>
-                    On macOS, FreeBSD, OpenBSD and NetBSD an interface name containing a NUL byte passed to <span class="code">networkStats()</span> (also via <span class="code">get()</span>, <span class="code">observe()</span>, <span class="code">getDynamicData()</span> and <span class="code">getAllData()</span>) made <span class="code">exec()</span> throw synchronously inside a <span class="code">process.nextTick()</span> callback. The resulting uncaught exception terminated the Node.js process (denial of service). No command execution is possible, the NUL byte is rejected before a shell is started. Exploitation requires an application that passes untrusted input to these functions. Linux and Windows are not affected.
+                    On macOS, FreeBSD, OpenBSD and NetBSD an interface name containing a NUL byte passed to <span class="code">networkStats()</span> (also via <span class="code">get()</span>, <span class="code">observe()</span>, <span class="code">getDynamicData()</span> and
+                    <span class="code">getAllData()</span>) made <span class="code">exec()</span> throw synchronously inside a <span class="code">process.nextTick()</span> callback. The resulting uncaught exception terminated the Node.js process (denial of service). No command execution is possible,
+                    the NUL byte is rejected before a shell is started. Exploitation requires an application that passes untrusted input to these functions. Linux and Windows are not affected.
                   </p>
 
                   <h4>Patch</h4>
@@ -85,9 +89,10 @@
 
                   <h4>Impact</h4>
                   <p>
-                    On Windows several commands (<span class="code">chcp</span>, <span class="code">netstat</span>, <span class="code">ipconfig</span>, <span class="code">netsh</span>, <span class="code">reg</span>, <span class="code">where</span>) were called by name only. <span class="code">cmd.exe</span> and node look in the
-                    current working directory before <span class="code">PATH</span>, so a file like <span class="code">chcp.cmd</span> in the directory node was started from was executed instead of the system command. <span class="code">chcp</span> is already called while the module is loaded, so
-                    <span class="code">require('systeminformation')</span> was enough to trigger it. Exploitation requires that a user starts an application using systeminformation from a directory containing attacker controlled files.
+                    On Windows several commands (<span class="code">chcp</span>, <span class="code">netstat</span>, <span class="code">ipconfig</span>, <span class="code">netsh</span>, <span class="code">reg</span>, <span class="code">where</span>) were called by name only.
+                    <span class="code">cmd.exe</span> and node look in the current working directory before <span class="code">PATH</span>, so a file like <span class="code">chcp.cmd</span> in the directory node was started from was executed instead of the system command.
+                    <span class="code">chcp</span> is already called while the module is loaded, so <span class="code">require('systeminformation')</span> was enough to trigger it. Exploitation requires that a user starts an application using systeminformation from a directory containing attacker
+                    controlled files.
                   </p>
 
                   <h4>Patch</h4>
@@ -121,12 +126,15 @@
                   <h4>Impact</h4>
                   <p>
                     On Windows <span class="code">osInfo()</span> (FQDN, UEFI detection) and <span class="code">uuid()</span> passed <span class="code">%COMPUTERNAME%</span>, <span class="code">%USERDNSDOMAIN%</span>, <span class="code">%windir%</span> and
-                    <span class="code">%firmware_type%</span> to <span class="code">cmd.exe</span>. cmd.exe expands environment variables before parsing the command line, so metacharacters like <span class="code">&amp;</span> in one of these values were interpreted as command separators. Exploitation requires
-                    that an attacker can already control the environment of the node process.
+                    <span class="code">%firmware_type%</span> to <span class="code">cmd.exe</span>. cmd.exe expands environment variables before parsing the command line, so metacharacters like <span class="code">&amp;</span> in one of these values were interpreted as command separators.
+                    Exploitation requires that an attacker can already control the environment of the node process.
                   </p>
 
                   <h4>Patch</h4>
-                  <p>Problem was fixed by reading these values directly from the process environment, reading <span class="code">setupact.log</span> without a shell and calling <span class="code">reg.exe</span> via <span class="code">execFile()</span> without a shell. If you are using version 5, please upgrade to version >= 5.33.22.</p>
+                  <p>
+                    Problem was fixed by reading these values directly from the process environment, reading <span class="code">setupact.log</span> without a shell and calling <span class="code">reg.exe</span> via <span class="code">execFile()</span> without a shell. If you are using version 5,
+                    please upgrade to version >= 5.33.22.
+                  </p>
                   <hr />
                   <br />
                   <h2>getMacAddresses() Command Injection Vulnerability</h2>
