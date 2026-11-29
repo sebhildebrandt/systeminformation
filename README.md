@@ -47,7 +47,7 @@ who contributed to this project!
 If you want to test the new version 6.0 (currently release candidate), you can install it this way:
 
 ```bash
-npm i systeminformation@6.0.0-rc.2
+npm i systeminformation@next
 ```
 
 ### Breaking changes
