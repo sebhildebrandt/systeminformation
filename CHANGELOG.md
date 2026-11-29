@@ -111,6 +111,7 @@ Version 6 is a complete rewrite of the library in **TypeScript**, shipping typed
 - `networkInterfaces()` scans much faster on hosts with many interfaces (e.g. Docker veths) - interfaces are scanned in parallel, `nmcli connection show` runs once instead of three times per interface and is skipped for externally connected devices, `iw` only runs for wireless interfaces, and all `nmcli` / `ip` calls now have a timeout (Linux, #1044)
 - `networkInterfaces('default', false)` returned all interfaces instead of the default one when the cached result was used, and the cached list itself was handed out, so callers could modify it
 - `networkInterfaces()` `virtual` is also `true` for every interface without an underlying bus device in sysfs (bridges, bonds, tun / tap, wireguard, veths with custom names) - previously only name prefixes like `veth` and known virtual MAC ranges were detected (Linux)
+- `dockerContainers()`, `dockerImages()`, `dockerContainerStats()` skip failed inspect / stats calls instead of returning broken entries, `netIO` sums all networks of a container instead of reporting the last one only, `dockerAll()` no longer hangs on invalid ids
 
 #### Breaking Changes
 
