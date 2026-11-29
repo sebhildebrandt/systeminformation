@@ -138,7 +138,7 @@
 si.version().then(data => console.log(data));
 si.time().then(data => console.log(data));</code></pre>
                           <pre class="example">
-'6.0.0-beta.0'
+'6.0.0-rc.2'
 
 {
   current: 1784058460174,
@@ -204,9 +204,6 @@ await si.powerShellRelease();</code></pre>
                   <p>
                     Normally you would call each of the functions (where you want to get detailed system information) separately. The docs pages contain a full reference (with examples) for each available function. But there is also another really handy way to get a self-defined result object in one
                     single call:
-                  </p>
-                  <p class="bold">
-                    Note: <span class="code">si.get()</span>, <span class="code">si.getStaticData()</span>, <span class="code">si.getDynamicData()</span> and <span class="code">si.getAllData()</span> are not yet available in version 6 (beta). The following sections describe the version 5 behavior.
                   </p>
                   <p>
                     The <span class="code">si.get()</span> function is an alternative, where you can obtain several system information data in one call. You can define a json object which represents the data structure you are expecting and the <span class="code">si.get()</span> call will then return
