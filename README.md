@@ -60,7 +60,7 @@ Test it with your existing code - be sure to check all **breaking changes**. The
 | `version()`  | synchronous                 | `await si.version()`  | version() is now **asynchronous** too - **all** functions are now async           |
 | callbacks    | `si.cpu(data => { ...})`    | removed               | **callbacks are no longer available** - use async / await (preferred) or promises |
 | `graphics()` | `{ controllers, displays }` | `gpu()`, `displays()` | graphics() was split into two functions, each returning a plain array - graphics() is still available as deprecated wrapper |
-| Node.js      | older versions              | **>= 20.0**           | minimum Node.js version is now 20.0                                               |
+| Node.js      | >= 10.0                     | **>= 20.0**           | minimum Node.js version is now 20.0                                               |
 
 Docs and the full list of changes can be found here:
 
@@ -257,7 +257,7 @@ You can find all changes here: [detailed changelog][changelog-url]
 [Node.js][nodejs-url] comes with some basic OS information, but I always wanted
 a little more. So I came up to write this little library. This library is still
 a work in progress. It is supposed to be used as a backend/server-side library
-(it will definitely not work within a browser). It requires node.js version 4.0
+(it will definitely not work within a browser). It requires node.js version 10.0
 and above.
 
 I was able to test it on several Debian, Raspbian, Ubuntu distributions as well

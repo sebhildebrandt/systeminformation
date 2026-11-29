@@ -330,7 +330,7 @@
                       </tr>
                       <tr>
                         <td>Node.js</td>
-                        <td>older versions</td>
+                        <td>&gt;= 10.0</td>
                         <td><span class="bold">&gt;= 20.0</span></td>
                         <td>minimum Node.js version is now 20.0</td>
                       </tr>
@@ -349,6 +349,30 @@
                         <td>numbers</td>
                         <td><span class="code">pidHost</span>, <span class="code">ppid</span>, <span class="code">pgid</span>, <span class="code">nice</span>, <span class="code">rss</span>, <span class="code">vsz</span><br />are now numbers (<span class="code">null</span> if not available)</td>
                       </tr>
+                      <tr>
+                        <td><span class="code">disksIO()</span></td>
+                        <td>wait times<br />total since boot</td>
+                        <td>wait times<br />of the last interval</td>
+                        <td><span class="code">rWaitTime</span>, <span class="code">wWaitTime</span>, <span class="code">tWaitTime</span> now report the wait time of the last interval in ms<br />and are <span class="code">null</span> on the first call - same convention as <span class="code">rIO_sec</span> (#1025)</td>
+                      </tr>
+                      <tr>
+                        <td><span class="code">currentLoad()</span></td>
+                        <td>iowait not counted</td>
+                        <td>iowait in total</td>
+                        <td>Linux: iowait ticks are now counted in the denominator (<span class="code">os.cpus()</span> drops them) -<br /><span class="code">currentLoadIdle</span> is lower by the iowait share, the categories add up to 100% again</td>
+                      </tr>
+                      <tr>
+                        <td><span class="code">osInfo()</span></td>
+                        <td><span class="code">distro</span><br />base distribution</td>
+                        <td><span class="code">distro</span><br />flavor / derivative</td>
+                        <td>Linux: e.g. <span class="code">Kubuntu</span> instead of <span class="code">Ubuntu</span>, <span class="code">Raspberry Pi OS</span> instead of <span class="code">Debian GNU/Linux</span>,<br /><span class="code">Fedora Linux (Silverblue)</span> - adapt checks like <span class="code">distro === 'Ubuntu'</span></td>
+                      </tr>
+                      <tr>
+                        <td>macOS temperature</td>
+                        <td><span class="code">macos-temperature-sensor</span></td>
+                        <td><span class="code">macos-smc</span></td>
+                        <td>Apple Silicon: install the optional package <span class="code">macos-smc</span> for <span class="code">cpuTemperature()</span>, <span class="code">fans()</span>,<br /><span class="code">temperatureGpu</span> in <span class="code">gpu()</span> and the current frequency in <span class="code">cpuCurrentSpeed()</span>.<br /><span class="code">cpuTemperature()</span> <span class="code">main</span> is now the average of the CPU sensors (<span class="code">max</span> the hottest one), <span class="code">chipset</span> is <span class="code">null</span></td>
+                      </tr>
                     </tbody>
                   </table>
                   <h4>Deprecated</h4>
@@ -362,15 +386,6 @@
                   <h4>Modular Imports (new)</h4>
                   <p>The whole library, a single operating system, or a single function can now be imported individually:</p>
                   <ul>
-                    <li>
-                      <span class="code">disksIO()</span> <span class="code">rWaitTime</span>, <span class="code">wWaitTime</span> and <span class="code">tWaitTime</span> now report the wait time of the last interval in ms instead of the total since boot, and are <span class="code">null</span> on
-                      the first call - same convention as <span class="code">rIO_sec</span> (#1025)
-                    </li>
-                    <li>
-                      <span class="code">currentLoad()</span>
-                      on Linux now counts iowait ticks in the denominator, which <span class="code">os.cpus()</span> drops entirely - <span class="code">currentLoadIdle</span> is now lower by exactly the iowait share while <span class="code">currentLoad</span> is almost unchanged, and the categories
-                      add up to 100% again
-                    </li>
                     <li><span class="code">require('systeminformation')</span> - whole library (all functions, all platforms)</li>
                     <li><span class="code">require('systeminformation/cpu')</span> - a single function (platform detected at runtime)</li>
                     <li><span class="code">require('systeminformation/linux')</span> - a whole operating system (<span class="code">/darwin</span>, <span class="code">/windows</span>, <span class="code">/bsd</span>, <span class="code">/sun</span>)</li>
