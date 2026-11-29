@@ -83,6 +83,10 @@ imported individually - see [Installation](#installation) and [Usage](#usage).
   default object for object results and `''` for string results. `inetLatency()`, `diskSpeed()`,
   `inetSpeed()` and `processFocused()` still return `null` when there is no result.
 - **`dockerContainerProcesses()`**: `pidHost`, `ppid`, `pgid`, `nice`, `rss` and `vsz` are now numbers.
+- **`disksIO()`**: `rWaitTime`, `wWaitTime` and `tWaitTime` now report the wait time of the last interval
+  in ms instead of the total since boot, and are `null` on the first call (same convention as `rIO_sec`).
+- **`currentLoad()` (Linux)**: iowait ticks are now counted in the total - `currentLoadIdle` is lower by the
+  iowait share and all categories add up to 100% again.
 
 ### Deprecated
 

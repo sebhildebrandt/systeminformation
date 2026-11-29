@@ -133,7 +133,7 @@ We modernized the library with a full TypeScript rewrite and made a few interfac
 | `graphics()`      | `{ controllers, displays }`    | `si.gpu()`, `si.displays()`                 | `graphics()` was **split** into two functions, each returning a plain array - `graphics()` is still available as deprecated wrapper |
 | language          | JavaScript                     | TypeScript                                  | typed `.d.ts` declarations are now shipped for every function                           |
 | module resolution | deep `require('.../dist/...')` | `exports` map (both `require` and `import`) | only documented entry points are importable; deep `dist/...` paths gone                 |
-| Node.js           | >= 4.0                         | **>= 20.0**                                 | minimum Node.js version is now 20.0                                                     |
+| Node.js           | >= 10.0                        | **>= 20.0**                                 | minimum Node.js version is now 20.0                                                     |
 
 #### Deprecated
 
