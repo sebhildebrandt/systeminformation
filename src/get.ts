@@ -86,9 +86,5 @@ export const get = async (valueObject: { [key: string]: string }): Promise<{ [ke
   keys.forEach((key, i) => {
     result[key] = pickResult(data[i], valueObject[key]);
   });
-  // v6 migration hint instead of silently dropping the removed key
-  if (Object.hasOwn(valueObject || {}, 'graphics')) {
-    result.graphics = 'graphics() was removed in v6 - use gpu and displays instead';
-  }
   return result;
 };

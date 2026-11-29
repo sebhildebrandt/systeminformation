@@ -949,6 +949,9 @@ export type DisplayData = {
   gpuBusAddress: string;
 };
 
+/** @deprecated v5 result of graphics() - use GpuData / DisplayData */
+export type GraphicsData = { controllers: GpuData[]; displays: DisplayData[] };
+
 export type GpuNvidiaData = {
   driverVersion: string;
   subDeviceId: string;

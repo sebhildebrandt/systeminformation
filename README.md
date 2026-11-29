@@ -87,7 +87,8 @@ imported individually - see [Installation](#installation) and [Usage](#usage).
 ### Deprecated
 
 `currentLoad()`, `fullLoad()` and `inetChecksite()` were renamed to `cpuCurrentLoad()`, `cpuFullLoad()`
-and `inetCheckSite()`. The old names still work as aliases but will be removed in a future major version.
+and `inetCheckSite()`. `graphics()` was split into `gpu()` and `displays()` and still returns the v5 result
+`{ controllers, displays }`. The old functions still work but will be removed in a future major version.
 
 ## Quick Start
 
@@ -388,7 +389,7 @@ Full function reference with examples can be found at [https://systeminformation
 
 #### 6. Graphics
 
-In v6 the former `graphics()` function was split into `si.gpu()` (graphics controllers) and `si.displays()` (monitors/displays). Both return plain arrays. `si.get()` returns a migration hint for the removed `graphics` key.
+In v6 the former `graphics()` function was split into `si.gpu()` (graphics controllers) and `si.displays()` (monitors/displays). Both return plain arrays. `si.graphics()` is deprecated but still available and returns the v5 result `{ controllers, displays }`.
 
 On Windows, `si.displays()` reports physical monitors: in duplicate/mirror mode each mirrored monitor gets its own entry (sharing the resolution and position of the mirrored screen).
 

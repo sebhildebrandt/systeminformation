@@ -25,6 +25,7 @@ export { fsStats } from './fs-stats';
 export { get } from './get';
 export { getAllData, getDynamicData, getStaticData } from './get-data';
 export { gpu } from './gpu';
+export { graphics } from './graphics';
 export { inetCheckSite, inetChecksite } from './inet-checksite';
 export { inetLatency } from './inet-latency';
 export { inetPublicIp } from './inet-public-ip';

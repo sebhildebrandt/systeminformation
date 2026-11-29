@@ -108,7 +108,6 @@ Version 6 is a complete rewrite of the library in **TypeScript**, shipping typed
 - `gpu()` reads clock, temperature, power, utilization and memory from DRM sysfs (`/sys/class/drm/card*`) - runtime values for Intel and AMD GPUs without extra tools or root, previously nvidia-smi only (Linux, #890)
 - `gpu()` detects the integrated GPU of NVIDIA Tegra / Jetson boards - it is a device tree platform device, so `lspci` does not list it and the DRM sysfs path skips it for lack of a PCI address, which left `gpu()` empty on every Jetson. `model`, `utilizationGpu`, `temperatureGpu` and `clockCore` now come from the Tegra sysfs nodes, so no `tegrastats` (a streaming process, root on some L4T releases) and no `jtop` is needed. Memory is shared with the system, so `vram` stays `null` with `vramDynamic: true` (Linux, #800)
 - `wifiConnections()` connection details are now queried by NetworkManager connection UUID instead of the connection name - fixes wrong data when the name differs from the SSID or contains spaces (Linux, #872)
-- `get()` returns a migration hint for the removed `graphics` key instead of silently dropping it
 - `networkInterfaces()` scans much faster on hosts with many interfaces (e.g. Docker veths) - interfaces are scanned in parallel, `nmcli connection show` runs once instead of three times per interface and is skipped for externally connected devices, `iw` only runs for wireless interfaces, and all `nmcli` / `ip` calls now have a timeout (Linux, #1044)
 - `networkInterfaces('default', false)` returned all interfaces instead of the default one when the cached result was used, and the cached list itself was handed out, so callers could modify it
 - `networkInterfaces()` `virtual` is also `true` for every interface without an underlying bus device in sysfs (bridges, bonds, tun / tap, wireguard, veths with custom names) - previously only name prefixes like `veth` and known virtual MAC ranges were detected (Linux)
@@ -130,18 +129,19 @@ We modernized the library with a full TypeScript rewrite and made a few interfac
 | `time()`          | synchronous                    | `await si.time()`                           | `time()` is now **asynchronous** and returns a promise                                  |
 | `version()`       | synchronous                    | `await si.version()`                        | `version()` is now **asynchronous** too - **all** functions are now async               |
 | callbacks         | `si.cpu(data => {...})`        | removed                                     | **callbacks are no longer available** - use `async / await` (preferred) or promises     |
-| `graphics()`      | `{ controllers, displays }`    | `si.gpu()`, `si.displays()`                 | `graphics()` was **removed** and split into two functions, each returning a plain array |
+| `graphics()`      | `{ controllers, displays }`    | `si.gpu()`, `si.displays()`                 | `graphics()` was **split** into two functions, each returning a plain array - `graphics()` is still available as deprecated wrapper |
 | language          | JavaScript                     | TypeScript                                  | typed `.d.ts` declarations are now shipped for every function                           |
 | module resolution | deep `require('.../dist/...')` | `exports` map (both `require` and `import`) | only documented entry points are importable; deep `dist/...` paths gone                 |
 | Node.js           | >= 4.0                         | **>= 20.0**                                 | minimum Node.js version is now 20.0                                                     |
 
 #### Deprecated
 
-The following functions were renamed for naming consistency. The old names still work as aliases but will be removed in a future major version:
+The following functions were renamed for naming consistency or split. The old functions still work but will be removed in a future major version:
 
 - `currentLoad()` - use `cpuCurrentLoad()`
 - `fullLoad()` - use `cpuFullLoad()`
 - `inetChecksite()` - use `inetCheckSite()`
+- `graphics()` - use `gpu()` and `displays()` (still returns the v5 result `{ controllers, displays }`)
 
 #### Modular Imports (new)
 
