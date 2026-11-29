@@ -134,29 +134,37 @@ export const system = async () => {
   if ((await fileExists('/.dockerenv')) || (await fileExists('/.dockerinit'))) {
     result.model = 'Docker Container';
   }
+  // detect virtual machines - guest side signals only: a KVM host logs kvm_amd / kvm_intel lines too (#1054)
+  let hypervisorFlag = false;
   try {
-    ({ stdout } = await exec('dmesg 2>/dev/null | grep -iE "virtual|hypervisor" | grep -iE "vmware|qemu|kvm|xen" | grep -viE "Nested Virtualization|/virtual/"', execOptsLinux));
-    // detect virtual machines
-    const lines = stdout.split('\n');
-    if (lines.length > 0) {
-      if (result.model === 'Computer') {
-        result.model = 'Virtual machine';
-      }
-      result.virtual = true;
-      if (stdout.toString().toLowerCase().indexOf('vmware') >= 0 && !result.virtualHost) {
-        result.virtualHost = 'VMware';
-      }
-      if (stdout.toString().toLowerCase().indexOf('qemu') >= 0 && !result.virtualHost) {
-        result.virtualHost = 'QEMU';
-      }
-      if (stdout.toString().toLowerCase().indexOf('xen') >= 0 && !result.virtualHost) {
-        result.virtualHost = 'Xen';
-      }
-      if (stdout.toString().toLowerCase().indexOf('kvm') >= 0 && !result.virtualHost) {
-        result.virtualHost = 'KVM';
-      }
-    }
+    // x86: the CPU sets this flag only when running as a guest
+    hypervisorFlag = /^flags\s*:.*\bhypervisor\b/m.test((await readFile('/proc/cpuinfo')).toString());
   } catch {}
+  let guestLines = '';
+  try {
+    ({ stdout } = await exec('dmesg 2>/dev/null | grep -iE "hypervisor detected|paravirtualized kernel on|hypervisor: origin" | grep -iE "vmware|qemu|kvm|xen"', execOptsLinux));
+    guestLines = stdout.toString().toLowerCase().trim();
+  } catch {
+    // grep exits non-zero when nothing matches
+  }
+  if (hypervisorFlag || guestLines) {
+    if (result.model === 'Computer') {
+      result.model = 'Virtual machine';
+    }
+    result.virtual = true;
+    if (guestLines.indexOf('vmware') >= 0 && !result.virtualHost) {
+      result.virtualHost = 'VMware';
+    }
+    if (guestLines.indexOf('qemu') >= 0 && !result.virtualHost) {
+      result.virtualHost = 'QEMU';
+    }
+    if (guestLines.indexOf('xen') >= 0 && !result.virtualHost) {
+      result.virtualHost = 'Xen';
+    }
+    if (guestLines.indexOf('kvm') >= 0 && !result.virtualHost) {
+      result.virtualHost = 'KVM';
+    }
+  }
 
   if (result.manufacturer === '' && result.model === 'Computer' && result.version === '') {
     // Check Raspberry Pi
