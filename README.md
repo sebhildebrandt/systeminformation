@@ -30,7 +30,7 @@
 
 ## The Systeminformation Project
 
-This is amazing. Started as a small project just for myself, it now has > 17,000 lines of code, > 600 versions published, up to 6 mio downloads per month, > 150 mio downloads overall. #1 NPM ranking for backend packages. Thank you to all who contributed to this project!
+This is amazing. Started as a small project just for myself, it now has > 27,000 lines of code, > 800 versions published, up to 100 mio downloads per month, > 1 billion downloads overall. Top 10 NPM ranking for backend packages. Thank you to all who contributed to this project!
 
 ## New Version 6
 
@@ -178,7 +178,7 @@ implementations can be tree-shaken away.
 
 ### Latest Activity
 
-#### Version 6.0.0
+#### Version 6.x.x
 
 - complete rewrite in TypeScript with typed declarations for every function
 - modular imports: load the whole library, a single operating system, or a single function
@@ -334,35 +334,35 @@ Full function reference with examples can be found at [https://systeminformation
 
 #### 4. Memory
 
-| Function       | Result object         | Linux | BSD | Mac | Win | Sun | Comments                               |
-| -------------- | --------------------- | ----- | --- | --- | --- | --- | -------------------------------------- |
-| si.mem()       | {...}                 | X     | X   | X   | X   | X   | Memory information (in bytes)          |
-|                | total                 | X     | X   | X   | X   | X   | total memory in bytes                  |
-|                | free                  | X     | X   | X   | X   | X   | not used in bytes                      |
-|                | used                  | X     | X   | X   | X   | X   | used (incl. buffers/cache)             |
-|                | active                | X     | X   | X   | X   | X   | used actively (excl. buffers/cache and ZFS ARC) |
-|                | buffcache             | X     | X   | X   |     | X   | used by buffers+cache                  |
-|                | buffers               | X     |     |     |     |     | used by buffers                        |
-|                | cached                | X     |     |     |     |     | used by cache                          |
-|                | slab                  | X     |     |     |     |     | used by slab                           |
+| Function       | Result object         | Linux | BSD | Mac | Win | Sun | Comments                                                          |
+| -------------- | --------------------- | ----- | --- | --- | --- | --- | ----------------------------------------------------------------- |
+| si.mem()       | {...}                 | X     | X   | X   | X   | X   | Memory information (in bytes)                                     |
+|                | total                 | X     | X   | X   | X   | X   | total memory in bytes                                             |
+|                | free                  | X     | X   | X   | X   | X   | not used in bytes                                                 |
+|                | used                  | X     | X   | X   | X   | X   | used (incl. buffers/cache)                                        |
+|                | active                | X     | X   | X   | X   | X   | used actively (excl. buffers/cache and ZFS ARC)                   |
+|                | buffcache             | X     | X   | X   |     | X   | used by buffers+cache                                             |
+|                | buffers               | X     |     |     |     |     | used by buffers                                                   |
+|                | cached                | X     |     |     |     |     | used by cache                                                     |
+|                | slab                  | X     |     |     |     |     | used by slab                                                      |
 |                | available             | X     | X   | X   | X   | X   | potentially available (total - active), incl. reclaimable ZFS ARC |
-|                | swaptotal             | X     | X   | X   | X   | X   |                                        |
-|                | swapused              | X     | X   | X   | X   | X   |                                        |
-|                | swapfree              | X     | X   | X   | X   | X   |                                        |
-|                | swapin_sec            | X     |     |     |     |     | pages swapped in per sec. (* see notes) |
-|                | swapout_sec           | X     |     |     |     |     | pages swapped out per sec. (* see notes) |
-| si.memLayout() | [{...}]               | X     | X   | X   | X   |     | Memory Layout (array)                  |
-|                | [0].size              | X     | X   | X   | X   |     | size in bytes                          |
-|                | [0].bank              | X     | X   |     | X   |     | memory bank                            |
-|                | [0].type              | X     | X   | X   | X   |     | memory type                            |
-|                | [0].clockSpeed        | X     | X   | X   | X   |     | clock speed                            |
-|                | [0].formFactor        | X     | X   |     | X   |     | form factor                            |
-|                | [0].manufacturer      | X     | X   | X   | X   |     | manufacturer                           |
-|                | [0].partNum           | X     | X   | X   | X   |     | part number                            |
-|                | [0].serialNum         | X     | X   | X   | X   |     | serial number                          |
-|                | [0].voltageConfigured | X     | X   |     | X   |     | voltage conf.                          |
-|                | [0].voltageMin        | X     | X   |     | X   |     | voltage min                            |
-|                | [0].voltageMax        | X     | X   |     | X   |     | voltage max                            |
+|                | swaptotal             | X     | X   | X   | X   | X   |                                                                   |
+|                | swapused              | X     | X   | X   | X   | X   |                                                                   |
+|                | swapfree              | X     | X   | X   | X   | X   |                                                                   |
+|                | swapin_sec            | X     |     |     |     |     | pages swapped in per sec. (* see notes)                           |
+|                | swapout_sec           | X     |     |     |     |     | pages swapped out per sec. (* see notes)                          |
+| si.memLayout() | [{...}]               | X     | X   | X   | X   |     | Memory Layout (array)                                             |
+|                | [0].size              | X     | X   | X   | X   |     | size in bytes                                                     |
+|                | [0].bank              | X     | X   |     | X   |     | memory bank                                                       |
+|                | [0].type              | X     | X   | X   | X   |     | memory type                                                       |
+|                | [0].clockSpeed        | X     | X   | X   | X   |     | clock speed                                                       |
+|                | [0].formFactor        | X     | X   |     | X   |     | form factor                                                       |
+|                | [0].manufacturer      | X     | X   | X   | X   |     | manufacturer                                                      |
+|                | [0].partNum           | X     | X   | X   | X   |     | part number                                                       |
+|                | [0].serialNum         | X     | X   | X   | X   |     | serial number                                                     |
+|                | [0].voltageConfigured | X     | X   |     | X   |     | voltage conf.                                                     |
+|                | [0].voltageMin        | X     | X   |     | X   |     | voltage min                                                       |
+|                | [0].voltageMax        | X     | X   |     | X   |     | voltage max                                                       |
 
 #### 5. Battery
 
@@ -395,51 +395,51 @@ On Windows, `si.displays()` reports physical monitors: in duplicate/mirror mode 
 
 On Linux, `si.gpu()` also covers the integrated GPU of NVIDIA Tegra / Jetson boards. It is a device tree platform device rather than a PCI one, so `model`, `utilizationGpu`, `temperatureGpu` and `clockCore` are read from the Tegra sysfs nodes - neither `tegrastats` nor `jtop` is required. Its memory is shared with the system, so `vram` is `null` and `vramDynamic` is `true`.
 
-| Function      | Result object          | Linux | BSD | Mac | Win | Sun | Comments                          |
-| ------------- | ---------------------- | ----- | --- | --- | --- | --- | --------------------------------- |
-| si.gpu()      | [{...}]                | X     |     | X   | X   |     | array of graphics controllers     |
-|               | [0].vendor             | X     |     | X   | X   |     | e.g. ATI                          |
-|               | [0].vendorId           |       |     | X   |     |     | vendor ID                         |
-|               | [0].model              | X     |     | X   | X   |     | graphics controller model         |
-|               | [0].deviceId           |       |     | X   |     |     | device ID                         |
-|               | [0].bus                | X     |     | X   | X   |     | on which bus (e.g. PCIe)          |
-|               | [0].busAddress         | X     |     |     | X   |     | PCI bus address, e.g. '01:00.0'   |
-|               | [0].vram               | X     |     | X   | X   |     | VRAM size (in MB), `null` if shared |
-|               | [0].vramDynamic        | X     |     | X   | X   |     | true if dynamically allocated ram (integrated GPUs) |
-|               | [0].external           |       |     | X   |     |     | is external GPU                   |
-|               | [0].cores              |       |     | X   |     |     | Apple silicon only                |
-|               | [0].metalVersion       |       |     | X   |     |     | Apple Metal Version               |
-|               | [0].temperatureGpu     | X     |     | X   | X   |     | GPU temperature (see notes below) |
-| si.displays() | [{...}]                | X     |     | X   | X   |     | array of monitors/displays        |
-|               | [0].vendor             |       |     |     | X   |     | monitor/display vendor            |
-|               | [0].vendorId           |       |     | X   |     |     | vendor ID                         |
-|               | [0].deviceName         |       |     |     | X   |     | e.g. \\\\.\\DISPLAY1              |
-|               | [0].model              | X     |     | X   | X   |     | monitor/display model             |
-|               | [0].productionYear     |       |     | X   | X   |     | production year                   |
-|               | [0].serial             |       |     | X   | X   |     | serial number                     |
-|               | [0].displayId          |       |     | X   | X   |     | display ID                        |
-|               | [0].main               | X     |     | X   | X   |     | true if main monitor              |
-|               | [0].mirror             | X     |     | X   | X   |     | true if mirrored / duplicated     |
-|               | [0].builtin            | X     |     | X   |     |     | true if built-in monitor          |
-|               | [0].connection         | X     |     | X   | X   |     | e.g. DisplayPort or HDMI          |
-|               | [0].sizeX              | X     |     |     | X   |     | size in mm horizontal             |
-|               | [0].sizeY              | X     |     |     | X   |     | size in mm vertical               |
-|               | [0].pixelDepth         | X     |     | X   | X   |     | color depth in bits               |
-|               | [0].resolutionX        | X     |     | X   | X   |     | pixel horizontal                  |
-|               | [0].resolutionY        | X     |     | X   | X   |     | pixel vertical                    |
-|               | [0].currentResX        | X     |     | X   | X   |     | current pixel horizontal          |
-|               | [0].currentResY        | X     |     | X   | X   |     | current pixel vertical            |
-|               | [0].positionX          | X     |     | X   | X   |     | display position X                |
-|               | [0].positionY          | X     |     | X   | X   |     | display position Y                |
-|               | [0].workAreaResolutionX | X    |     | X   | X   |     | working area (screen minus task bar / panels / menu bar and Dock) resolution X |
-|               | [0].workAreaResolutionY | X    |     | X   | X   |     | working area resolution Y         |
-|               | [0].workAreaPositionX  | X     |     | X   | X   |     | working area position X           |
-|               | [0].workAreaPositionY  | X     |     | X   | X   |     | working area position Y           |
-|               | [0].currentRefreshRate | X     |     | X   | X   |     | current screen refresh rate       |
-|               | [0].scale              |       |     |     | X   |     | DPI scaling factor, e.g. 1.5      |
-|               | [0].powerState         | X     |     |     | X   |     | 'on', 'standby', 'suspend', 'off' |
-|               | [0].gpu                |       |     | X   | X   |     | GPU model driving this display    |
-|               | [0].gpuBusAddress      | X     |     |     | X   |     | PCI addr, joins gpu().busAddress  |
+| Function      | Result object           | Linux | BSD | Mac | Win | Sun | Comments                                                                       |
+| ------------- | ----------------------- | ----- | --- | --- | --- | --- | ------------------------------------------------------------------------------ |
+| si.gpu()      | [{...}]                 | X     |     | X   | X   |     | array of graphics controllers                                                  |
+|               | [0].vendor              | X     |     | X   | X   |     | e.g. ATI                                                                       |
+|               | [0].vendorId            |       |     | X   |     |     | vendor ID                                                                      |
+|               | [0].model               | X     |     | X   | X   |     | graphics controller model                                                      |
+|               | [0].deviceId            |       |     | X   |     |     | device ID                                                                      |
+|               | [0].bus                 | X     |     | X   | X   |     | on which bus (e.g. PCIe)                                                       |
+|               | [0].busAddress          | X     |     |     | X   |     | PCI bus address, e.g. '01:00.0'                                                |
+|               | [0].vram                | X     |     | X   | X   |     | VRAM size (in MB), `null` if shared                                            |
+|               | [0].vramDynamic         | X     |     | X   | X   |     | true if dynamically allocated ram (integrated GPUs)                            |
+|               | [0].external            |       |     | X   |     |     | is external GPU                                                                |
+|               | [0].cores               |       |     | X   |     |     | Apple silicon only                                                             |
+|               | [0].metalVersion        |       |     | X   |     |     | Apple Metal Version                                                            |
+|               | [0].temperatureGpu      | X     |     | X   | X   |     | GPU temperature (see notes below)                                              |
+| si.displays() | [{...}]                 | X     |     | X   | X   |     | array of monitors/displays                                                     |
+|               | [0].vendor              |       |     |     | X   |     | monitor/display vendor                                                         |
+|               | [0].vendorId            |       |     | X   |     |     | vendor ID                                                                      |
+|               | [0].deviceName          |       |     |     | X   |     | e.g. \\\\.\\DISPLAY1                                                           |
+|               | [0].model               | X     |     | X   | X   |     | monitor/display model                                                          |
+|               | [0].productionYear      |       |     | X   | X   |     | production year                                                                |
+|               | [0].serial              |       |     | X   | X   |     | serial number                                                                  |
+|               | [0].displayId           |       |     | X   | X   |     | display ID                                                                     |
+|               | [0].main                | X     |     | X   | X   |     | true if main monitor                                                           |
+|               | [0].mirror              | X     |     | X   | X   |     | true if mirrored / duplicated                                                  |
+|               | [0].builtin             | X     |     | X   |     |     | true if built-in monitor                                                       |
+|               | [0].connection          | X     |     | X   | X   |     | e.g. DisplayPort or HDMI                                                       |
+|               | [0].sizeX               | X     |     |     | X   |     | size in mm horizontal                                                          |
+|               | [0].sizeY               | X     |     |     | X   |     | size in mm vertical                                                            |
+|               | [0].pixelDepth          | X     |     | X   | X   |     | color depth in bits                                                            |
+|               | [0].resolutionX         | X     |     | X   | X   |     | pixel horizontal                                                               |
+|               | [0].resolutionY         | X     |     | X   | X   |     | pixel vertical                                                                 |
+|               | [0].currentResX         | X     |     | X   | X   |     | current pixel horizontal                                                       |
+|               | [0].currentResY         | X     |     | X   | X   |     | current pixel vertical                                                         |
+|               | [0].positionX           | X     |     | X   | X   |     | display position X                                                             |
+|               | [0].positionY           | X     |     | X   | X   |     | display position Y                                                             |
+|               | [0].workAreaResolutionX | X     |     | X   | X   |     | working area (screen minus task bar / panels / menu bar and Dock) resolution X |
+|               | [0].workAreaResolutionY | X     |     | X   | X   |     | working area resolution Y                                                      |
+|               | [0].workAreaPositionX   | X     |     | X   | X   |     | working area position X                                                        |
+|               | [0].workAreaPositionY   | X     |     | X   | X   |     | working area position Y                                                        |
+|               | [0].currentRefreshRate  | X     |     | X   | X   |     | current screen refresh rate                                                    |
+|               | [0].scale               |       |     |     | X   |     | DPI scaling factor, e.g. 1.5                                                   |
+|               | [0].powerState          | X     |     |     | X   |     | 'on', 'standby', 'suspend', 'off'                                              |
+|               | [0].gpu                 |       |     | X   | X   |     | GPU model driving this display                                                 |
+|               | [0].gpuBusAddress       | X     |     |     | X   |     | PCI addr, joins gpu().busAddress                                               |
 
 #### 7. Operating System
 
@@ -493,157 +493,157 @@ On Linux, `si.gpu()` also covers the integrated GPU of NVIDIA Tegra / Jetson boa
 
 #### 8. Current Load, Processes & Services
 
-| Function                         | Result object     | Linux | BSD | Mac | Win | Sun | Comments                                                                                |
-| -------------------------------- | ----------------- | ----- | --- | --- | --- | --- | --------------------------------------------------------------------------------------- |
-| si.cpuCurrentLoad()              | {...}             | X     |     | X   | X   | X   | CPU-Load<br>`currentLoad()` is deprecated (alias)                                                                                |
-|                                  | avgLoad           | X     |     | X   | X   | X   | average load<br>(Windows: approximated, see docs)                                       |
-|                                  | currentLoad       | X     |     | X   | X   | X   | CPU load in %                                                                           |
-|                                  | currentLoadUser   | X     |     | X   | X   | X   | CPU load user in %                                                                      |
-|                                  | currentLoadSystem | X     |     | X   | X   | X   | CPU load system in %                                                                    |
-|                                  | currentLoadNice   | X     |     | X   | X   | X   | CPU load nice in %                                                                      |
-|                                  | currentLoadIdle   | X     |     | X   | X   | X   | CPU load idle in %                                                                      |
-|                                  | currentLoadIowait | X     |     |     |     |     | CPU load waiting for IO in % (Linux only, 0 elsewhere)                                   |
-|                                  | currentLoadIrq    | X     |     | X   | X   | X   | CPU load system in %                                                                    |
-|                                  | rawCurrentLoad... | X     |     | X   | X   | X   | CPU load raw values (ticks)                                                             |
-|                                  | cpus[]            | X     |     | X   | X   | X   | current loads per CPU in % + raw ticks                                                  |
-|                                  | cpus[].coreId     | X     |     | X   | X   |     | physical core of this logical CPU (null if unknown, macOS: Apple Silicon only)          |
-|                                  | cpus[].socketId   | X     |     | X   | X   |     | socket / package of this logical CPU (null if unknown, macOS: Apple Silicon only)       |
-| si.cpuFullLoad()                 | : integer         | X     |     | X   | X   |     | CPU full load since bootup in %<br>`fullLoad()` is deprecated (alias)                                                         |
-| si.processes()                   | {...}             | X     | X   | X   | X   | X   | # running processes                                                                     |
-|                                  | all               | X     | X   | X   | X   | X   | # of all processes                                                                      |
-|                                  | running           | X     | X   | X   |     | X   | # of all processes running                                                              |
-|                                  | blocked           | X     | X   | X   |     | X   | # of all processes blocked                                                              |
-|                                  | sleeping          | X     | X   | X   |     | X   | # of all processes sleeping                                                             |
-|                                  | unknown           |       |     |     | X   |     | # of all processes unknown status                                                       |
-|                                  | list[]            | X     | X   | X   | X   | X   | list of all processes incl. details                                                     |
-|                                  | ...[0].pid        | X     | X   | X   | X   | X   | process PID                                                                             |
-|                                  | ...[0].parentPid  | X     | X   | X   | X   | X   | parent process PID                                                                      |
-|                                  | ...[0].name       | X     | X   | X   | X   | X   | process name                                                                            |
-|                                  | ...[0].cpu        | X     | X   | X   | X   | X   | process % CPU usage                                                                     |
-|                                  | ...[0].cpuu       | X     | X   |     | X   |     | process % CPU usage (user)                                                              |
-|                                  | ...[0].cpus       | X     | X   |     | X   |     | process % CPU usage (system)                                                            |
-|                                  | ...[0].cpuTime    | X     | X   | X   | X   | X   | process cpu time in seconds (own, without reaped children); null if not available       |
-|                                  | ...[0].mem        | X     | X   | X   | X   | X   | process memory %                                                                        |
-|                                  | ...[0].priority   | X     | X   | X   | X   | X   | process priority                                                                        |
-|                                  | ...[0].memVsz     | X     | X   | X   | X   | X   | process virtual memory size                                                             |
-|                                  | ...[0].memRss     | X     | X   | X   | X   | X   | process mem resident set size                                                           |
-|                                  | ...[0].nice       | X     | X   | X   |     | X   | process nice value                                                                      |
-|                                  | ...[0].started    | X     | X   | X   | X   | X   | process start time                                                                      |
-|                                  | ...[0].state      | X     | X   | X   | X   | X   | process state (e.g. sleeping)                                                           |
-|                                  | ...[0].tty        | X     | X   | X   |     | X   | tty from which process was started                                                      |
-|                                  | ...[0].user       | X     | X   | X   |     | X   | user who started process                                                                |
-|                                  | ...[0].command    | X     | X   | X   | X   | X   | process starting command                                                                |
-|                                  | ...[0].params     | X     | X   | X   |     | X   | process params                                                                          |
-|                                  | ...[0].path       | X     | X   | X   | X   | X   | process path                                                                            |
-|                                  | proc              | X     | X   | X   | X   |     | process name                                                                            |
-|                                  | pid               | X     | X   | X   | X   |     | PID                                                                                     |
-|                                  | pids              | X     | X   | X   | X   |     | additional pids                                                                         |
-|                                  | cpu               | X     | X   | X   | X   |     | process % CPU                                                                           |
-|                                  | mem               | X     | X   | X   | X   |     | process % MEM                                                                           |
+| Function                         | Result object     | Linux | BSD | Mac | Win | Sun | Comments                                                                                         |
+| -------------------------------- | ----------------- | ----- | --- | --- | --- | --- | ------------------------------------------------------------------------------------------------ |
+| si.cpuCurrentLoad()              | {...}             | X     |     | X   | X   | X   | CPU-Load<br>`currentLoad()` is deprecated (alias)                                                |
+|                                  | avgLoad           | X     |     | X   | X   | X   | average load<br>(Windows: approximated, see docs)                                                |
+|                                  | currentLoad       | X     |     | X   | X   | X   | CPU load in %                                                                                    |
+|                                  | currentLoadUser   | X     |     | X   | X   | X   | CPU load user in %                                                                               |
+|                                  | currentLoadSystem | X     |     | X   | X   | X   | CPU load system in %                                                                             |
+|                                  | currentLoadNice   | X     |     | X   | X   | X   | CPU load nice in %                                                                               |
+|                                  | currentLoadIdle   | X     |     | X   | X   | X   | CPU load idle in %                                                                               |
+|                                  | currentLoadIowait | X     |     |     |     |     | CPU load waiting for IO in % (Linux only, 0 elsewhere)                                           |
+|                                  | currentLoadIrq    | X     |     | X   | X   | X   | CPU load system in %                                                                             |
+|                                  | rawCurrentLoad... | X     |     | X   | X   | X   | CPU load raw values (ticks)                                                                      |
+|                                  | cpus[]            | X     |     | X   | X   | X   | current loads per CPU in % + raw ticks                                                           |
+|                                  | cpus[].coreId     | X     |     | X   | X   |     | physical core of this logical CPU (null if unknown, macOS: Apple Silicon only)                   |
+|                                  | cpus[].socketId   | X     |     | X   | X   |     | socket / package of this logical CPU (null if unknown, macOS: Apple Silicon only)                |
+| si.cpuFullLoad()                 | : integer         | X     |     | X   | X   |     | CPU full load since bootup in %<br>`fullLoad()` is deprecated (alias)                            |
+| si.processes()                   | {...}             | X     | X   | X   | X   | X   | # running processes                                                                              |
+|                                  | all               | X     | X   | X   | X   | X   | # of all processes                                                                               |
+|                                  | running           | X     | X   | X   |     | X   | # of all processes running                                                                       |
+|                                  | blocked           | X     | X   | X   |     | X   | # of all processes blocked                                                                       |
+|                                  | sleeping          | X     | X   | X   |     | X   | # of all processes sleeping                                                                      |
+|                                  | unknown           |       |     |     | X   |     | # of all processes unknown status                                                                |
+|                                  | list[]            | X     | X   | X   | X   | X   | list of all processes incl. details                                                              |
+|                                  | ...[0].pid        | X     | X   | X   | X   | X   | process PID                                                                                      |
+|                                  | ...[0].parentPid  | X     | X   | X   | X   | X   | parent process PID                                                                               |
+|                                  | ...[0].name       | X     | X   | X   | X   | X   | process name                                                                                     |
+|                                  | ...[0].cpu        | X     | X   | X   | X   | X   | process % CPU usage                                                                              |
+|                                  | ...[0].cpuu       | X     | X   |     | X   |     | process % CPU usage (user)                                                                       |
+|                                  | ...[0].cpus       | X     | X   |     | X   |     | process % CPU usage (system)                                                                     |
+|                                  | ...[0].cpuTime    | X     | X   | X   | X   | X   | process cpu time in seconds (own, without reaped children); null if not available                |
+|                                  | ...[0].mem        | X     | X   | X   | X   | X   | process memory %                                                                                 |
+|                                  | ...[0].priority   | X     | X   | X   | X   | X   | process priority                                                                                 |
+|                                  | ...[0].memVsz     | X     | X   | X   | X   | X   | process virtual memory size                                                                      |
+|                                  | ...[0].memRss     | X     | X   | X   | X   | X   | process mem resident set size                                                                    |
+|                                  | ...[0].nice       | X     | X   | X   |     | X   | process nice value                                                                               |
+|                                  | ...[0].started    | X     | X   | X   | X   | X   | process start time                                                                               |
+|                                  | ...[0].state      | X     | X   | X   | X   | X   | process state (e.g. sleeping)                                                                    |
+|                                  | ...[0].tty        | X     | X   | X   |     | X   | tty from which process was started                                                               |
+|                                  | ...[0].user       | X     | X   | X   |     | X   | user who started process                                                                         |
+|                                  | ...[0].command    | X     | X   | X   | X   | X   | process starting command                                                                         |
+|                                  | ...[0].params     | X     | X   | X   |     | X   | process params                                                                                   |
+|                                  | ...[0].path       | X     | X   | X   | X   | X   | process path                                                                                     |
+|                                  | proc              | X     | X   | X   | X   |     | process name                                                                                     |
+|                                  | pid               | X     | X   | X   | X   |     | PID                                                                                              |
+|                                  | pids              | X     | X   | X   | X   |     | additional pids                                                                                  |
+|                                  | cpu               | X     | X   | X   | X   |     | process % CPU                                                                                    |
+|                                  | mem               | X     | X   | X   | X   |     | process % MEM                                                                                    |
 | si.services('mysql, apache2')    | [{...}]           | X     | X   | X   | X   |     | pass comma separated string or array of services<br>pass "*" for ALL services (linux/win only)   |
-|                                  | [0].name          | X     | X   | X   | X   |     | name of service                                                                         |
-|                                  | [0].running       | X     | X   | X   | X   |     | true / false                                                                            |
-|                                  | [0].startmode     |       |     |     | X   |     | manual, automatic, ...                                                                  |
-|                                  | [0].pids          | X     | X   | X   | X   |     | pids                                                                                    |
-|                                  | [0].cpu           | X     | X   | X   |     |     | process % CPU                                                                           |
-|                                  | [0].mem           | X     | X   | X   |     |     | process % MEM                                                                           |
+|                                  | [0].name          | X     | X   | X   | X   |     | name of service                                                                                  |
+|                                  | [0].running       | X     | X   | X   | X   |     | true / false                                                                                     |
+|                                  | [0].startmode     |       |     |     | X   |     | manual, automatic, ...                                                                           |
+|                                  | [0].pids          | X     | X   | X   | X   |     | pids                                                                                             |
+|                                  | [0].cpu           | X     | X   | X   |     |     | process % CPU                                                                                    |
+|                                  | [0].mem           | X     | X   | X   |     |     | process % MEM                                                                                    |
 | si.processLoad('mysql, apache2') | [{...}]           | X     | X   | X   | X   |     | pass comma separated string or array of processes<br>pass "*" for ALL processes (linux/win only) |
-|                                  | [0].proc          | X     | X   | X   | X   |     | name of process                                                                         |
-|                                  | [0].pids          | X     | X   | X   | X   |     | pids                                                                                    |
-|                                  | [0].cpu           | X     | X   | X   |     |     | process % CPU                                                                           |
-|                                  | [0].mem           | X     | X   | X   |     |     | process % MEM                                                                           |
-| si.processFocused()              | {...}             | X     |     | X   | X   |     | process owning the currently focused window (X11 only on Linux); null if not detectable |
-|                                  | pid               | X     |     | X   | X   |     | PID of the focused process                                                              |
-|                                  | name              | X     |     | X   | X   |     | name of the focused process                                                             |
-|                                  | path              | X     |     | X   | X   |     | path of the focused process                                                             |
+|                                  | [0].proc          | X     | X   | X   | X   |     | name of process                                                                                  |
+|                                  | [0].pids          | X     | X   | X   | X   |     | pids                                                                                             |
+|                                  | [0].cpu           | X     | X   | X   |     |     | process % CPU                                                                                    |
+|                                  | [0].mem           | X     | X   | X   |     |     | process % MEM                                                                                    |
+| si.processFocused()              | {...}             | X     |     | X   | X   |     | process owning the currently focused window (X11 only on Linux); null if not detectable          |
+|                                  | pid               | X     |     | X   | X   |     | PID of the focused process                                                                       |
+|                                  | name              | X     |     | X   | X   |     | name of the focused process                                                                      |
+|                                  | path              | X     |     | X   | X   |     | path of the focused process                                                                      |
 
 #### 9. File System
 
-| Function          | Result object         | Linux | BSD | Mac | Win | Sun | Comments                                                                 |
-| ----------------- | --------------------- | ----- | --- | --- | --- | --- | ------------------------------------------------------------------------ |
-| si.diskLayout()   | [{...}]               | X     |     | X   | X   |     | physical disk layout (array)                                             |
-|                   | [0].device            | X     |     | X   |     |     | e.g. /dev/sda                                                            |
-|                   | [0].type              | X     |     | X   | X   |     | HD, SSD, NVMe                                                            |
-|                   | [0].name              | X     |     | X   | X   |     | disk name                                                                |
-|                   | [0].vendor            | X     |     |     | X   |     | vendor/producer                                                          |
-|                   | [0].size              | X     |     | X   | X   |     | size in bytes                                                            |
-|                   | [0].bytesPerSector    |       |     |     | X   |     | bytes per sector                                                         |
-|                   | [0].totalCylinders    |       |     |     | X   |     | total cylinders                                                          |
-|                   | [0].totalHeads        |       |     |     | X   |     | total heads                                                              |
-|                   | [0].totalSectors      |       |     |     | X   |     | total sectors                                                            |
-|                   | [0].totalTracks       |       |     |     | X   |     | total tracks                                                             |
-|                   | [0].tracksPerCylinder |       |     |     | X   |     | tracks per cylinder                                                      |
-|                   | [0].sectorsPerTrack   |       |     |     | X   |     | sectors per track                                                        |
-|                   | [0].firmwareRevision  | X     |     | X   | X   |     | firmware revision                                                        |
-|                   | [0].serialNum         | X     |     | X   | X   |     | serial number                                                            |
-|                   | [0].interfaceType     | X     |     |     | X   |     | SATA, PCIe, ...                                                          |
-|                   | [0].smartStatus       | X     |     | X   | X   |     | S.M.A.R.T Status (see Known Issues)                                      |
-|                   | [0].temperature       | X     |     |     |     |     | S.M.A.R.T temperature                                                    |
-|                   | [0].smartData         | X     |     |     | X   |     | full S.M.A.R.T data from smartctl<br>requires at least smartmontools 7.0 |
-| si.blockDevices() | [{...}]               | X     |     | X   | X   |     | returns array of disks, partitions,<br>raids, pools and roms             |
-|                   | [0].name              | X     |     | X   | X   |     | name                                                                     |
-|                   | [0].type              | X     |     | X   | X   |     | type                                                                     |
-|                   | [0].fstype            | X     |     | X   | X   |     | file system type (e.g. ext4)                                             |
-|                   | [0].mount             | X     |     | X   | X   |     | mount point                                                              |
-|                   | [0].size              | X     |     | X   | X   |     | size in bytes                                                            |
-|                   | [0].physical          | X     |     | X   | X   |     | physical type (HDD, SSD, CD/DVD)                                         |
-|                   | [0].uuid              | X     |     | X   | X   |     | UUID                                                                     |
-|                   | [0].label             | X     |     | X   | X   |     | label                                                                    |
-|                   | [0].model             | X     |     | X   |     |     | model                                                                    |
-|                   | [0].serial            | X     |     |     | X   |     | serial                                                                   |
-|                   | [0].removable         | X     |     | X   | X   |     | serial                                                                   |
-|                   | [0].protocol          | X     |     | X   |     |     | protocol (SATA, PCI-Express, ...)                                        |
-|                   | [0].group             | X     |     |     |     |     | raid / pool member (e.g. md1, ZFS pool,<br>btrfs label)                  |
-|                   | [0].device            | X     |     | X   | X   |     | physical device mapped to (e.g. /dev/sda)                                |
-|                   | [0].partUuid          | X     |     |     |     |     | partition UUID (PARTUUID)                                                |
-|                   | [0].partLabel         | X     |     |     |     |     | partition label (GPT name)                                               |
-|                   | [0].partType          | X     |     |     |     |     | partition type (MBR id e.g. 0x83, 0x5 = extended, or GPT type GUID)      |
-|                   | [0].partFlags         | X     |     |     |     |     | partition flags (e.g. 0x80 = bootable)                                   |
-|                   | [0].partStart         | X     |     |     |     |     | start offset of partition in bytes                                       |
-| si.disksIO()      | {...}                 | X     |     | X   | X   |     | current transfer stats                                                   |
-|                   | rIO                   | X     |     | X   | X   |     | read IOs on all mounted drives                                           |
-|                   | wIO                   | X     |     | X   | X   |     | write IOs on all mounted drives                                          |
-|                   | tIO                   | X     |     | X   | X   |     | write IOs on all mounted drives                                          |
-|                   | rIO_sec               | X     |     | X   | X   |     | read IO operations per sec, not bytes (* see notes)                      |
-|                   | wIO_sec               | X     |     | X   | X   |     | write IO operations per sec, not bytes (* see notes)                     |
-|                   | tIO_sec               | X     |     | X   | X   |     | total IO operations per sec, not bytes (* see notes)                     |
-|                   | rWaitTime             | X     |     |     |     |     | read IO request time in ms during interval, null on 1st call (* notes)   |
-|                   | wWaitTime             | X     |     |     |     |     | write IO request time in ms during interval, null on 1st call (* notes)  |
-|                   | tWaitTime             | X     |     |     |     |     | total IO request time in ms during interval, null on 1st call (* notes)  |
-|                   | rWaitPercent          | X     |     |     |     |     | read IO request time percent (* see notes)                               |
-|                   | wWaitPercent          | X     |     |     |     |     | write IO request time percent (* see notes)                              |
-|                   | tWaitPercent          | X     |     |     |     |     | total IO request time percent (* see notes)                              |
-|                   | busyPercent           | X     |     |     |     |     | percent of time disks were busy, avg. over all disks (* see notes)       |
-|                   | idlePercent           | X     |     |     |     |     | percent of time disks were idle, avg. over all disks (* see notes)       |
-|                   | ms                    | X     |     | X   | X   |     | interval length (for per second values)                                  |
-| si.diskSpeed(path, sizeMB) | {...}     | X     | X   | X   | X   |     | disk speed test (writes a temp. file, default 1 GB, max. 10 s per phase) |
-|                   | path                  | X     | X   | X   | X   |     | tested directory (default: temp directory)                               |
-|                   | fs                    | X     | X   | X   | X   |     | file system / device holding the directory                               |
-|                   | sizeMB                | X     | X   | X   | X   |     | tested size in MB (less if the time budget was used up)                  |
-|                   | writeSpeed            | X     | X   | X   | X   |     | write throughput in MB/s (incl. fsync)                                   |
-|                   | readSpeed             | X     | X   | X   | X   |     | read throughput in MB/s past the file cache, null if not possible (*)    |
-|                   | ms                    | X     | X   | X   | X   |     | total duration in ms                                                     |
-| si.fsSize(drive)  | [{...}]               | X     | X   | X   | X   |     | returns array of mounted file systems<br>drive param is optional (string or array)<br>pass '*' for all file systems |
-|                   | [0].fs                | X     | X   | X   | X   |     | name of file system                                                      |
-|                   | [0].type              | X     | X   | X   | X   |     | type of file system                                                      |
-|                   | [0].size              | X     | X   | X   | X   |     | sizes in bytes                                                           |
-|                   | [0].used              | X     | X   | X   | X   |     | used in bytes                                                            |
-|                   | [0].available         | X     | X   | X   | X   |     | used in bytes                                                            |
-|                   | [0].use               | X     | X   | X   | X   |     | used in %                                                                |
-|                   | [0].mount             | X     | X   | X   | X   |     | mount point                                                              |
-|                   | [0].rw                | X     | X   | X   | X   |     | read and write (false if read only)                                      |
-| si.fsOpenFiles()  | {...}                 | X     | X   | X   | X   |     | count max/allocated file descriptors                                     |
-|                   | max                   | X     | X   | X   |     |     | max file descriptors                                                     |
-|                   | allocated             | X     | X   | X   | X   |     | current open files count (win: system-wide handle count)                 |
-|                   | available             | X     | X   | X   |     |     | count available                                                          |
-| si.fsStats()      | {...}                 | X     |     | X   | X   |     | current transfer stats                                                   |
-|                   | rx                    | X     |     | X   | X   |     | bytes read since startup                                                 |
-|                   | wx                    | X     |     | X   | X   |     | bytes written since startup                                              |
-|                   | tx                    | X     |     | X   | X   |     | total bytes read + written since startup                                 |
-|                   | rx_sec                | X     |     | X   | X   |     | bytes read / second (* see notes)                                        |
-|                   | wx_sec                | X     |     | X   | X   |     | bytes written / second (* see notes)                                     |
-|                   | tx_sec                | X     |     | X   | X   |     | total bytes reads + written / second                                     |
-|                   | ms                    | X     |     | X   | X   |     | interval length (for per second values)                                  |
+| Function                   | Result object         | Linux | BSD | Mac | Win | Sun | Comments                                                                                                            |
+| -------------------------- | --------------------- | ----- | --- | --- | --- | --- | ------------------------------------------------------------------------------------------------------------------- |
+| si.diskLayout()            | [{...}]               | X     |     | X   | X   |     | physical disk layout (array)                                                                                        |
+|                            | [0].device            | X     |     | X   |     |     | e.g. /dev/sda                                                                                                       |
+|                            | [0].type              | X     |     | X   | X   |     | HD, SSD, NVMe                                                                                                       |
+|                            | [0].name              | X     |     | X   | X   |     | disk name                                                                                                           |
+|                            | [0].vendor            | X     |     |     | X   |     | vendor/producer                                                                                                     |
+|                            | [0].size              | X     |     | X   | X   |     | size in bytes                                                                                                       |
+|                            | [0].bytesPerSector    |       |     |     | X   |     | bytes per sector                                                                                                    |
+|                            | [0].totalCylinders    |       |     |     | X   |     | total cylinders                                                                                                     |
+|                            | [0].totalHeads        |       |     |     | X   |     | total heads                                                                                                         |
+|                            | [0].totalSectors      |       |     |     | X   |     | total sectors                                                                                                       |
+|                            | [0].totalTracks       |       |     |     | X   |     | total tracks                                                                                                        |
+|                            | [0].tracksPerCylinder |       |     |     | X   |     | tracks per cylinder                                                                                                 |
+|                            | [0].sectorsPerTrack   |       |     |     | X   |     | sectors per track                                                                                                   |
+|                            | [0].firmwareRevision  | X     |     | X   | X   |     | firmware revision                                                                                                   |
+|                            | [0].serialNum         | X     |     | X   | X   |     | serial number                                                                                                       |
+|                            | [0].interfaceType     | X     |     |     | X   |     | SATA, PCIe, ...                                                                                                     |
+|                            | [0].smartStatus       | X     |     | X   | X   |     | S.M.A.R.T Status (see Known Issues)                                                                                 |
+|                            | [0].temperature       | X     |     |     |     |     | S.M.A.R.T temperature                                                                                               |
+|                            | [0].smartData         | X     |     |     | X   |     | full S.M.A.R.T data from smartctl<br>requires at least smartmontools 7.0                                            |
+| si.blockDevices()          | [{...}]               | X     |     | X   | X   |     | returns array of disks, partitions,<br>raids, pools and roms                                                        |
+|                            | [0].name              | X     |     | X   | X   |     | name                                                                                                                |
+|                            | [0].type              | X     |     | X   | X   |     | type                                                                                                                |
+|                            | [0].fstype            | X     |     | X   | X   |     | file system type (e.g. ext4)                                                                                        |
+|                            | [0].mount             | X     |     | X   | X   |     | mount point                                                                                                         |
+|                            | [0].size              | X     |     | X   | X   |     | size in bytes                                                                                                       |
+|                            | [0].physical          | X     |     | X   | X   |     | physical type (HDD, SSD, CD/DVD)                                                                                    |
+|                            | [0].uuid              | X     |     | X   | X   |     | UUID                                                                                                                |
+|                            | [0].label             | X     |     | X   | X   |     | label                                                                                                               |
+|                            | [0].model             | X     |     | X   |     |     | model                                                                                                               |
+|                            | [0].serial            | X     |     |     | X   |     | serial                                                                                                              |
+|                            | [0].removable         | X     |     | X   | X   |     | serial                                                                                                              |
+|                            | [0].protocol          | X     |     | X   |     |     | protocol (SATA, PCI-Express, ...)                                                                                   |
+|                            | [0].group             | X     |     |     |     |     | raid / pool member (e.g. md1, ZFS pool,<br>btrfs label)                                                             |
+|                            | [0].device            | X     |     | X   | X   |     | physical device mapped to (e.g. /dev/sda)                                                                           |
+|                            | [0].partUuid          | X     |     |     |     |     | partition UUID (PARTUUID)                                                                                           |
+|                            | [0].partLabel         | X     |     |     |     |     | partition label (GPT name)                                                                                          |
+|                            | [0].partType          | X     |     |     |     |     | partition type (MBR id e.g. 0x83, 0x5 = extended, or GPT type GUID)                                                 |
+|                            | [0].partFlags         | X     |     |     |     |     | partition flags (e.g. 0x80 = bootable)                                                                              |
+|                            | [0].partStart         | X     |     |     |     |     | start offset of partition in bytes                                                                                  |
+| si.disksIO()               | {...}                 | X     |     | X   | X   |     | current transfer stats                                                                                              |
+|                            | rIO                   | X     |     | X   | X   |     | read IOs on all mounted drives                                                                                      |
+|                            | wIO                   | X     |     | X   | X   |     | write IOs on all mounted drives                                                                                     |
+|                            | tIO                   | X     |     | X   | X   |     | write IOs on all mounted drives                                                                                     |
+|                            | rIO_sec               | X     |     | X   | X   |     | read IO operations per sec, not bytes (* see notes)                                                                 |
+|                            | wIO_sec               | X     |     | X   | X   |     | write IO operations per sec, not bytes (* see notes)                                                                |
+|                            | tIO_sec               | X     |     | X   | X   |     | total IO operations per sec, not bytes (* see notes)                                                                |
+|                            | rWaitTime             | X     |     |     |     |     | read IO request time in ms during interval, null on 1st call (* notes)                                              |
+|                            | wWaitTime             | X     |     |     |     |     | write IO request time in ms during interval, null on 1st call (* notes)                                             |
+|                            | tWaitTime             | X     |     |     |     |     | total IO request time in ms during interval, null on 1st call (* notes)                                             |
+|                            | rWaitPercent          | X     |     |     |     |     | read IO request time percent (* see notes)                                                                          |
+|                            | wWaitPercent          | X     |     |     |     |     | write IO request time percent (* see notes)                                                                         |
+|                            | tWaitPercent          | X     |     |     |     |     | total IO request time percent (* see notes)                                                                         |
+|                            | busyPercent           | X     |     |     |     |     | percent of time disks were busy, avg. over all disks (* see notes)                                                  |
+|                            | idlePercent           | X     |     |     |     |     | percent of time disks were idle, avg. over all disks (* see notes)                                                  |
+|                            | ms                    | X     |     | X   | X   |     | interval length (for per second values)                                                                             |
+| si.diskSpeed(path, sizeMB) | {...}                 | X     | X   | X   | X   |     | disk speed test (writes a temp. file, default 1 GB, max. 10 s per phase)                                            |
+|                            | path                  | X     | X   | X   | X   |     | tested directory (default: temp directory)                                                                          |
+|                            | fs                    | X     | X   | X   | X   |     | file system / device holding the directory                                                                          |
+|                            | sizeMB                | X     | X   | X   | X   |     | tested size in MB (less if the time budget was used up)                                                             |
+|                            | writeSpeed            | X     | X   | X   | X   |     | write throughput in MB/s (incl. fsync)                                                                              |
+|                            | readSpeed             | X     | X   | X   | X   |     | read throughput in MB/s past the file cache, null if not possible (*)                                               |
+|                            | ms                    | X     | X   | X   | X   |     | total duration in ms                                                                                                |
+| si.fsSize(drive)           | [{...}]               | X     | X   | X   | X   |     | returns array of mounted file systems<br>drive param is optional (string or array)<br>pass '*' for all file systems |
+|                            | [0].fs                | X     | X   | X   | X   |     | name of file system                                                                                                 |
+|                            | [0].type              | X     | X   | X   | X   |     | type of file system                                                                                                 |
+|                            | [0].size              | X     | X   | X   | X   |     | sizes in bytes                                                                                                      |
+|                            | [0].used              | X     | X   | X   | X   |     | used in bytes                                                                                                       |
+|                            | [0].available         | X     | X   | X   | X   |     | used in bytes                                                                                                       |
+|                            | [0].use               | X     | X   | X   | X   |     | used in %                                                                                                           |
+|                            | [0].mount             | X     | X   | X   | X   |     | mount point                                                                                                         |
+|                            | [0].rw                | X     | X   | X   | X   |     | read and write (false if read only)                                                                                 |
+| si.fsOpenFiles()           | {...}                 | X     | X   | X   | X   |     | count max/allocated file descriptors                                                                                |
+|                            | max                   | X     | X   | X   |     |     | max file descriptors                                                                                                |
+|                            | allocated             | X     | X   | X   | X   |     | current open files count (win: system-wide handle count)                                                            |
+|                            | available             | X     | X   | X   |     |     | count available                                                                                                     |
+| si.fsStats()               | {...}                 | X     |     | X   | X   |     | current transfer stats                                                                                              |
+|                            | rx                    | X     |     | X   | X   |     | bytes read since startup                                                                                            |
+|                            | wx                    | X     |     | X   | X   |     | bytes written since startup                                                                                         |
+|                            | tx                    | X     |     | X   | X   |     | total bytes read + written since startup                                                                            |
+|                            | rx_sec                | X     |     | X   | X   |     | bytes read / second (* see notes)                                                                                   |
+|                            | wx_sec                | X     |     | X   | X   |     | bytes written / second (* see notes)                                                                                |
+|                            | tx_sec                | X     |     | X   | X   |     | total bytes reads + written / second                                                                                |
+|                            | ms                    | X     |     | X   | X   |     | interval length (for per second values)                                                                             |
 
 #### 10. Interfaces
 
@@ -692,123 +692,123 @@ On Linux, `si.gpu()` also covers the integrated GPU of NVIDIA Tegra / Jetson boa
 
 #### 11. Devices
 
-| Function      | Result object     | Linux | BSD | Mac | Win | Sun | Comments                              |
-| ------------- | ----------------- | ----- | --- | --- | --- | --- | ------------------------------------- |
-| si.camera()   | [{...}]           | X     |     | X   | X   |     | detected cameras                      |
-|               | [0].name          | X     |     | X   | X   |     | name                                  |
-|               | [0].model         | X     |     | X   | X   |     | model                                 |
-|               | [0].vendor        | X     |     | X   | X   |     | vendor                                |
-|               | [0].serial        | X     |     | X   | X   |     | serial number                         |
-|               | [0].connection    | X     |     | X   | X   |     | connection (e.g. built-in, USB)       |
-| si.keyboard() | [{...}]           | X     |     | X   | X   |     | detected keyboards                    |
-|               | [0].name          | X     |     | X   | X   |     | name                                  |
-|               | [0].model         | X     |     | X   | X   |     | model                                 |
-|               | [0].vendor        | X     |     | X   | X   |     | vendor                                |
-|               | [0].serial        | X     |     | X   | X   |     | serial number                         |
-|               | [0].connection    | X     |     | X   | X   |     | connection                            |
-| si.mouse()    | [{...}]           | X     |     | X   | X   |     | detected pointing devices             |
-|               | [0].name          | X     |     | X   | X   |     | name                                  |
-|               | [0].type          | X     |     | X   | X   |     | type                                  |
-|               | [0].model         | X     |     | X   | X   |     | model                                 |
-|               | [0].vendor        | X     |     | X   | X   |     | vendor                                |
-|               | [0].serial        | X     |     | X   | X   |     | serial number                         |
-|               | [0].connection    | X     |     | X   | X   |     | connection                            |
-| si.printer()  | [{...}]           | X     | X   | X   | X   |     | get printer information               |
-|               | [0].id            | X     |     | X   | X   |     | internal id                           |
-|               | [0].name          | X     |     | X   | X   |     | name                                  |
-|               | [0].model         | X     |     | X   | X   |     | model                                 |
-|               | [0].uri           | X     |     | X   |     |     | printer URI                           |
-|               | [0].uuid          | X     |     |     |     |     | printer UUID                          |
-|               | [0].status        | X     |     | X   | X   |     | printer status (e.g. idle)            |
-|               | [0].local         | X     |     | X   | X   |     | is local printer                      |
-|               | [0].default       |       |     | X   | X   |     | is default printer                    |
-|               | [0].shared        | X     |     | X   | X   |     | is shared printer                     |
-| si.audio()    | [{...}]           | X     | X   | X   | X   |     | get audio device information          |
-|               | [0].id            | X     |     | X   | X   |     | internal id                           |
-|               | [0].name          | X     |     | X   | X   |     | name                                  |
-|               | [0].manufacturer  | X     |     | X   | X   |     | manufacturer                          |
-|               | [0].revision      | X     |     |     |     |     | revision                              |
-|               | [0].driver        | X     |     |     |     |     | driver                                |
-|               | [0].default       |       |     | X   | X   |     | is default                            |
-|               | [0].channel       | X     |     | X   | X   |     | channel e.g. USB, HDMI, ...           |
-|               | [0].type          | X     |     | X   | X   |     | type e.g. Speaker                     |
-|               | [0].in            | X     |     | X   | X   |     | is input channel                      |
-|               | [0].out           | X     |     | X   | X   |     | is output channel                     |
-|               | [0].status        | X     |     | X   | X   |     | status (e.g. active)                  |
+| Function      | Result object    | Linux | BSD | Mac | Win | Sun | Comments                        |
+| ------------- | ---------------- | ----- | --- | --- | --- | --- | ------------------------------- |
+| si.camera()   | [{...}]          | X     |     | X   | X   |     | detected cameras                |
+|               | [0].name         | X     |     | X   | X   |     | name                            |
+|               | [0].model        | X     |     | X   | X   |     | model                           |
+|               | [0].vendor       | X     |     | X   | X   |     | vendor                          |
+|               | [0].serial       | X     |     | X   | X   |     | serial number                   |
+|               | [0].connection   | X     |     | X   | X   |     | connection (e.g. built-in, USB) |
+| si.keyboard() | [{...}]          | X     |     | X   | X   |     | detected keyboards              |
+|               | [0].name         | X     |     | X   | X   |     | name                            |
+|               | [0].model        | X     |     | X   | X   |     | model                           |
+|               | [0].vendor       | X     |     | X   | X   |     | vendor                          |
+|               | [0].serial       | X     |     | X   | X   |     | serial number                   |
+|               | [0].connection   | X     |     | X   | X   |     | connection                      |
+| si.mouse()    | [{...}]          | X     |     | X   | X   |     | detected pointing devices       |
+|               | [0].name         | X     |     | X   | X   |     | name                            |
+|               | [0].type         | X     |     | X   | X   |     | type                            |
+|               | [0].model        | X     |     | X   | X   |     | model                           |
+|               | [0].vendor       | X     |     | X   | X   |     | vendor                          |
+|               | [0].serial       | X     |     | X   | X   |     | serial number                   |
+|               | [0].connection   | X     |     | X   | X   |     | connection                      |
+| si.printer()  | [{...}]          | X     | X   | X   | X   |     | get printer information         |
+|               | [0].id           | X     |     | X   | X   |     | internal id                     |
+|               | [0].name         | X     |     | X   | X   |     | name                            |
+|               | [0].model        | X     |     | X   | X   |     | model                           |
+|               | [0].uri          | X     |     | X   |     |     | printer URI                     |
+|               | [0].uuid         | X     |     |     |     |     | printer UUID                    |
+|               | [0].status       | X     |     | X   | X   |     | printer status (e.g. idle)      |
+|               | [0].local        | X     |     | X   | X   |     | is local printer                |
+|               | [0].default      |       |     | X   | X   |     | is default printer              |
+|               | [0].shared       | X     |     | X   | X   |     | is shared printer               |
+| si.audio()    | [{...}]          | X     | X   | X   | X   |     | get audio device information    |
+|               | [0].id           | X     |     | X   | X   |     | internal id                     |
+|               | [0].name         | X     |     | X   | X   |     | name                            |
+|               | [0].manufacturer | X     |     | X   | X   |     | manufacturer                    |
+|               | [0].revision     | X     |     |     |     |     | revision                        |
+|               | [0].driver       | X     |     |     |     |     | driver                          |
+|               | [0].default      |       |     | X   | X   |     | is default                      |
+|               | [0].channel      | X     |     | X   | X   |     | channel e.g. USB, HDMI, ...     |
+|               | [0].type         | X     |     | X   | X   |     | type e.g. Speaker               |
+|               | [0].in           | X     |     | X   | X   |     | is input channel                |
+|               | [0].out          | X     |     | X   | X   |     | is output channel               |
+|               | [0].status       | X     |     | X   | X   |     | status (e.g. active)            |
 
 #### 12. Network related functions
 
-| Function                     | Result object      | Linux | BSD | Mac | Win | Sun | Comments                                                                                                                                                                                           |
-| ---------------------------- | ------------------ | ----- | --- | --- | --- | --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| si.networkInterfaces()       | [{...}]            | X     | X   | X   | X   | X   | array of network interfaces<br>With the 'default' parameter it returns<br>only the default interface                                                                                               |
-|                              | [0].iface          | X     | X   | X   | X   | X   | interface                                                                                                                                                                                          |
-|                              | [0].ifaceName      | X     | X   | X   | X   | X   | interface name (differs on Windows)                                                                                                                                                                |
-|                              | [0].vendor         | X     |     | X   | X   |     | network adapter vendor (not available for every adapter)                                                                                                                                           |
-|                              | [0].model          | X     |     | X   | X   |     | network adapter model (not available for every adapter)                                                                                                                                            |
-|                              | [0].default        | X     | X   | X   | X   | X   | true if this is the default interface                                                                                                                                                              |
-|                              | [0].ip4            | X     | X   | X   | X   | X   | ip4 address                                                                                                                                                                                        |
-|                              | [0].ip4subnet      | X     | X   | X   | X   | X   | ip4 subnet mask                                                                                                                                                                                    |
-|                              | [0].ip6            | X     | X   | X   | X   | X   | ip6 address                                                                                                                                                                                        |
-|                              | [0].ip6subnet      | X     | X   | X   | X   | X   | ip6 subnet mask                                                                                                                                                                                    |
-|                              | [0].gateway        | X     | X   | X   | X   |     | default gateway of this interface                                                                                                                                                                  |
-|                              | [0].mac            | X     | X   | X   | X   | X   | MAC address                                                                                                                                                                                        |
-|                              | [0].internal       | X     | X   | X   | X   | X   | true if internal interface                                                                                                                                                                         |
-|                              | [0].virtual        | X     | X   | X   | X   | X   | true if virtual interface                                                                                                                                                                          |
-|                              | [0].operstate      | X     |     | X   | X   |     | up / down                                                                                                                                                                                          |
-|                              | [0].type           | X     |     | X   | X   |     | wireless / wired                                                                                                                                                                                   |
-|                              | [0].duplex         | X     |     | X   |     |     | duplex                                                                                                                                                                                             |
-|                              | [0].mtu            | X     |     | X   |     |     | maximum transmission unit                                                                                                                                                                          |
-|                              | [0].speed          | X     |     | X   | X   |     | speed in MBit / s                                                                                                                                                                                  |
-|                              | [0].dhcp           | X     |     | X   | X   |     | IP address obtained by DHCP                                                                                                                                                                        |
-|                              | [0].dnsSuffix      | X     |     |     | X   |     | DNS suffix                                                                                                                                                                                         |
-|                              | [0].ieee8021xAuth  | X     |     |     | X   |     | IEEE 802.1x auth                                                                                                                                                                                   |
-|                              | [0].ieee8021xState | X     |     |     | X   |     | IEEE 802.1x state                                                                                                                                                                                  |
-|                              | [0].carrierChanges | X     |     |     |     |     | # changes up/down                                                                                                                                                                                  |
-|                              | [0].bridgeMembers  | X     |     | X   |     |     | interfaces enslaved to this bridge (empty if not a bridge)                                                                                                                                         |
-| si.networkInterfaceDefault() | : string           | X     | X   | X   | X   | X   | get name of default network interface                                                                                                                                                              |
-| si.networkGatewayDefault()   | : string           | X     | X   | X   | X   | X   | get default network gateway                                                                                                                                                                        |
-| si.networkRoutes()           | [{...}]            | X     | X   | X   | X   |     | routing table (array of routes)                                                                                                                                                                    |
-|                              | [0].destination    | X     | X   | X   | X   |     | destination in CIDR notation (default route: 0.0.0.0/0 or ::/0)                                                                                                                                  |
-|                              | [0].gateway        | X     | X   | X   | X   |     | next hop (empty if directly connected)                                                                                                                                                             |
-|                              | [0].iface          | X     | X   | X   | X   |     | interface                                                                                                                                                                                          |
-|                              | [0].metric         | X     |     |     | X   |     | metric (Windows: route + interface metric), null if unknown                                                                                                                                        |
-|                              | [0].family         | X     | X   | X   | X   |     | IPv4 or IPv6                                                                                                                                                                                       |
+| Function                     | Result object      | Linux | BSD | Mac | Win | Sun | Comments                                                                                                                                                                                                       |
+| ---------------------------- | ------------------ | ----- | --- | --- | --- | --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| si.networkInterfaces()       | [{...}]            | X     | X   | X   | X   | X   | array of network interfaces<br>With the 'default' parameter it returns<br>only the default interface                                                                                                           |
+|                              | [0].iface          | X     | X   | X   | X   | X   | interface                                                                                                                                                                                                      |
+|                              | [0].ifaceName      | X     | X   | X   | X   | X   | interface name (differs on Windows)                                                                                                                                                                            |
+|                              | [0].vendor         | X     |     | X   | X   |     | network adapter vendor (not available for every adapter)                                                                                                                                                       |
+|                              | [0].model          | X     |     | X   | X   |     | network adapter model (not available for every adapter)                                                                                                                                                        |
+|                              | [0].default        | X     | X   | X   | X   | X   | true if this is the default interface                                                                                                                                                                          |
+|                              | [0].ip4            | X     | X   | X   | X   | X   | ip4 address                                                                                                                                                                                                    |
+|                              | [0].ip4subnet      | X     | X   | X   | X   | X   | ip4 subnet mask                                                                                                                                                                                                |
+|                              | [0].ip6            | X     | X   | X   | X   | X   | ip6 address                                                                                                                                                                                                    |
+|                              | [0].ip6subnet      | X     | X   | X   | X   | X   | ip6 subnet mask                                                                                                                                                                                                |
+|                              | [0].gateway        | X     | X   | X   | X   |     | default gateway of this interface                                                                                                                                                                              |
+|                              | [0].mac            | X     | X   | X   | X   | X   | MAC address                                                                                                                                                                                                    |
+|                              | [0].internal       | X     | X   | X   | X   | X   | true if internal interface                                                                                                                                                                                     |
+|                              | [0].virtual        | X     | X   | X   | X   | X   | true if virtual interface                                                                                                                                                                                      |
+|                              | [0].operstate      | X     |     | X   | X   |     | up / down                                                                                                                                                                                                      |
+|                              | [0].type           | X     |     | X   | X   |     | wireless / wired                                                                                                                                                                                               |
+|                              | [0].duplex         | X     |     | X   |     |     | duplex                                                                                                                                                                                                         |
+|                              | [0].mtu            | X     |     | X   |     |     | maximum transmission unit                                                                                                                                                                                      |
+|                              | [0].speed          | X     |     | X   | X   |     | speed in MBit / s                                                                                                                                                                                              |
+|                              | [0].dhcp           | X     |     | X   | X   |     | IP address obtained by DHCP                                                                                                                                                                                    |
+|                              | [0].dnsSuffix      | X     |     |     | X   |     | DNS suffix                                                                                                                                                                                                     |
+|                              | [0].ieee8021xAuth  | X     |     |     | X   |     | IEEE 802.1x auth                                                                                                                                                                                               |
+|                              | [0].ieee8021xState | X     |     |     | X   |     | IEEE 802.1x state                                                                                                                                                                                              |
+|                              | [0].carrierChanges | X     |     |     |     |     | # changes up/down                                                                                                                                                                                              |
+|                              | [0].bridgeMembers  | X     |     | X   |     |     | interfaces enslaved to this bridge (empty if not a bridge)                                                                                                                                                     |
+| si.networkInterfaceDefault() | : string           | X     | X   | X   | X   | X   | get name of default network interface                                                                                                                                                                          |
+| si.networkGatewayDefault()   | : string           | X     | X   | X   | X   | X   | get default network gateway                                                                                                                                                                                    |
+| si.networkRoutes()           | [{...}]            | X     | X   | X   | X   |     | routing table (array of routes)                                                                                                                                                                                |
+|                              | [0].destination    | X     | X   | X   | X   |     | destination in CIDR notation (default route: 0.0.0.0/0 or ::/0)                                                                                                                                                |
+|                              | [0].gateway        | X     | X   | X   | X   |     | next hop (empty if directly connected)                                                                                                                                                                         |
+|                              | [0].iface          | X     | X   | X   | X   |     | interface                                                                                                                                                                                                      |
+|                              | [0].metric         | X     |     |     | X   |     | metric (Windows: route + interface metric), null if unknown                                                                                                                                                    |
+|                              | [0].family         | X     | X   | X   | X   |     | IPv4 or IPv6                                                                                                                                                                                                   |
 | si.networkStats(interfaces)  | [{...}]            | X     | X   | X   | X   |     | current network stats of given interfaces<br>interfaces: comma separated string or array<br>interfaces parameter is optional<br>defaults to first external network interface,<br />Pass '*' for all interfaces |
-|                              | [0].iface          | X     | X   | X   | X   |     | interface                                                                                                                                                                                          |
-|                              | [0].operstate      | X     | X   | X   | X   |     | up / down                                                                                                                                                                                          |
-|                              | [0].rx_bytes       | X     | X   | X   | X   |     | received bytes overall                                                                                                                                                                             |
-|                              | [0].rx_packets     | X     | X   | X   | X   |     | received packets overall                                                                                                                                                                           |
-|                              | [0].rx_dropped     | X     | X   | X   | X   |     | received dropped overall                                                                                                                                                                           |
-|                              | [0].rx_errors      | X     | X   | X   | X   |     | received errors overall                                                                                                                                                                            |
-|                              | [0].tx_bytes       | X     | X   | X   | X   |     | transferred bytes overall                                                                                                                                                                          |
-|                              | [0].tx_packets     | X     | X   | X   | X   |     | transferred packets overall                                                                                                                                                                        |
-|                              | [0].tx_dropped     | X     | X   | X   | X   |     | transferred dropped overall                                                                                                                                                                        |
-|                              | [0].tx_errors      | X     | X   | X   | X   |     | transferred errors overall                                                                                                                                                                         |
-|                              | [0].rx_sec         | X     | X   | X   | X   |     | received bytes / second (* see notes)                                                                                                                                                              |
-|                              | [0].tx_sec         | X     | X   | X   | X   |     | transferred bytes per second (* see notes)                                                                                                                                                         |
-|                              | [0].ms             | X     | X   | X   | X   |     | interval length (for per second values)                                                                                                                                                            |
-| si.networkConnections()      | [{...}]            | X     | X   | X   | X   |     | current network network connections<br>returns an array of all connections                                                                                                                         |
-|                              | [0].protocol       | X     | X   | X   | X   |     | tcp or udp                                                                                                                                                                                         |
-|                              | [0].localAddress   | X     | X   | X   | X   |     | local address                                                                                                                                                                                      |
-|                              | [0].localPort      | X     | X   | X   | X   |     | local port                                                                                                                                                                                         |
-|                              | [0].peerAddress    | X     | X   | X   | X   |     | peer address                                                                                                                                                                                       |
-|                              | [0].peerPort       | X     | X   | X   | X   |     | peer port                                                                                                                                                                                          |
-|                              | [0].state          | X     | X   | X   | X   |     | like ESTABLISHED, TIME_WAIT, ...                                                                                                                                                                   |
-|                              | [0].pid            | X     | X   | X   | X   |     | process ID                                                                                                                                                                                         |
-|                              | [0].process        | X     | X   | X   |     |     | process name                                                                                                                                                                                       |
-| si.inetCheckSite(url)        | {...}              | X     | X   | X   | X   | X   | response-time (ms) to fetch given URL<br>`inetChecksite()` is deprecated (alias)                                                                                                                                                              |
-|                              | url                | X     | X   | X   | X   | X   | given url                                                                                                                                                                                          |
-|                              | ok                 | X     | X   | X   | X   | X   | status code OK (2xx, 3xx)                                                                                                                                                                          |
-|                              | status             | X     | X   | X   | X   | X   | status code                                                                                                                                                                                        |
-|                              | ms                 | X     | X   | X   | X   | X   | response time in ms                                                                                                                                                                                |
-| si.inetLatency(host)         | : number           | X     | X   | X   | X   | X   | response-time (ms) to external resource<br>host parameter is optional (default 8.8.8.8)                                                                                                            |
-| si.inetSpeed(dlUrl, ulUrl)   | {...}              | X     | X   | X   | X   | X   | internet speed test (download / upload, max. 8 s each)<br>default server: speed.cloudflare.com, URLs optional |
-|                              | server             | X     | X   | X   | X   | X   | test server (host)                                    |
-|                              | downloadSpeed      | X     | X   | X   | X   | X   | download throughput in Mbit/s                         |
-|                              | uploadSpeed        | X     | X   | X   | X   | X   | upload throughput in Mbit/s                           |
-|                              | downloadMB         | X     | X   | X   | X   | X   | transferred download volume in MB (max. 250)          |
-|                              | uploadMB           | X     | X   | X   | X   | X   | transferred upload volume in MB (max. 50)             |
-|                              | ms                 | X     | X   | X   | X   | X   | total duration in ms                                  |
+|                              | [0].iface          | X     | X   | X   | X   |     | interface                                                                                                                                                                                                      |
+|                              | [0].operstate      | X     | X   | X   | X   |     | up / down                                                                                                                                                                                                      |
+|                              | [0].rx_bytes       | X     | X   | X   | X   |     | received bytes overall                                                                                                                                                                                         |
+|                              | [0].rx_packets     | X     | X   | X   | X   |     | received packets overall                                                                                                                                                                                       |
+|                              | [0].rx_dropped     | X     | X   | X   | X   |     | received dropped overall                                                                                                                                                                                       |
+|                              | [0].rx_errors      | X     | X   | X   | X   |     | received errors overall                                                                                                                                                                                        |
+|                              | [0].tx_bytes       | X     | X   | X   | X   |     | transferred bytes overall                                                                                                                                                                                      |
+|                              | [0].tx_packets     | X     | X   | X   | X   |     | transferred packets overall                                                                                                                                                                                    |
+|                              | [0].tx_dropped     | X     | X   | X   | X   |     | transferred dropped overall                                                                                                                                                                                    |
+|                              | [0].tx_errors      | X     | X   | X   | X   |     | transferred errors overall                                                                                                                                                                                     |
+|                              | [0].rx_sec         | X     | X   | X   | X   |     | received bytes / second (* see notes)                                                                                                                                                                          |
+|                              | [0].tx_sec         | X     | X   | X   | X   |     | transferred bytes per second (* see notes)                                                                                                                                                                     |
+|                              | [0].ms             | X     | X   | X   | X   |     | interval length (for per second values)                                                                                                                                                                        |
+| si.networkConnections()      | [{...}]            | X     | X   | X   | X   |     | current network network connections<br>returns an array of all connections                                                                                                                                     |
+|                              | [0].protocol       | X     | X   | X   | X   |     | tcp or udp                                                                                                                                                                                                     |
+|                              | [0].localAddress   | X     | X   | X   | X   |     | local address                                                                                                                                                                                                  |
+|                              | [0].localPort      | X     | X   | X   | X   |     | local port                                                                                                                                                                                                     |
+|                              | [0].peerAddress    | X     | X   | X   | X   |     | peer address                                                                                                                                                                                                   |
+|                              | [0].peerPort       | X     | X   | X   | X   |     | peer port                                                                                                                                                                                                      |
+|                              | [0].state          | X     | X   | X   | X   |     | like ESTABLISHED, TIME_WAIT, ...                                                                                                                                                                               |
+|                              | [0].pid            | X     | X   | X   | X   |     | process ID                                                                                                                                                                                                     |
+|                              | [0].process        | X     | X   | X   |     |     | process name                                                                                                                                                                                                   |
+| si.inetCheckSite(url)        | {...}              | X     | X   | X   | X   | X   | response-time (ms) to fetch given URL<br>`inetChecksite()` is deprecated (alias)                                                                                                                               |
+|                              | url                | X     | X   | X   | X   | X   | given url                                                                                                                                                                                                      |
+|                              | ok                 | X     | X   | X   | X   | X   | status code OK (2xx, 3xx)                                                                                                                                                                                      |
+|                              | status             | X     | X   | X   | X   | X   | status code                                                                                                                                                                                                    |
+|                              | ms                 | X     | X   | X   | X   | X   | response time in ms                                                                                                                                                                                            |
+| si.inetLatency(host)         | : number           | X     | X   | X   | X   | X   | response-time (ms) to external resource<br>host parameter is optional (default 8.8.8.8)                                                                                                                        |
+| si.inetSpeed(dlUrl, ulUrl)   | {...}              | X     | X   | X   | X   | X   | internet speed test (download / upload, max. 8 s each)<br>default server: speed.cloudflare.com, URLs optional                                                                                                  |
+|                              | server             | X     | X   | X   | X   | X   | test server (host)                                                                                                                                                                                             |
+|                              | downloadSpeed      | X     | X   | X   | X   | X   | download throughput in Mbit/s                                                                                                                                                                                  |
+|                              | uploadSpeed        | X     | X   | X   | X   | X   | upload throughput in Mbit/s                                                                                                                                                                                    |
+|                              | downloadMB         | X     | X   | X   | X   | X   | transferred download volume in MB (max. 250)                                                                                                                                                                   |
+|                              | uploadMB           | X     | X   | X   | X   | X   | transferred upload volume in MB (max. 50)                                                                                                                                                                      |
+|                              | ms                 | X     | X   | X   | X   | X   | total duration in ms                                                                                                                                                                                           |
 
 #### 13. Wifi
 
@@ -862,130 +862,130 @@ On Linux, `si.gpu()` also covers the integrated GPU of NVIDIA Tegra / Jetson boa
 
 #### 15. Docker
 
-| Function                        | Result object       | Linux                               | BSD | Mac | Win | Sun | Comments                                                                                                      |
-| ------------------------------- | ------------------- | ----------------------------------- | --- | --- | --- | --- | ------------------------------------------------------------------------------------------------------------- |
-| si.dockerInfo()                 | {...}               | X                                   | X   | X   | X   | X   | returns general docker info                                                                                   |
-|                                 | id                  | X                                   | X   | X   | X   | X   | Docker ID                                                                                                     |
-|                                 | containers          | X                                   | X   | X   | X   | X   | number of containers                                                                                          |
-|                                 | containersRunning   | X                                   | X   | X   | X   | X   | number of running containers                                                                                  |
-|                                 | containersPaused    | X                                   | X   | X   | X   | X   | number of paused containers                                                                                   |
-|                                 | containersStopped   | X                                   | X   | X   | X   | X   | number of stopped containers                                                                                  |
-|                                 | images              | X                                   | X   | X   | X   | X   | number of images                                                                                              |
-|                                 | driver              | X                                   | X   | X   | X   | X   | driver (e.g. 'devicemapper', 'overlay2')                                                                      |
-|                                 | memoryLimit         | X                                   | X   | X   | X   | X   | has memory limit                                                                                              |
-|                                 | swapLimit           | X                                   | X   | X   | X   | X   | has swap limit                                                                                                |
-|                                 | kernelMemory        | X                                   | X   | X   | X   | X   | has kernel memory                                                                                             |
-|                                 | cpuCfsPeriod        | X                                   | X   | X   | X   | X   | has CpuCfsPeriod                                                                                              |
-|                                 | cpuCfsQuota         | X                                   | X   | X   | X   | X   | has CpuCfsQuota                                                                                               |
-|                                 | cpuShares           | X                                   | X   | X   | X   | X   | has CPUShares                                                                                                 |
-|                                 | cpuSet              | X                                   | X   | X   | X   | X   | has CPUShares                                                                                                 |
-|                                 | ipv4Forwarding      | X                                   | X   | X   | X   | X   | has IPv4Forwarding                                                                                            |
-|                                 | bridgeNfIptables    | X                                   | X   | X   | X   | X   | has BridgeNfIptables                                                                                          |
-|                                 | bridgeNfIp6tables   | X                                   | X   | X   | X   | X   | has BridgeNfIp6tables                                                                                         |
-|                                 | debug               | X                                   | X   | X   | X   | X   | Debug on                                                                                                      |
-|                                 | nfd                 | X                                   | X   | X   | X   | X   | named data networking forwarding daemon                                                                       |
-|                                 | oomKillDisable      | X                                   | X   | X   | X   | X   | out-of-memory kill disabled                                                                                   |
-|                                 | ngoroutines         | X                                   | X   | X   | X   | X   | number NGoroutines                                                                                            |
-|                                 | systemTime          | X                                   | X   | X   | X   | X   | docker SystemTime                                                                                             |
-|                                 | loggingDriver       | X                                   | X   | X   | X   | X   | logging driver e.g. 'json-file'                                                                               |
-|                                 | cgroupDriver        | X                                   | X   | X   | X   | X   | cgroup driver e.g. 'cgroupfs'                                                                                 |
-|                                 | nEventsListener     | X                                   | X   | X   | X   | X   | number NEventsListeners                                                                                       |
-|                                 | kernelVersion       | X                                   | X   | X   | X   | X   | docker kernel version                                                                                         |
-|                                 | operatingSystem     | X                                   | X   | X   | X   | X   | docker OS e.g. 'Docker for Mac'                                                                               |
-|                                 | osType              | X                                   | X   | X   | X   | X   | OSType e.g. 'linux'                                                                                           |
-|                                 | architecture        | X                                   | X   | X   | X   | X   | architecture e.g. x86_64                                                                                      |
-|                                 | ncpu                | X                                   | X   | X   | X   | X   | number of CPUs                                                                                                |
-|                                 | memTotal            | X                                   | X   | X   | X   | X   | memory total                                                                                                  |
-|                                 | dockerRootDir       | X                                   | X   | X   | X   | X   | docker root directory                                                                                         |
-|                                 | httpProxy           | X                                   | X   | X   | X   | X   | http proxy                                                                                                    |
-|                                 | httpsProxy          | X                                   | X   | X   | X   | X   | https proxy                                                                                                   |
-|                                 | noProxy             | X                                   | X   | X   | X   | X   | NoProxy                                                                                                       |
-|                                 | name                | X                                   | X   | X   | X   | X   | Name                                                                                                          |
-|                                 | labels              | X                                   | X   | X   | X   | X   | array of labels                                                                                               |
-|                                 | experimentalBuild   | X                                   | X   | X   | X   | X   | is experimental build                                                                                         |
-|                                 | serverVersion       | X                                   | X   | X   | X   | X   | server version                                                                                                |
-|                                 | clusterStore        | X                                   | X   | X   | X   | X   | cluster store                                                                                                 |
-|                                 | clusterAdvertise    | X                                   | X   | X   | X   | X   | cluster advertise                                                                                             |
-|                                 | defaultRuntime      | X                                   | X   | X   | X   | X   | default runtime e.g. 'runc'                                                                                   |
-|                                 | liveRestoreEnabled  | X                                   | X   | X   | X   | X   | live store enabled                                                                                            |
-|                                 | isolation           | X                                   | X   | X   | X   | X   | isolation                                                                                                     |
-|                                 | initBinary          | X                                   | X   | X   | X   | X   | init binary                                                                                                   |
-|                                 | productLicense      | X                                   | X   | X   | X   | X   | product license                                                                                               |
-| si.dockerImages(all)            | [{...}]             | X                                   | X   | X   | X   | X   | returns array of top level/all docker images<br>all = false (default): top level images only (like `docker images`)                                                                  |
-|                                 | [0].id              | X                                   | X   | X   | X   | X   | image ID                                                                                                      |
-|                                 | [0].container       | X                                   | X   | X   | X   | X   | container ID                                                                                                  |
-|                                 | [0].comment         | X                                   | X   | X   | X   | X   | comment                                                                                                       |
-|                                 | [0].os              | X                                   | X   | X   | X   | X   | OS                                                                                                            |
-|                                 | [0].architecture    | X                                   | X   | X   | X   | X   | architecture                                                                                                  |
-|                                 | [0].parent          | X                                   | X   | X   | X   | X   | parent ID                                                                                                     |
-|                                 | [0].dockerVersion   | X                                   | X   | X   | X   | X   | docker version                                                                                                |
-|                                 | [0].size            | X                                   | X   | X   | X   | X   | image size                                                                                                    |
-|                                 | [0].sharedSize      | X                                   | X   | X   | X   | X   | shared size                                                                                                   |
-|                                 | [0].virtualSize     | X                                   | X   | X   | X   | X   | virtual size                                                                                                  |
-|                                 | [0].author          | X                                   | X   | X   | X   | X   | author                                                                                                        |
-|                                 | [0].created         | X                                   | X   | X   | X   | X   | created date / time                                                                                           |
-|                                 | [0].containerConfig | X                                   | X   | X   | X   | X   | container config object                                                                                       |
-|                                 | [0].graphDriver     | X                                   | X   | X   | X   | X   | graph driver object                                                                                           |
-|                                 | [0].repoDigests     | X                                   | X   | X   | X   | X   | repo digests array                                                                                            |
-|                                 | [0].repoTags        | X                                   | X   | X   | X   | X   | repo tags array                                                                                               |
-|                                 | [0].config          | X                                   | X   | X   | X   | X   | config object                                                                                                 |
-|                                 | [0].rootFS          | X                                   | X   | X   | X   | X   | root fs object                                                                                                |
-| si.dockerContainers(all)        | [{...}]             | X                                   | X   | X   | X   | X   | returns array of active/all docker containers<br>all = false (default): running containers only (like `docker ps`)                                                                 |
-|                                 | [0].id              | X                                   | X   | X   | X   | X   | ID of container                                                                                               |
-|                                 | [0].name            | X                                   | X   | X   | X   | X   | name of container                                                                                             |
-|                                 | [0].image           | X                                   | X   | X   | X   | X   | name of image                                                                                                 |
-|                                 | [0].imageID         | X                                   | X   | X   | X   | X   | ID of image                                                                                                   |
-|                                 | [0].command         | X                                   | X   | X   | X   | X   | command                                                                                                       |
-|                                 | [0].created         | X                                   | X   | X   | X   | X   | creation time (unix)                                                                                          |
-|                                 | [0].started         | X                                   | X   | X   | X   | X   | creation time (unix)                                                                                          |
-|                                 | [0].finished        | X                                   | X   | X   | X   | X   | creation time (unix)                                                                                          |
-|                                 | [0].createdAt       | X                                   | X   | X   | X   | X   | creation date time string                                                                                     |
-|                                 | [0].startedAt       | X                                   | X   | X   | X   | X   | creation date time string                                                                                     |
-|                                 | [0].finishedAt      | X                                   | X   | X   | X   | X   | creation date time string                                                                                     |
-|                                 | [0].status          | X                                   | X   | X   | X   | X   | healthy, starting, unhealthy                                                                                  |
-|                                 | [0].state           | X                                   | X   | X   | X   | X   | created, running, exited                                                                                      |
-|                                 | [0].labels          | X                                   | X   | X   | X   | X   | object of labels (key-value pairs)                                                                            |
-|                                 | [0].ports           | X                                   | X   | X   | X   | X   | array of ports                                                                                                |
-|                                 | [0].mounts          | X                                   | X   | X   | X   | X   | array of mounts                                                                                               |
+| Function                        | Result object       | Linux                               | BSD | Mac | Win | Sun | Comments                                                                                                             |
+| ------------------------------- | ------------------- | ----------------------------------- | --- | --- | --- | --- | -------------------------------------------------------------------------------------------------------------------- |
+| si.dockerInfo()                 | {...}               | X                                   | X   | X   | X   | X   | returns general docker info                                                                                          |
+|                                 | id                  | X                                   | X   | X   | X   | X   | Docker ID                                                                                                            |
+|                                 | containers          | X                                   | X   | X   | X   | X   | number of containers                                                                                                 |
+|                                 | containersRunning   | X                                   | X   | X   | X   | X   | number of running containers                                                                                         |
+|                                 | containersPaused    | X                                   | X   | X   | X   | X   | number of paused containers                                                                                          |
+|                                 | containersStopped   | X                                   | X   | X   | X   | X   | number of stopped containers                                                                                         |
+|                                 | images              | X                                   | X   | X   | X   | X   | number of images                                                                                                     |
+|                                 | driver              | X                                   | X   | X   | X   | X   | driver (e.g. 'devicemapper', 'overlay2')                                                                             |
+|                                 | memoryLimit         | X                                   | X   | X   | X   | X   | has memory limit                                                                                                     |
+|                                 | swapLimit           | X                                   | X   | X   | X   | X   | has swap limit                                                                                                       |
+|                                 | kernelMemory        | X                                   | X   | X   | X   | X   | has kernel memory                                                                                                    |
+|                                 | cpuCfsPeriod        | X                                   | X   | X   | X   | X   | has CpuCfsPeriod                                                                                                     |
+|                                 | cpuCfsQuota         | X                                   | X   | X   | X   | X   | has CpuCfsQuota                                                                                                      |
+|                                 | cpuShares           | X                                   | X   | X   | X   | X   | has CPUShares                                                                                                        |
+|                                 | cpuSet              | X                                   | X   | X   | X   | X   | has CPUShares                                                                                                        |
+|                                 | ipv4Forwarding      | X                                   | X   | X   | X   | X   | has IPv4Forwarding                                                                                                   |
+|                                 | bridgeNfIptables    | X                                   | X   | X   | X   | X   | has BridgeNfIptables                                                                                                 |
+|                                 | bridgeNfIp6tables   | X                                   | X   | X   | X   | X   | has BridgeNfIp6tables                                                                                                |
+|                                 | debug               | X                                   | X   | X   | X   | X   | Debug on                                                                                                             |
+|                                 | nfd                 | X                                   | X   | X   | X   | X   | named data networking forwarding daemon                                                                              |
+|                                 | oomKillDisable      | X                                   | X   | X   | X   | X   | out-of-memory kill disabled                                                                                          |
+|                                 | ngoroutines         | X                                   | X   | X   | X   | X   | number NGoroutines                                                                                                   |
+|                                 | systemTime          | X                                   | X   | X   | X   | X   | docker SystemTime                                                                                                    |
+|                                 | loggingDriver       | X                                   | X   | X   | X   | X   | logging driver e.g. 'json-file'                                                                                      |
+|                                 | cgroupDriver        | X                                   | X   | X   | X   | X   | cgroup driver e.g. 'cgroupfs'                                                                                        |
+|                                 | nEventsListener     | X                                   | X   | X   | X   | X   | number NEventsListeners                                                                                              |
+|                                 | kernelVersion       | X                                   | X   | X   | X   | X   | docker kernel version                                                                                                |
+|                                 | operatingSystem     | X                                   | X   | X   | X   | X   | docker OS e.g. 'Docker for Mac'                                                                                      |
+|                                 | osType              | X                                   | X   | X   | X   | X   | OSType e.g. 'linux'                                                                                                  |
+|                                 | architecture        | X                                   | X   | X   | X   | X   | architecture e.g. x86_64                                                                                             |
+|                                 | ncpu                | X                                   | X   | X   | X   | X   | number of CPUs                                                                                                       |
+|                                 | memTotal            | X                                   | X   | X   | X   | X   | memory total                                                                                                         |
+|                                 | dockerRootDir       | X                                   | X   | X   | X   | X   | docker root directory                                                                                                |
+|                                 | httpProxy           | X                                   | X   | X   | X   | X   | http proxy                                                                                                           |
+|                                 | httpsProxy          | X                                   | X   | X   | X   | X   | https proxy                                                                                                          |
+|                                 | noProxy             | X                                   | X   | X   | X   | X   | NoProxy                                                                                                              |
+|                                 | name                | X                                   | X   | X   | X   | X   | Name                                                                                                                 |
+|                                 | labels              | X                                   | X   | X   | X   | X   | array of labels                                                                                                      |
+|                                 | experimentalBuild   | X                                   | X   | X   | X   | X   | is experimental build                                                                                                |
+|                                 | serverVersion       | X                                   | X   | X   | X   | X   | server version                                                                                                       |
+|                                 | clusterStore        | X                                   | X   | X   | X   | X   | cluster store                                                                                                        |
+|                                 | clusterAdvertise    | X                                   | X   | X   | X   | X   | cluster advertise                                                                                                    |
+|                                 | defaultRuntime      | X                                   | X   | X   | X   | X   | default runtime e.g. 'runc'                                                                                          |
+|                                 | liveRestoreEnabled  | X                                   | X   | X   | X   | X   | live store enabled                                                                                                   |
+|                                 | isolation           | X                                   | X   | X   | X   | X   | isolation                                                                                                            |
+|                                 | initBinary          | X                                   | X   | X   | X   | X   | init binary                                                                                                          |
+|                                 | productLicense      | X                                   | X   | X   | X   | X   | product license                                                                                                      |
+| si.dockerImages(all)            | [{...}]             | X                                   | X   | X   | X   | X   | returns array of top level/all docker images<br>all = false (default): top level images only (like `docker images`)  |
+|                                 | [0].id              | X                                   | X   | X   | X   | X   | image ID                                                                                                             |
+|                                 | [0].container       | X                                   | X   | X   | X   | X   | container ID                                                                                                         |
+|                                 | [0].comment         | X                                   | X   | X   | X   | X   | comment                                                                                                              |
+|                                 | [0].os              | X                                   | X   | X   | X   | X   | OS                                                                                                                   |
+|                                 | [0].architecture    | X                                   | X   | X   | X   | X   | architecture                                                                                                         |
+|                                 | [0].parent          | X                                   | X   | X   | X   | X   | parent ID                                                                                                            |
+|                                 | [0].dockerVersion   | X                                   | X   | X   | X   | X   | docker version                                                                                                       |
+|                                 | [0].size            | X                                   | X   | X   | X   | X   | image size                                                                                                           |
+|                                 | [0].sharedSize      | X                                   | X   | X   | X   | X   | shared size                                                                                                          |
+|                                 | [0].virtualSize     | X                                   | X   | X   | X   | X   | virtual size                                                                                                         |
+|                                 | [0].author          | X                                   | X   | X   | X   | X   | author                                                                                                               |
+|                                 | [0].created         | X                                   | X   | X   | X   | X   | created date / time                                                                                                  |
+|                                 | [0].containerConfig | X                                   | X   | X   | X   | X   | container config object                                                                                              |
+|                                 | [0].graphDriver     | X                                   | X   | X   | X   | X   | graph driver object                                                                                                  |
+|                                 | [0].repoDigests     | X                                   | X   | X   | X   | X   | repo digests array                                                                                                   |
+|                                 | [0].repoTags        | X                                   | X   | X   | X   | X   | repo tags array                                                                                                      |
+|                                 | [0].config          | X                                   | X   | X   | X   | X   | config object                                                                                                        |
+|                                 | [0].rootFS          | X                                   | X   | X   | X   | X   | root fs object                                                                                                       |
+| si.dockerContainers(all)        | [{...}]             | X                                   | X   | X   | X   | X   | returns array of active/all docker containers<br>all = false (default): running containers only (like `docker ps`)   |
+|                                 | [0].id              | X                                   | X   | X   | X   | X   | ID of container                                                                                                      |
+|                                 | [0].name            | X                                   | X   | X   | X   | X   | name of container                                                                                                    |
+|                                 | [0].image           | X                                   | X   | X   | X   | X   | name of image                                                                                                        |
+|                                 | [0].imageID         | X                                   | X   | X   | X   | X   | ID of image                                                                                                          |
+|                                 | [0].command         | X                                   | X   | X   | X   | X   | command                                                                                                              |
+|                                 | [0].created         | X                                   | X   | X   | X   | X   | creation time (unix)                                                                                                 |
+|                                 | [0].started         | X                                   | X   | X   | X   | X   | creation time (unix)                                                                                                 |
+|                                 | [0].finished        | X                                   | X   | X   | X   | X   | creation time (unix)                                                                                                 |
+|                                 | [0].createdAt       | X                                   | X   | X   | X   | X   | creation date time string                                                                                            |
+|                                 | [0].startedAt       | X                                   | X   | X   | X   | X   | creation date time string                                                                                            |
+|                                 | [0].finishedAt      | X                                   | X   | X   | X   | X   | creation date time string                                                                                            |
+|                                 | [0].status          | X                                   | X   | X   | X   | X   | healthy, starting, unhealthy                                                                                         |
+|                                 | [0].state           | X                                   | X   | X   | X   | X   | created, running, exited                                                                                             |
+|                                 | [0].labels          | X                                   | X   | X   | X   | X   | object of labels (key-value pairs)                                                                                   |
+|                                 | [0].ports           | X                                   | X   | X   | X   | X   | array of ports                                                                                                       |
+|                                 | [0].mounts          | X                                   | X   | X   | X   | X   | array of mounts                                                                                                      |
 | si.dockerContainerStats(ids)    | [{...}]             | X                                   | X   | X   | X   | X   | statistics for specific containers<br>container IDs: comma separated string or array,<br>pass '*' for all containers |
-|                                 | [0].id              | X                                   | X   | X   | X   | X   | Container ID                                                                                                  |
-|                                 | [0].memUsage        | X                                   | X   | X   | X   | X   | memory usage in bytes                                                                                         |
-|                                 | [0].memLimit        | X                                   | X   | X   | X   | X   | memory limit (max mem) in bytes                                                                               |
-|                                 | [0].memPercent      | X                                   | X   | X   | X   | X   | memory usage in percent                                                                                       |
-|                                 | [0].cpuPercent      | X                                   | X   | X   | X   | X   | cpu usage in percent                                                                                          |
-|                                 | [0].pids            | X                                   | X   | X   | X   | X   | number of processes                                                                                           |
-|                                 | [0].netIO.rx        | X                                   | X   | X   | X   | X   | received bytes via network                                                                                    |
-|                                 | [0].netIO.wx        | X                                   | X   | X   | X   | X   | sent bytes via network                                                                                        |
-|                                 | [0].blockIO.r       | X                                   | X   | X   | X   | X   | bytes read from BlockIO                                                                                       |
-|                                 | [0].blockIO.w       | X                                   | X   | X   | X   | X   | bytes written to BlockIO                                                                                      |
-|                                 | [0].cpuStats        | X                                   | X   | X   | X   | X   | detailed cpu stats                                                                                            |
-|                                 | [0].percpuStats     | X                                   | X   | X   | X   | X   | detailed per cpu stats                                                                                        |
-|                                 | [0].memoryStats     | X                                   | X   | X   | X   | X   | detailed memory stats                                                                                         |
-|                                 | [0].networks        | X                                   | X   | X   | X   | X   | detailed network stats per interface                                                                          |
-| si.dockerContainerProcesses(id) | [{...}]             | X                                   | X   | X   | X   | X   | array of processes inside a container                                                                         |
-|                                 | [0].pidHost         | X                                   | X   | X   | X   | X   | process ID (host)                                                                                             |
-|                                 | [0].ppid            | X                                   | X   | X   | X   | X   | parent process ID                                                                                             |
-|                                 | [0].pgid            | X                                   | X   | X   | X   | X   | process group ID                                                                                              |
-|                                 | [0].user            | X                                   | X   | X   | X   | X   | effective user name                                                                                           |
-|                                 | [0].ruser           | X                                   | X   | X   | X   | X   | real user name                                                                                                |
-|                                 | [0].group           | X                                   | X   | X   | X   | X   | effective group name                                                                                          |
-|                                 | [0].rgroup          | X                                   | X   | X   | X   | X   | real group name                                                                                               |
-|                                 | [0].stat            | X                                   | X   | X   | X   | X   | process state                                                                                                 |
-|                                 | [0].time            | X                                   | X   | X   | X   | X   | accumulated CPU time                                                                                          |
-|                                 | [0].elapsed         | X                                   | X   | X   | X   | X   | elapsed running time                                                                                          |
-|                                 | [0].nice            | X                                   | X   | X   | X   | X   | nice value                                                                                                    |
-|                                 | [0].rss             | X                                   | X   | X   | X   | X   | resident set size in Kbytes                                                                                             |
-|                                 | [0].vsz             | X                                   | X   | X   | X   | X   | virtual size in Kbytes                                                                                        |
-|                                 | [0].command         | X                                   | X   | X   | X   | X   | command and arguments                                                                                         |
+|                                 | [0].id              | X                                   | X   | X   | X   | X   | Container ID                                                                                                         |
+|                                 | [0].memUsage        | X                                   | X   | X   | X   | X   | memory usage in bytes                                                                                                |
+|                                 | [0].memLimit        | X                                   | X   | X   | X   | X   | memory limit (max mem) in bytes                                                                                      |
+|                                 | [0].memPercent      | X                                   | X   | X   | X   | X   | memory usage in percent                                                                                              |
+|                                 | [0].cpuPercent      | X                                   | X   | X   | X   | X   | cpu usage in percent                                                                                                 |
+|                                 | [0].pids            | X                                   | X   | X   | X   | X   | number of processes                                                                                                  |
+|                                 | [0].netIO.rx        | X                                   | X   | X   | X   | X   | received bytes via network                                                                                           |
+|                                 | [0].netIO.wx        | X                                   | X   | X   | X   | X   | sent bytes via network                                                                                               |
+|                                 | [0].blockIO.r       | X                                   | X   | X   | X   | X   | bytes read from BlockIO                                                                                              |
+|                                 | [0].blockIO.w       | X                                   | X   | X   | X   | X   | bytes written to BlockIO                                                                                             |
+|                                 | [0].cpuStats        | X                                   | X   | X   | X   | X   | detailed cpu stats                                                                                                   |
+|                                 | [0].percpuStats     | X                                   | X   | X   | X   | X   | detailed per cpu stats                                                                                               |
+|                                 | [0].memoryStats     | X                                   | X   | X   | X   | X   | detailed memory stats                                                                                                |
+|                                 | [0].networks        | X                                   | X   | X   | X   | X   | detailed network stats per interface                                                                                 |
+| si.dockerContainerProcesses(id) | [{...}]             | X                                   | X   | X   | X   | X   | array of processes inside a container                                                                                |
+|                                 | [0].pidHost         | X                                   | X   | X   | X   | X   | process ID (host)                                                                                                    |
+|                                 | [0].ppid            | X                                   | X   | X   | X   | X   | parent process ID                                                                                                    |
+|                                 | [0].pgid            | X                                   | X   | X   | X   | X   | process group ID                                                                                                     |
+|                                 | [0].user            | X                                   | X   | X   | X   | X   | effective user name                                                                                                  |
+|                                 | [0].ruser           | X                                   | X   | X   | X   | X   | real user name                                                                                                       |
+|                                 | [0].group           | X                                   | X   | X   | X   | X   | effective group name                                                                                                 |
+|                                 | [0].rgroup          | X                                   | X   | X   | X   | X   | real group name                                                                                                      |
+|                                 | [0].stat            | X                                   | X   | X   | X   | X   | process state                                                                                                        |
+|                                 | [0].time            | X                                   | X   | X   | X   | X   | accumulated CPU time                                                                                                 |
+|                                 | [0].elapsed         | X                                   | X   | X   | X   | X   | elapsed running time                                                                                                 |
+|                                 | [0].nice            | X                                   | X   | X   | X   | X   | nice value                                                                                                           |
+|                                 | [0].rss             | X                                   | X   | X   | X   | X   | resident set size in Kbytes                                                                                          |
+|                                 | [0].vsz             | X                                   | X   | X   | X   | X   | virtual size in Kbytes                                                                                               |
+|                                 | [0].command         | X                                   | X   | X   | X   | X   | command and arguments                                                                                                |
 | si.dockerVolumes()              | [{...}]             | returns array of all docker volumes |
-|                                 | [0].name            | X                                   | X   | X   | X   | X   | volume name                                                                                                   |
-|                                 | [0].driver          | X                                   | X   | X   | X   | X   | driver                                                                                                        |
-|                                 | [0].labels          | X                                   | X   | X   | X   | X   | labels object                                                                                                 |
-|                                 | [0].mountpoint      | X                                   | X   | X   | X   | X   | mountpoint                                                                                                    |
-|                                 | [0].options         | X                                   | X   | X   | X   | X   | options                                                                                                       |
-|                                 | [0].scope           | X                                   | X   | X   | X   | X   | scope                                                                                                         |
-|                                 | [0].created         | X                                   | X   | X   | X   | X   | created at                                                                                                    |
-| si.dockerAll()                  | {...}               | X                                   | X   | X   | X   | X   | list of all containers including their stats<br>and processes in one single array                             |
+|                                 | [0].name            | X                                   | X   | X   | X   | X   | volume name                                                                                                          |
+|                                 | [0].driver          | X                                   | X   | X   | X   | X   | driver                                                                                                               |
+|                                 | [0].labels          | X                                   | X   | X   | X   | X   | labels object                                                                                                        |
+|                                 | [0].mountpoint      | X                                   | X   | X   | X   | X   | mountpoint                                                                                                           |
+|                                 | [0].options         | X                                   | X   | X   | X   | X   | options                                                                                                              |
+|                                 | [0].scope           | X                                   | X   | X   | X   | X   | scope                                                                                                                |
+|                                 | [0].created         | X                                   | X   | X   | X   | X   | created at                                                                                                           |
+| si.dockerAll()                  | {...}               | X                                   | X   | X   | X   | X   | list of all containers including their stats<br>and processes in one single array                                    |
 
 #### 16. Virtual Box
 
@@ -1034,8 +1034,8 @@ On Linux, `si.gpu()` also covers the integrated GPU of NVIDIA Tegra / Jetson boa
 | Function                         | Result object | Linux | BSD | Mac | Win | Sun | Comments                                                                                                                                                                                                    |
 | -------------------------------- | ------------- | ----- | --- | --- | --- | --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | si.getStaticData()               | {...}         | X     | X   | X   | X   | X   | all static data at once                                                                                                                                                                                     |
-| si.getDynamicData(srv,iface)     | {...}         | X     | X   | X   | X   | X   | all dynamic data at once<br>Specify services and interfaces to monitor<br>Defaults to first external network interface<br>Pass "*" for ALL services (linux/win only)<br>Pass "*" for ALL network interfaces |
-| si.getAllData(srv,iface)         | {...}         | X     | X   | X   | X   | X   | all data at once<br>Specify services and interfaces to monitor<br>Defaults to first external network interface<br>Pass "*" for ALL services (linux/win only)<br>Pass "*" for ALL network interfaces         |
+| si.getDynamicData(srv,iface)     | {...}         | X     | X   | X   | X   | X   | all dynamic data at once<br>Specify services and interfaces to monitor<br>Defaults to first external network interface<br>Pass "_" for ALL services (linux/win only)<br>Pass "_" for ALL network interfaces |
+| si.getAllData(srv,iface)         | {...}         | X     | X   | X   | X   | X   | all data at once<br>Specify services and interfaces to monitor<br>Defaults to first external network interface<br>Pass "_" for ALL services (linux/win only)<br>Pass "_" for ALL network interfaces         |
 | si.get(valueObject)              | {...}         | X     | X   | X   | X   | X   | get partial system info data at once<br>In valueObject you can define<br>all values, you want to get back <br>(see documentation for details)                                                               |
 | si.observe(valueObject,interval) | -             | X     | X   | X   | X   | X   | Observe a defined value object<br>call callback on changes<br>polling interval in milliseconds                                                                                                              |
 
@@ -1108,11 +1108,11 @@ the former `macos-temperature-sensor` package, which is no longer used.
 
 #### Windows - Fan Speed
 
-Windows itself does not expose actual fan speeds: `Win32_Fan` only reports that a fan exists, its `DesiredSpeed` is the *requested* speed and is left empty by virtually every mainboard. Real values are read from a running [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) or OpenHardwareMonitor, which publish their sensors in an own WMI namespace. Without one of these tools running, `fans()` returns an empty array or entries without `rpm`.
+Windows itself does not expose actual fan speeds: `Win32_Fan` only reports that a fan exists, its `DesiredSpeed` is the _requested_ speed and is left empty by virtually every mainboard. Real values are read from a running [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) or OpenHardwareMonitor, which publish their sensors in an own WMI namespace. Without one of these tools running, `fans()` returns an empty array or entries without `rpm`.
 
 #### Serial Ports
 
-`serialPorts()` only *enumerates* ports - opening one (baud rate, termios, RTS toggling) needs a native binding and is out of scope for this zero-dependency library. Two things worth knowing: on Linux a port shows up in the list even when your user is not in the `dialout` / `uucp` group, so listing can succeed while opening fails; on Windows the `COMx` number is reassigned per USB port, so `pnpId` is the only stable key. RS-232 and RS-485 cannot be told apart by enumeration - an RS-485 transceiver looks like an ordinary UART to the operating system - so no such information is reported.
+`serialPorts()` only _enumerates_ ports - opening one (baud rate, termios, RTS toggling) needs a native binding and is out of scope for this zero-dependency library. Two things worth knowing: on Linux a port shows up in the list even when your user is not in the `dialout` / `uucp` group, so listing can succeed while opening fails; on Windows the `COMx` number is reassigned per USB port, so `pnpId` is the only stable key. RS-232 and RS-485 cannot be told apart by enumeration - an RS-485 transceiver looks like an ordinary UART to the operating system - so no such information is reported.
 
 #### Windows Temperature, Battery, ...
 
@@ -1203,10 +1203,6 @@ Written by Sebastian Hildebrandt [sebhildebrandt](https://github.com/sebhildebra
 - Alexis Tyler [OmgImAlexis](https://github.com/OmgImAlexis)
 - Simon Smith [si458](https://github.com/si458)
 
-OSX Temperature: credits here are going to:
-
-- Frank Stock [pcafstockf](https://github.com/pcafstockf) - for his work on [smc-code][smc-code-url]
-
 ## Copyright Information
 
 Linux is a registered trademark of Linus Torvalds. Apple, macOS, OS X are registered trademarks of Apple Inc.,
@@ -1277,4 +1273,3 @@ All other trademarks are the property of their respective owners.
 [new-issue]: https://github.com/sebhildebrandt/systeminformation/issues/new/choose
 [mmon-npm-url]: https://npmjs.org/package/mmon
 [mmon-github-url]: https://github.com/sebhildebrandt/mmon
-[smc-code-url]: https://github.com/pcafstockf/smc-reader
