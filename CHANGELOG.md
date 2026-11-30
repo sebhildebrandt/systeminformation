@@ -91,7 +91,7 @@ For major (breaking) changes - **version 4, 3 and 2** - see end of page.
 
 | Version | Date       | Comment                                                                                             |
 | ------- | ---------- | --------------------------------------------------------------------------------------------------- |
-| 5.33.31 | 2026-11-30 | `osInfo()` improved distribution / logofile detection (linux)                                       |
+| 5.33.31 | 2026-11-30 | `osInfo()` improved logofile detection (linux), `networkInterfaceDefault()` no stderr (bsd)         |
 | 5.33.30 | 2026-11-29 | `system()` fixed VM detection on bare metal KVM hosts (linux)                                       |
 | 5.33.29 | 2026-11-29 | `dockerContainers()`, `dockerImages()`, `dockerContainerStats()` skip failed calls, fixed netIO     |
 | 5.33.28 | 2026-11-28 | `docs` v6 release candidate 6.0.0-rc.1                                                              |
