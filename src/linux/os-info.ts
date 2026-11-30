@@ -171,7 +171,7 @@ const parseOsInfo = async (stdout: string, defaults: OsData) => {
   return {
     ...defaults,
     distro: distroName,
-    logofile: getLogoFile(distroName),
+    logofile: getLogoFile(distroName, (release.ID || '').replace(/"/g, '').trim().toLowerCase()),
     release: (releaseVersion || release.DISTRIB_RELEASE || release.VERSION_ID || 'unknown').replace(/"/g, ''),
     codename: codename,
     codepage: getCodepage(),

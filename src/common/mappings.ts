@@ -286,9 +286,42 @@ export const wifiVendor = (model: string) => {
   }
 };
 
-export const getLogoFile = (distro = '') => {
-  distro = distro || '';
-  distro = distro.toLowerCase();
+// os-release ID -> logo, fallback when the name is not recognized
+const LOGO_BY_OS_ID: Record<string, string> = {
+  arch: 'arch',
+  bazzite: 'bazzite',
+  cachyos: 'cachy',
+  centos: 'centos',
+  debian: 'debian',
+  deepin: 'deepin',
+  elementary: 'elementary',
+  endeavouros: 'endeavour',
+  fedora: 'fedora',
+  garuda: 'garuda',
+  gentoo: 'gentoo',
+  linuxmint: 'mint',
+  mageia: 'mageia',
+  manjaro: 'manjaro',
+  nixos: 'nixos',
+  nobara: 'nobara',
+  'opensuse-leap': 'opensuse',
+  'opensuse-tumbleweed': 'opensuse',
+  pclinuxos: 'pclinuxos',
+  pop: 'popos',
+  raspbian: 'raspbian',
+  rhel: 'redhat',
+  slackware: 'slackware',
+  sles: 'suse',
+  steamos: 'steam',
+  ubuntu: 'ubuntu',
+  zorin: 'zorin'
+};
+
+export const getLogoFile = (distro = '', id = '') => {
+  distro = (distro || '').toLowerCase();
+  const words = distro.split(/[^a-z0-9!_]+/);
+  // short names must start a word, otherwise they match inside unrelated names
+  const word = (prefix: string) => words.some((w) => w.startsWith(prefix));
   switch (true) {
     case WINDOWS:
       return 'windows';
@@ -318,9 +351,9 @@ export const getLogoFile = (distro = '') => {
       return 'mandriva';
     case distro.indexOf('manjaro') !== -1:
       return 'manjaro';
-    case distro.indexOf('mint') !== -1:
+    case word('mint'):
       return 'mint';
-    case distro.indexOf('mx') !== -1:
+    case word('mx'):
       return 'mx';
     case distro.indexOf('openbsd') !== -1:
       return 'openbsd';
@@ -348,17 +381,17 @@ export const getLogoFile = (distro = '') => {
       return 'bazzite';
     case distro.indexOf('reactos') !== -1:
       return 'reactos';
-    case distro.indexOf('redhat') !== -1:
+    case distro.indexOf('redhat') !== -1 || distro.indexOf('red hat') !== -1:
       return 'redhat';
     case distro.indexOf('slackware') !== -1:
       return 'slackware';
-    case distro.indexOf('sugar') !== -1:
+    case word('sugar'):
       return 'sugar';
-    case distro.indexOf('steam') !== -1:
+    case word('steam'):
       return 'steam';
-    case distro.indexOf('suse') !== -1:
+    case word('suse'):
       return 'suse';
-    case distro.indexOf('mate') !== -1:
+    case word('mate'):
       return 'ubuntu-mate';
     case distro.indexOf('lubuntu') !== -1:
       return 'lubuntu';
@@ -368,17 +401,17 @@ export const getLogoFile = (distro = '') => {
       return 'ubuntu';
     case distro.indexOf('solaris') !== -1:
       return 'solaris';
-    case distro.indexOf('tails') !== -1:
+    case word('tails'):
       return 'tails';
     case distro.indexOf('feren') !== -1:
       return 'ferenos';
     case distro.indexOf('robolinux') !== -1:
       return 'robolinux';
     // last - names of arch based distros contain "arch" too
-    case distro.indexOf('arch') !== -1:
+    case word('arch'):
       return 'arch';
     default:
-      return PLATFORM;
+      return LOGO_BY_OS_ID[id] || PLATFORM;
   }
 };
 
