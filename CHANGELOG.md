@@ -107,11 +107,11 @@ For major (breaking) changes - **version 4, 3 and 2** - see end of page.
 | 5.33.18 | 2026-10-28 | `fsSize()` fixed uncaught TypeError on non-string drive (linux, macOS, bsd)                         |
 | 5.33.17 | 2026-10-28 | `inetChecksite()` fixed unhandled rejection on invalid URLs                                         |
 | 5.33.16 | 2026-10-19 | `utils()` sanitizeShellString extended (windows)                                                    |
-| 5.33.15 | 2026-09-30 | `system()` updated Mac 2026 model numbers (mac OS)                                                  |
+| 5.33.15 | 2026-09-30 | `system()` updated Mac 2026 model numbers (macOS)                                                   |
 | 5.33.14 | 2026-09-28 | `networkStats()` prevent path traversal via interface name (linux)                                  |
 | 5.33.13 | 2026-09-20 | `networkStats()` fix prototype pollution, `mamLayout()` fix clock speed reading                     |
 | 5.33.12 | 2026-09-18 | `fsSize()` strict drive letter whitelist (windows)                                                  |
-| 5.33.11 | 2026-09-16 | `battery()`, `uuid()`, `blockDevices()` fix Mac OS Golden Gate (macOS)                              |
+| 5.33.11 | 2026-09-16 | `battery()`, `uuid()`, `blockDevices()` fix macOS Golden Gate (macOS)                               |
 | 5.33.10 | 2026-09-08 | `fsSize()` zfs usage and macOS file system type                                                     |
 | 5.33.9  | 2026-09-07 | `processes()` fix parsing cpu values, updated docs                                                  |
 | 5.33.8  | 2026-09-02 | `codebase` refactoring, hardening                                                                   |
@@ -136,10 +136,10 @@ For major (breaking) changes - **version 4, 3 and 2** - see end of page.
 | 5.31.8  | 2026-06-21 | `cpu()` fix efficiency cores detection (macOS > M5)                                                 |
 | 5.31.7  | 2026-05-29 | `networkInterfaces()` fix unsanitized command (linux)                                               |
 | 5.31.6  | 2026-05-07 | `networkInterfaces()` fix unsanitized command (linux)                                               |
-| 5.31.5  | 2026-03-19 | `netStats()` netstat command adaption (mac OS)                                                      |
-| 5.31.4  | 2026-03-09 | `diskLayout()` USB tahoe compatibility (mac OS)                                                     |
-| 5.31.3  | 2026-03-04 | `system()` updated Mac 2026 model numbers (mac OS)                                                  |
-| 5.31.2  | 2026-03-03 | `system()` updated Mac model numbers (mac OS)                                                       |
+| 5.31.5  | 2026-03-19 | `netStats()` netstat command adaption (macOS)                                                       |
+| 5.31.4  | 2026-03-09 | `diskLayout()` USB tahoe compatibility (macOS)                                                      |
+| 5.31.3  | 2026-03-04 | `system()` updated Mac 2026 model numbers (macOS)                                                   |
+| 5.31.2  | 2026-03-03 | `system()` updated Mac model numbers (macOS)                                                        |
 | 5.31.1  | 2026-02-17 | `docs` updated (security advisory)                                                                  |
 | 5.31.0  | 2026-02-15 | `diskLayout()` added smartmontools support (macOS), `versions()` command injection issue (linux)    |
 | 5.30.8  | 2026-02-14 | `wifiNetworks()` fixed CWE-78 command injection issue (linux)                                       |
@@ -748,7 +748,7 @@ For major (breaking) changes - **version 4, 3 and 2** - see end of page.
 | 3.37.11 | 2018-04-05 | another optimization `battery().ischarging` for macOS                                               |
 | 3.37.10 | 2018-04-05 | `battery().ischarging` optimized for macOS                                                          |
 | 3.37.9  | 2018-04-03 | optimized `processes()`, bugfix `networkInterfaceDefault()`                                         |
-| 3.37.8  | 2018-03-25 | optimized `networkDefaultInterface()` detection, fixed network `operstate` MacOS                    |
+| 3.37.8  | 2018-03-25 | optimized `networkDefaultInterface()` detection, fixed network `operstate` macOS                    |
 | 3.37.7  | 2018-03-13 | celebrating 4th birthday                                                                            |
 | 3.37.6  | 2018-03-12 | updated docs: fixed `diskLayout`and `mamlayout`                                                     |
 | 3.37.5  | 2018-03-12 | added support for `ip` instead of `ifconfig`                                                        |
@@ -761,14 +761,14 @@ For major (breaking) changes - **version 4, 3 and 2** - see end of page.
 | 3.35.0  | 2018-02-11 | extended FreeBSD support `processLoad()`                                                            |
 | 3.34.1  | 2018-02-11 | updated docs                                                                                        |
 | 3.34.0  | 2018-02-10 | first partial FreeBSD support                                                                       |
-| 3.33.15 | 2018-01-21 | optimized OSX battery                                                                               |
+| 3.33.15 | 2018-01-21 | optimized macOS battery                                                                             |
 | 3.33.14 | 2018-01-17 | bugfix `diskLayout()` (Windows)                                                                     |
 | 3.33.13 | 2018-01-12 | bugfix `memLayout()` (Windows)                                                                      |
 | 3.33.12 | 2017-12-25 | fixed typos                                                                                         |
 | 3.33.11 | 2017-12-17 | updated docs                                                                                        |
 | 3.33.10 | 2017-12-14 | bugfix WMIC path detection (windows) blockDevice parse (Windows 7)                                  |
 | 3.33.9  | 2017-12-14 | bugfix WMIC path detection (windows) not found (Windows)                                            |
-| 3.33.8  | 2017-12-02 | bugfix diskLayout().size (OSX)                                                                      |
+| 3.33.8  | 2017-12-02 | bugfix diskLayout().size (macOS)                                                                    |
 | 3.33.7  | 2017-11-28 | bugfix diskLayout().size                                                                            |
 | 3.33.6  | 2017-11-16 | bugfix diskLayout().size                                                                            |
 | 3.33.5  | 2017-11-09 | code cleanup                                                                                        |
@@ -794,7 +794,7 @@ For major (breaking) changes - **version 4, 3 and 2** - see end of page.
 | 3.30.2  | 2017-09-26 | bugfix `networkInterfaces()` - optimized ip6 address selection                                      |
 | 3.30.1  | 2017-09-21 | bugfix/typo `inetChecksite()`                                                                       |
 | 3.30.0  | 2017-09-21 | extended `versions()` (added `yarn`, `gulp`, `grunt`, `tsc`, `git`)                                 |
-| 3.29.0  | 2017-09-15 | extended windows support `services()`, optimized `diskLayout()` (OSX), bugfixes                     |
+| 3.29.0  | 2017-09-15 | extended windows support `services()`, optimized `diskLayout()` (macOS), bugfixes                   |
 | 3.28.0  | 2017-09-14 | extended windows support `processes()`                                                              |
 | 3.27.1  | 2017-09-13 | updated Raspberry version detection `system()` (Pi 3, Zero)                                         |
 | 3.27.0  | 2017-09-12 | added raw data to `currentLoad()`, fixed `networkInterfaces()` MAC problem node 8.x                 |
@@ -816,22 +816,22 @@ For major (breaking) changes - **version 4, 3 and 2** - see end of page.
 | 3.21.0  | 2017-06-18 | extended time (timezone), extended windows support (battery, getAll...)                             |
 | 3.20.1  | 2017-06-17 | updated docs                                                                                        |
 | 3.20.0  | 2017-06-16 | extend WIN support (cpu, cpuCache, cpuCurrentspeed, mem, networkInterfaces, docker)                 |
-| 3.19.0  | 2017-06-12 | OSX temperature now an optional dependency                                                          |
+| 3.19.0  | 2017-06-12 | macOS temperature now an optional dependency                                                        |
 | 3.18.0  | 2017-05-27 | extended `cpu` info (vendor, family, model, stepping, revision, cache, speedmin/max)                |
 | 3.17.3  | 2017-04-29 | minor fix (blockDevices data array, Windows)                                                        |
 | 3.17.2  | 2017-04-24 | minor fix (removed console.log)                                                                     |
 | 3.17.1  | 2017-04-23 | fixed bugs fsSize(win), si.processes (command), si.osinfo(win)                                      |
 | 3.17.0  | 2017-02-19 | windows support for some first functions, extended process list (linux)                             |
 | 3.16.0  | 2017-01-19 | blockDevices: added removable attribute + fix                                                       |
-| 3.15.1  | 2017-01-17 | minor cpuTemperature fix (OSX)                                                                      |
-| 3.15.0  | 2017-01-15 | added cpuTemperature also for OSX                                                                   |
+| 3.15.1  | 2017-01-17 | minor cpuTemperature fix (macOS)                                                                    |
+| 3.15.0  | 2017-01-15 | added cpuTemperature also for macOS                                                                 |
 | 3.14.0  | 2017-01-14 | added currentLoad per cpu/core, cpu cache and cpu flags                                             |
 | 3.13.0  | 2016-11-23 | added shell (returns standard shell)                                                                |
 | 3.12.0  | 2016-11-17 | refactoring and extended currentLoad                                                                |
 | 3.11.2  | 2016-11-16 | blockDevices: improved for older lsblk versions                                                     |
 | 3.11.1  | 2016-11-16 | fixed small bug in blockDevices                                                                     |
-| 3.11.0  | 2016-11-15 | blockDevices for OSX and extended blockDevices                                                      |
-| 3.10.2  | 2016-11-14 | bug fix fsSize on OSX                                                                               |
+| 3.11.0  | 2016-11-15 | blockDevices for macOS and extended blockDevices                                                    |
+| 3.10.2  | 2016-11-14 | bug fix fsSize on macOS                                                                             |
 | 3.10.1  | 2016-11-14 | optimization fsStats, disksIO, networkStats                                                         |
 | 3.10.0  | 2016-11-12 | added blockDevices, fixed fsSize, added file system type                                            |
 | 3.9.0   | 2016-11-11 | added MAC address to networkInterfaces, fixed currentLoad                                           |
@@ -843,7 +843,7 @@ For major (breaking) changes - **version 4, 3 and 2** - see end of page.
 | 3.5.1   | 2016-09-14 | bugfix graphics info                                                                                |
 | 3.5.0   | 2016-09-14 | added graphics info (controller, display)                                                           |
 | 3.4.4   | 2016-09-02 | tiny fixes system.model, getDefaultNetworkInterface                                                 |
-| 3.4.3   | 2016-09-02 | tiny bug fix fsStats, disksIO OSX                                                                   |
+| 3.4.3   | 2016-09-02 | tiny bug fix fsStats, disksIO macOS                                                                 |
 | 3.4.2   | 2016-09-01 | improved default network interface                                                                  |
 | 3.4.1   | 2016-08-30 | updated docs                                                                                        |
 | 3.4.0   | 2016-08-30 | rewritten processes current cpu usage                                                               |
@@ -968,7 +968,7 @@ New Functions
 Bug Fixes / improvements
 
 - improvement `cpuTemperature` - works now also on Raspberry Pi
-- bugfix `disksIO` - on OSX read and write got mixed up
+- bugfix `disksIO` - on macOS read and write got mixed up
 - several bug fixes (like assess errors in `cpuCurrentspeed`, potentially
   incorrect results in `users`, ...)
 - tested on even more platforms and linux distributions
