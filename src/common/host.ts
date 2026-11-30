@@ -47,7 +47,7 @@ const getMacAddressesSync = (): Record<string, string> => {
   let mac = '';
   try {
     if (LINUX) {
-      const lines = execSync('export LC_ALL=C; ip link show up; unset LC_ALL', { encoding: 'utf8' }).split('\n');
+      const lines = execSync('export LC_ALL=C; ip link show up; unset LC_ALL', { encoding: 'utf8', stdio: ['pipe', 'pipe', 'ignore'] }).split('\n');
       for (let i = 0; i < lines.length; i++) {
         const line = lines[i];
         if (line && line[0] !== ' ') {
@@ -64,7 +64,7 @@ const getMacAddressesSync = (): Record<string, string> => {
         }
       }
     } else if (DARWIN || FREEBSD || NETBSD || OPENBSD) {
-      const lines = execSync('/sbin/ifconfig', { encoding: 'utf8' }).split('\n');
+      const lines = execSync('/sbin/ifconfig', { encoding: 'utf8', stdio: ['pipe', 'pipe', 'ignore'] }).split('\n');
       for (const line of lines) {
         if (line && line[0] !== '\t' && line.indexOf(':') > 0) {
           iface = line.split(':')[0];
