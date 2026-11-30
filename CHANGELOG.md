@@ -167,6 +167,30 @@ For major (breaking) changes - **version 6, 5, 4, 3 and 2** - see end of page.
 
 | Version | Date       | Comment                                                                                             |
 | ------- | ---------- | --------------------------------------------------------------------------------------------------- |
+| 5.33.31 | 2026-11-30 | `osInfo()` improved logofile detection (linux), `networkInterfaceDefault()` no stderr (bsd)         |
+| 5.33.30 | 2026-11-29 | `system()` fixed VM detection on bare metal KVM hosts (linux)                                       |
+| 5.33.29 | 2026-11-29 | `dockerContainers()`, `dockerImages()`, `dockerContainerStats()` skip failed calls, fixed netIO     |
+| 5.33.28 | 2026-11-28 | `docs` v6 release candidate 6.0.0-rc.1                                                              |
+| 5.33.27 | 2026-11-28 | `docs` v6 release candidate                                                                         |
+| 5.33.26 | 2026-11-24 | `processes()`, `services()`, `processLoad()` fixed crash (E2BIG) on many processes (linux)          |
+| 5.33.25 | 2026-11-24 | `cpu()` fixed AMD base frequency matching, added new AMD CPUs, fixed exec options (pkg)             |
+| 5.33.24 | 2026-11-23 | `networkStats()` fixed uncaught TypeError on NUL byte in iface (macOS, bsd)                         |
+| 5.33.23 | 2026-11-15 | fixed command search path hijacking via current working directory (windows)                         |
+| 5.33.22 | 2026-11-13 | `osInfo()`, `uuid()` fixed env variable command injection, `services()` hardening (windows)         |
+| 5.33.21 | 2026-11-13 | `disksIO()` fixed double counting of ZFS zvols, `fsStats()` include ZFS disks (linux)               |
+| 5.33.20 | 2026-11-12 | `networkInterfaces()` fixed unsanitized ip path (linux, bsd)                                        |
+| 5.33.19 | 2026-10-30 | `get()` fixed uncaught TypeError on params for callback-only functions                              |
+| 5.33.18 | 2026-10-28 | `fsSize()` fixed uncaught TypeError on non-string drive (linux, macOS, bsd)                         |
+| 5.33.17 | 2026-10-28 | `inetChecksite()` fixed unhandled rejection on invalid URLs                                         |
+| 5.33.16 | 2026-10-19 | `utils()` sanitizeShellString extended (windows)                                                    |
+| 5.33.15 | 2026-09-30 | `system()` updated Mac 2026 model numbers (macOS)                                                   |
+| 5.33.14 | 2026-09-28 | `networkStats()` prevent path traversal via interface name (linux)                                  |
+| 5.33.13 | 2026-09-20 | `networkStats()` fix prototype pollution, `mamLayout()` fix clock speed reading                     |
+| 5.33.12 | 2026-09-18 | `fsSize()` strict drive letter whitelist (windows)                                                  |
+| 5.33.11 | 2026-09-16 | `battery()`, `uuid()`, `blockDevices()` fix macOS Golden Gate (macOS)                               |
+| 5.33.10 | 2026-09-08 | `fsSize()` zfs usage and macOS file system type                                                     |
+| 5.33.9  | 2026-09-07 | `processes()` fix parsing cpu values, updated docs                                                  |
+| 5.33.8  | 2026-09-02 | `codebase` refactoring, hardening                                                                   |
 | 5.33.7  | 2026-09-01 | `audio()` fix - onboard sound cards, e.g. Raspberry Pi (linux)                                      |
 | 5.33.6  | 2026-08-29 | `audio()` fallback to ALSA (/proc/asound) (linux)                                                   |
 | 5.33.5  | 2026-08-27 | `osInfo()` updated macOS detection - Golden Gate (macOS)                                            |
@@ -188,10 +212,10 @@ For major (breaking) changes - **version 6, 5, 4, 3 and 2** - see end of page.
 | 5.31.8  | 2026-06-21 | `cpu()` fix efficiency cores detection (macOS > M5)                                                 |
 | 5.31.7  | 2026-05-29 | `networkInterfaces()` fix unsanitized command (linux)                                               |
 | 5.31.6  | 2026-05-07 | `networkInterfaces()` fix unsanitized command (linux)                                               |
-| 5.31.5  | 2026-03-19 | `netStats()` netstat command adaption (mac OS)                                                      |
-| 5.31.4  | 2026-03-09 | `diskLayout()` USB tahoe compatibility (mac OS)                                                     |
-| 5.31.3  | 2026-03-04 | `system()` updated Mac 2026 model numbers (mac OS)                                                  |
-| 5.31.2  | 2026-03-03 | `system()` updated Mac model numbers (mac OS)                                                       |
+| 5.31.5  | 2026-03-19 | `netStats()` netstat command adaption (macOS)                                                       |
+| 5.31.4  | 2026-03-09 | `diskLayout()` USB tahoe compatibility (macOS)                                                      |
+| 5.31.3  | 2026-03-04 | `system()` updated Mac 2026 model numbers (macOS)                                                   |
+| 5.31.2  | 2026-03-03 | `system()` updated Mac model numbers (macOS)                                                        |
 | 5.31.1  | 2026-02-17 | `docs` updated (security advisory)                                                                  |
 | 5.31.0  | 2026-02-15 | `diskLayout()` added smartmontools support (macOS), `versions()` command injection issue (linux)    |
 | 5.30.8  | 2026-02-14 | `wifiNetworks()` fixed CWE-78 command injection issue (linux)                                       |
@@ -326,7 +350,8 @@ For major (breaking) changes - **version 6, 5, 4, 3 and 2** - see end of page.
 | 5.21.0  | 2023-08-28 | `graphics()` added subVendor (linux) `memLayout()` DDR5 detection (windows)                         |
 | 5.20.0  | 2023-08-25 | `mem()` added writeback and dirty (linux)                                                           |
 | 5.19.1  | 2023-08-23 | `wifiNetworks()` improved SSID parsing (macOS)                                                      |
-| 5.19.0  | 2023-08-22 | `currentLoad()` added steal and guest time (linux)                                                  |     | 5.18.15 | 2023-08-10 | `npm` command extended |
+| 5.19.0  | 2023-08-22 | `currentLoad()` added steal and guest time (linux)                                                  |
+| 5.18.15 | 2023-08-10 | `npm` command extended                                                                              |
 | 5.18.14 | 2023-08-09 | `fsSIze()` fixed syntax error                                                                       |
 | 5.18.13 | 2023-08-08 | `mem()` fixed error handling                                                                        |
 | 5.18.12 | 2023-08-05 | `fsSize()` rw /snap/ issue fixed (linux)                                                            |
@@ -334,18 +359,18 @@ For major (breaking) changes - **version 6, 5, 4, 3 and 2** - see end of page.
 | 5.18.10 | 2023-07-28 | `cpu()` fixed cache sizes, extended sockets (windows)                                               |
 | 5.18.9  | 2023-07-26 | `fsSize()` fixed missing rw property (windows)                                                      |
 | 5.18.8  | 2023-07-25 | `cpu()` added AMD ZEN 4 base frequencies                                                            |
-| 5.18.7  | 2023-07-12 | `osInfo()` added macOS Sonoma code name (mac OS)                                                    |
-| 5.18.6  | 2023-06-28 | `graphics()` fixed catched errors (mac OS)                                                          |
-| 5.18.5  | 2023-06-26 | `cpu()` fixed parsing (mac OS)                                                                      |
-| 5.18.4  | 2023-06-22 | `graphics()` fixed parsing (mac OS)                                                                 |
+| 5.18.7  | 2023-07-12 | `osInfo()` added macOS Sonoma code name (macOS)                                                     |
+| 5.18.6  | 2023-06-28 | `graphics()` fixed catched errors (macOS)                                                           |
+| 5.18.5  | 2023-06-26 | `cpu()` fixed parsing (macOS)                                                                       |
+| 5.18.4  | 2023-06-22 | `graphics()` fixed parsing (macOS)                                                                  |
 | 5.18.3  | 2023-06-09 | `tests` improved key handling, updated docs                                                         |
 | 5.18.2  | 2023-06-08 | `fsSize()` improved error handling (linux alpine)                                                   |
 | 5.18.1  | 2023-06-07 | `networkInterfaces()` cleaned up testVirtualNic                                                     |
 | 5.18.0  | 2023-06-06 | `fsSize()` added optional drive parameter                                                           |
 | 5.17.17 | 2023-06-03 | `osInfo()` improved fqdn (linux)                                                                    |
-| 5.17.16 | 2023-05-30 | `usb()` fix parsing JSON (mac OS)                                                                   |
+| 5.17.16 | 2023-05-30 | `usb()` fix parsing JSON (macOS)                                                                    |
 | 5.17.15 | 2023-05-29 | `powershell()` added NoProfile to speed up powershell (windows)                                     |
-| 5.17.14 | 2023-05-29 | `diskLayout()`, `osInfo()` fix parsing issues (mac OS)                                              |
+| 5.17.14 | 2023-05-29 | `diskLayout()`, `osInfo()` fix parsing issues (macOS)                                               |
 | 5.17.13 | 2023-05-24 | `typings` fix typings dynamicData, networkInterfaceDatass                                           |
 | 5.17.12 | 2023-02-28 | `uuid()` fix unique mac address issue (Android)                                                     |
 | 5.17.11 | 2023-02-27 | `blockDevices()` raid added label, uuid (linux)                                                     |
@@ -358,10 +383,10 @@ For major (breaking) changes - **version 6, 5, 4, 3 and 2** - see end of page.
 | 5.17.4  | 2023-01-24 | `networkInterfaces()` sanitizing networkInterfaces device names                                     |
 | 5.17.3  | 2023-01-10 | `processes()` fix elapsed time parsing (linux)                                                      |
 | 5.17.2  | 2023-01-10 | `utils` fix killing powershell (windows)                                                            |
-| 5.17.1  | 2023-01-06 | `graphics()` positionX, positionY Ventura fix (mac OS)                                              |
-| 5.17.0  | 2023-01-06 | `graphics()` added positionX, positionY (mac OS)                                                    |
+| 5.17.1  | 2023-01-06 | `graphics()` positionX, positionY Ventura fix (macOS)                                               |
+| 5.17.0  | 2023-01-06 | `graphics()` added positionX, positionY (macOS)                                                     |
 | 5.16.9  | 2022-12-27 | updated docs                                                                                        |
-| 5.16.8  | 2022-12-22 | `processes()` params truncated fix (mac OS)                                                         |
+| 5.16.8  | 2022-12-22 | `processes()` params truncated fix (macOS)                                                          |
 | 5.16.7  | 2022-12-22 | `processes()` commandLine missing spaces fix (windows)                                              |
 | 5.16.6  | 2022-12-12 | `processes()` time format fix (linux)                                                               |
 | 5.16.5  | 2022-12-09 | `inetLatency()` fix for alpine (linux)                                                              |
@@ -369,9 +394,9 @@ For major (breaking) changes - **version 6, 5, 4, 3 and 2** - see end of page.
 | 5.16.3  | 2022-12-08 | `users()` fix when multiple explorer.exe (windows)                                                  |
 | 5.16.2  | 2022-12-08 | `dockerContainerStats()` improved calculation cpuPercent                                            |
 | 5.16.1  | 2022-12-04 | code cleanup, moved from lgtm to GitHub Code Scan                                                   |
-| 5.16.0  | 2022-12-01 | `fsSize()` added rw (win, linux, mac OS, BSD)                                                       |
+| 5.16.0  | 2022-12-01 | `fsSize()` added rw (win, linux, macOS, BSD)                                                        |
 | 5.15.1  | 2022-11-29 | fix typescript typings                                                                              |
-| 5.15.0  | 2022-11-29 | `blockDevices()` added device (win, linux, mac OS)                                                  |
+| 5.15.0  | 2022-11-29 | `blockDevices()` added device (win, linux, macOS)                                                   |
 | 5.14.4  | 2022-11-21 | `osInfo()` improved uefi parsing (FreeBSD)                                                          |
 | 5.14.3  | 2022-11-20 | `graphics()` multi monitor refresh rate (windows)                                                   |
 | 5.14.2  | 2022-11-20 | `osInfo()` improved parsing (FreeBSD)                                                               |
@@ -382,20 +407,20 @@ For major (breaking) changes - **version 6, 5, 4, 3 and 2** - see end of page.
 | 5.13.3  | 2022-11-18 | `cpuTemperature()` fix main temp (linux)                                                            |
 | 5.13.2  | 2022-11-18 | `cpuTemperature()` fix main temp (linux)                                                            |
 | 5.13.1  | 2022-11-18 | `processLoad()` fix main pid (linux)                                                                |
-| 5.13.0  | 2022-11-17 | `networkConnections()` addedd process name (mac OS)                                                 |
-| 5.12.15 | 2022-11-16 | `networkConnections()` adapted parsing to reflect also UDP (mac OS)                                 |
+| 5.13.0  | 2022-11-17 | `networkConnections()` addedd process name (macOS)                                                  |
+| 5.12.15 | 2022-11-16 | `networkConnections()` adapted parsing to reflect also UDP (macOS)                                  |
 | 5.12.14 | 2022-11-11 | restored `powershell` compatibility for version 7.3 (windows)                                       |
 | 5.12.13 | 2022-11-06 | updated docs                                                                                        |
 | 5.12.12 | 2022-11-03 | fix typescript typings                                                                              |
 | 5.12.11 | 2022-10-27 | `wifiInterfaces()`, `wifiConnections` improved parsing (linux)                                      |
-| 5.12.10 | 2022-10-25 | `bluetooth()` adapted parsing to accept also new profile (mac OS)                                   |
+| 5.12.10 | 2022-10-25 | `bluetooth()` adapted parsing to accept also new profile (macOS)                                    |
 | 5.12.9  | 2022-10-24 | fix typescript typings, code cleanup, docs updated                                                  |
 | 5.12.8  | 2022-10-23 | `processes()` fix truncated commands (windows)                                                      |
 | 5.12.7  | 2022-10-15 | `versions()` fix postgres                                                                           |
 | 5.12.6  | 2022-08-18 | `networkConnections()` fix UDP (windows)                                                            |
-| 5.12.5  | 2022-08-11 | `cpu()` virtualization fix (mac OS)                                                                 |
+| 5.12.5  | 2022-08-11 | `cpu()` virtualization fix (macOS)                                                                  |
 | 5.12.4  | 2022-08-09 | `cpuTemperature()` fix main (linux)                                                                 |
-| 5.12.3  | 2022-08-04 | `networkInterfaces()` operstate fix (mac OS)                                                        |
+| 5.12.3  | 2022-08-04 | `networkInterfaces()` operstate fix (macOS)                                                         |
 | 5.12.2  | 2022-08-01 | `services()` Ubuntu 22.04 fix                                                                       |
 | 5.12.1  | 2022-07-14 | `cpuTemperature()` Apple Silicon support (see docs)                                                 |
 | 5.12.0  | 2022-07-12 | `cpu()` added performance and efficiency cores (linux)                                              |
@@ -403,7 +428,7 @@ For major (breaking) changes - **version 6, 5, 4, 3 and 2** - see end of page.
 | 5.11.25 | 2022-07-11 | `fsSize()` fix issue filtering (linux)                                                              |
 | 5.11.24 | 2022-07-10 | `fsSize()` fix parsing linux (df)                                                                   |
 | 5.11.23 | 2022-07-09 | `fsSize()` fixes (linux), `baseboard()` fix (windows), `cpuTemperatur()` fix linux                  |
-| 5.11.22 | 2022-06-24 | `processes()` improved parsing (linux, mac OS)                                                      |
+| 5.11.22 | 2022-06-24 | `processes()` improved parsing (linux, macOS)                                                       |
 | 5.11.21 | 2022-06-17 | `fsSize()` fix parsing linux (df)                                                                   |
 | 5.11.20 | 2022-06-13 | `diskLayout()` fix parsing linux (JSON)                                                             |
 | 5.11.19 | 2022-06-13 | `diskLayout()` optimized parsing linux (JSON)                                                       |
@@ -412,8 +437,8 @@ For major (breaking) changes - **version 6, 5, 4, 3 and 2** - see end of page.
 | 5.11.16 | 2022-05-30 | `docs` updated, `tests` added node 18                                                               |
 | 5.11.15 | 2022-05-11 | `audio()` fix typescript typings                                                                    |
 | 5.11.14 | 2022-04-22 | `netforkInterfaces()` node 18 compatibility                                                         |
-| 5.11.13 | 2022-04-21 | `networkStats()` improved scanning (mac OS)                                                         |
-| 5.11.12 | 2022-04-19 | `battery()` improved M1 support (mac OS)                                                            |
+| 5.11.13 | 2022-04-21 | `networkStats()` improved scanning (macOS)                                                          |
+| 5.11.12 | 2022-04-19 | `battery()` improved M1 support (macOS)                                                             |
 | 5.11.11 | 2022-04-19 | `networkInterfaces()` improved parsing (windows)                                                    |
 | 5.11.10 | 2022-04-18 | updated docs                                                                                        |
 | 5.11.9  | 2022-03-20 | `diskLayout()` fixed issue smartStatus (linux)                                                      |
@@ -434,11 +459,11 @@ For major (breaking) changes - **version 6, 5, 4, 3 and 2** - see end of page.
 | 5.10.2  | 2022-01-17 | `uuid()` fix results (windows)                                                                      |
 | 5.10.1  | 2022-01-17 | `cpu()` fix manufacturer                                                                            |
 | 5.10.0  | 2022-01-09 | basic `Android` support                                                                             |
-| 5.9.18  | 2022-01-08 | `wifiConnections()` fix empty issue (mac OS)                                                        |
-| 5.9.17  | 2021-12-07 | `wifiNetworks()` fix empty issue (mac OS)                                                           |
-| 5.9.16  | 2021-12-05 | `wifiNetworks()` adaption for Apple silicon (mac OS)                                                |
+| 5.9.18  | 2022-01-08 | `wifiConnections()` fix empty issue (macOS)                                                         |
+| 5.9.17  | 2021-12-07 | `wifiNetworks()` fix empty issue (macOS)                                                            |
+| 5.9.16  | 2021-12-05 | `wifiNetworks()` adaption for Apple silicon (macOS)                                                 |
 | 5.9.15  | 2021-11-19 | `cpuCache()` fix (windows)                                                                          |
-| 5.9.14  | 2021-11-17 | `versions()` python 2 monterey (deprecated warning) fix (mac OS)                                    |
+| 5.9.14  | 2021-11-17 | `versions()` python 2 monterey (deprecated warning) fix (macOS)                                     |
 | 5.9.13  | 2021-11-14 | `time()` timezone name, `l1 cache` improvements                                                     |
 | 5.9.12  | 2021-11-13 | `users()` fix data check (windows)                                                                  |
 | 5.9.11  | 2021-11-12 | `fsStats()` fix null result (bsd)                                                                   |
@@ -513,7 +538,7 @@ For major (breaking) changes - **version 6, 5, 4, 3 and 2** - see end of page.
 | 5.2.6   | 2021-02-12 | `inetLatency()` fixed possible DOS intrusion                                                        |
 | 5.2.5   | 2021-02-11 | `processes()` fixed truncated params (linux)                                                        |
 | 5.2.4   | 2021-02-11 | `currentLoad()` fixed issue                                                                         |
-| 5.2.3   | 2021-02-11 | `diskLayout()` added USB drives (mac OS)                                                            |
+| 5.2.3   | 2021-02-11 | `diskLayout()` added USB drives (macOS)                                                             |
 | 5.2.2   | 2021-02-11 | code cleanup, updated docs                                                                          |
 | 5.2.1   | 2021-02-10 | `system()` fixed issue virtual detect (linux)                                                       |
 | 5.2.0   | 2021-02-10 | `wifiInterfces()` and `wifiConnections()` added                                                     |
@@ -522,7 +547,7 @@ For major (breaking) changes - **version 6, 5, 4, 3 and 2** - see end of page.
 | 5.1.0   | 2021-02-08 | `memLayout()` added ECC flag, `bios()` added language, features (linux)                             |
 | 5.0.11  | 2021-02-07 | `fsSize()` fixed windows WSL issue                                                                  |
 | 5.0.10  | 2021-02-06 | `getDynamicData()` fixed windows WSL issue                                                          |
-| 5.0.9   | 2021-02-02 | `fsSize()` fixed parsing edge case issue mac OS                                                     |
+| 5.0.9   | 2021-02-02 | `fsSize()` fixed parsing edge case issue macOS                                                      |
 | 5.0.8   | 2021-01-30 | typescript typings fix cpuCurrentSpeed                                                              |
 | 5.0.7   | 2021-01-29 | `fsSize()` available fixed windows and typescript typings                                           |
 | 5.0.6   | 2021-01-28 | `osinfo()` added hypervisor (win only)                                                              |
@@ -549,7 +574,7 @@ For major (breaking) changes - **version 6, 5, 4, 3 and 2** - see end of page.
 | 4.33.4  | 2020-12-28 | `typescript` typings fix                                                                            |
 | 4.33.3  | 2020-12-27 | `graphics()` updated docs                                                                           |
 | 4.33.2  | 2020-12-27 | `graphics()` fixed issue (nvidia-smi)                                                               |
-| 4.33.1  | 2020-12-22 | `versions()` fixed issue (mac OS)                                                                   |
+| 4.33.1  | 2020-12-22 | `versions()` fixed issue (macOS)                                                                    |
 | 4.33.0  | 2020-12-21 | `graphics()` nvidia-smi support (linux, windows)                                                    |
 | 4.32.0  | 2020-12-14 | `graphics()` clinfo support (linux)                                                                 |
 | 4.31.2  | 2020-12-14 | `graphics()` Windows 7 Graphics Fixes (Multi Monitor)                                               |
@@ -558,7 +583,7 @@ For major (breaking) changes - **version 6, 5, 4, 3 and 2** - see end of page.
 | 4.30.11 | 2020-12-02 | `cpu()` bug fix speed parsing                                                                       |
 | 4.30.10 | 2020-12-01 | `cpu()` handled speed parsing error (Apple Silicon)                                                 |
 | 4.30.9  | 2020-12-01 | `cpu()` corrected processor names (Raspberry Pi)                                                    |
-| 4.30.8  | 2020-11-30 | `fsSize()` catch error (mac OS)                                                                     |
+| 4.30.8  | 2020-11-30 | `fsSize()` catch error (macOS)                                                                      |
 | 4.30.7  | 2020-11-29 | `cpuTemperature()` rewrite hwmon parsing                                                            |
 | 4.30.6  | 2020-11-27 | wmic added default windows path (windows)                                                           |
 | 4.30.5  | 2020-11-26 | adapted security update (prototype pollution prevention)                                            |
@@ -638,7 +663,7 @@ For major (breaking) changes - **version 6, 5, 4, 3 and 2** - see end of page.
 | 4.18.3  | 2020-01-10 | `fsSize()` fix excluding loop/snap devices                                                          |
 | 4.18.2  | 2020-01-10 | `memLayout()` fix memsize linux (modules >= 32 GB)                                                  |
 | 4.18.1  | 2020-01-07 | updated docs                                                                                        |
-| 4.18.0  | 2020-01-07 | `networkInterfaces()` added dhcp for mac os, added dhcp linux fallback                              |
+| 4.18.0  | 2020-01-07 | `networkInterfaces()` added dhcp for macOS, added dhcp linux fallback                               |
 | 4.17.3  | 2020-01-05 | code cleanup                                                                                        |
 | 4.17.2  | 2020-01-05 | `cpu().speed` AMD base frequency and fix (0.00)                                                     |
 | 4.17.1  | 2020-01-04 | `fsSize()` alpine linux support                                                                     |
@@ -799,7 +824,7 @@ For major (breaking) changes - **version 6, 5, 4, 3 and 2** - see end of page.
 | 3.37.11 | 2018-04-05 | another optimization `battery().ischarging` for macOS                                               |
 | 3.37.10 | 2018-04-05 | `battery().ischarging` optimized for macOS                                                          |
 | 3.37.9  | 2018-04-03 | optimized `processes()`, bugfix `networkInterfaceDefault()`                                         |
-| 3.37.8  | 2018-03-25 | optimized `networkDefaultInterface()` detection, fixed network `operstate` MacOS                    |
+| 3.37.8  | 2018-03-25 | optimized `networkDefaultInterface()` detection, fixed network `operstate` macOS                    |
 | 3.37.7  | 2018-03-13 | celebrating 4th birthday                                                                            |
 | 3.37.6  | 2018-03-12 | updated docs: fixed `diskLayout`and `mamlayout`                                                     |
 | 3.37.5  | 2018-03-12 | added support for `ip` instead of `ifconfig`                                                        |
@@ -808,19 +833,18 @@ For major (breaking) changes - **version 6, 5, 4, 3 and 2** - see end of page.
 | 3.37.2  | 2018-02-15 | fixed bug `battery().percent` for macOS                                                             |
 | 3.37.1  | 2018-02-13 | fixed bug `battery().ischarging` for macOS                                                          |
 | 3.37.0  | 2018-02-11 | extended FreeBSD support `networkStats()`                                                           |
-| 3.36.   |
-| 0       | 2018-02-11 | extended FreeBSD support `networkConnections()`                                                     |
+| 3.36.0  | 2018-02-11 | extended FreeBSD support `networkConnections()`                                                     |
 | 3.35.0  | 2018-02-11 | extended FreeBSD support `processLoad()`                                                            |
 | 3.34.1  | 2018-02-11 | updated docs                                                                                        |
 | 3.34.0  | 2018-02-10 | first partial FreeBSD support                                                                       |
-| 3.33.15 | 2018-01-21 | optimized OSX battery                                                                               |
+| 3.33.15 | 2018-01-21 | optimized macOS battery                                                                             |
 | 3.33.14 | 2018-01-17 | bugfix `diskLayout()` (Windows)                                                                     |
 | 3.33.13 | 2018-01-12 | bugfix `memLayout()` (Windows)                                                                      |
 | 3.33.12 | 2017-12-25 | fixed typos                                                                                         |
 | 3.33.11 | 2017-12-17 | updated docs                                                                                        |
 | 3.33.10 | 2017-12-14 | bugfix WMIC path detection (windows) blockDevice parse (Windows 7)                                  |
 | 3.33.9  | 2017-12-14 | bugfix WMIC path detection (windows) not found (Windows)                                            |
-| 3.33.8  | 2017-12-02 | bugfix diskLayout().size (OSX)                                                                      |
+| 3.33.8  | 2017-12-02 | bugfix diskLayout().size (macOS)                                                                    |
 | 3.33.7  | 2017-11-28 | bugfix diskLayout().size                                                                            |
 | 3.33.6  | 2017-11-16 | bugfix diskLayout().size                                                                            |
 | 3.33.5  | 2017-11-09 | code cleanup                                                                                        |
@@ -846,7 +870,7 @@ For major (breaking) changes - **version 6, 5, 4, 3 and 2** - see end of page.
 | 3.30.2  | 2017-09-26 | bugfix `networkInterfaces()` - optimized ip6 address selection                                      |
 | 3.30.1  | 2017-09-21 | bugfix/typo `inetChecksite()`                                                                       |
 | 3.30.0  | 2017-09-21 | extended `versions()` (added `yarn`, `gulp`, `grunt`, `tsc`, `git`)                                 |
-| 3.29.0  | 2017-09-15 | extended windows support `services()`, optimized `diskLayout()` (OSX), bugfixes                     |
+| 3.29.0  | 2017-09-15 | extended windows support `services()`, optimized `diskLayout()` (macOS), bugfixes                   |
 | 3.28.0  | 2017-09-14 | extended windows support `processes()`                                                              |
 | 3.27.1  | 2017-09-13 | updated Raspberry version detection `system()` (Pi 3, Zero)                                         |
 | 3.27.0  | 2017-09-12 | added raw data to `currentLoad()`, fixed `networkInterfaces()` MAC problem node 8.x                 |
@@ -868,22 +892,22 @@ For major (breaking) changes - **version 6, 5, 4, 3 and 2** - see end of page.
 | 3.21.0  | 2017-06-18 | extended time (timezone), extended windows support (battery, getAll...)                             |
 | 3.20.1  | 2017-06-17 | updated docs                                                                                        |
 | 3.20.0  | 2017-06-16 | extend WIN support (cpu, cpuCache, cpuCurrentspeed, mem, networkInterfaces, docker)                 |
-| 3.19.0  | 2017-06-12 | OSX temperature now an optional dependency                                                          |
+| 3.19.0  | 2017-06-12 | macOS temperature now an optional dependency                                                        |
 | 3.18.0  | 2017-05-27 | extended `cpu` info (vendor, family, model, stepping, revision, cache, speedmin/max)                |
 | 3.17.3  | 2017-04-29 | minor fix (blockDevices data array, Windows)                                                        |
 | 3.17.2  | 2017-04-24 | minor fix (removed console.log)                                                                     |
 | 3.17.1  | 2017-04-23 | fixed bugs fsSize(win), si.processes (command), si.osinfo(win)                                      |
 | 3.17.0  | 2017-02-19 | windows support for some first functions, extended process list (linux)                             |
 | 3.16.0  | 2017-01-19 | blockDevices: added removable attribute + fix                                                       |
-| 3.15.1  | 2017-01-17 | minor cpuTemperature fix (OSX)                                                                      |
-| 3.15.0  | 2017-01-15 | added cpuTemperature also for OSX                                                                   |
+| 3.15.1  | 2017-01-17 | minor cpuTemperature fix (macOS)                                                                    |
+| 3.15.0  | 2017-01-15 | added cpuTemperature also for macOS                                                                 |
 | 3.14.0  | 2017-01-14 | added currentLoad per cpu/core, cpu cache and cpu flags                                             |
 | 3.13.0  | 2016-11-23 | added shell (returns standard shell)                                                                |
 | 3.12.0  | 2016-11-17 | refactoring and extended currentLoad                                                                |
 | 3.11.2  | 2016-11-16 | blockDevices: improved for older lsblk versions                                                     |
 | 3.11.1  | 2016-11-16 | fixed small bug in blockDevices                                                                     |
-| 3.11.0  | 2016-11-15 | blockDevices for OSX and extended blockDevices                                                      |
-| 3.10.2  | 2016-11-14 | bug fix fsSize on OSX                                                                               |
+| 3.11.0  | 2016-11-15 | blockDevices for macOS and extended blockDevices                                                    |
+| 3.10.2  | 2016-11-14 | bug fix fsSize on macOS                                                                             |
 | 3.10.1  | 2016-11-14 | optimization fsStats, disksIO, networkStats                                                         |
 | 3.10.0  | 2016-11-12 | added blockDevices, fixed fsSize, added file system type                                            |
 | 3.9.0   | 2016-11-11 | added MAC address to networkInterfaces, fixed currentLoad                                           |
@@ -895,7 +919,7 @@ For major (breaking) changes - **version 6, 5, 4, 3 and 2** - see end of page.
 | 3.5.1   | 2016-09-14 | bugfix graphics info                                                                                |
 | 3.5.0   | 2016-09-14 | added graphics info (controller, display)                                                           |
 | 3.4.4   | 2016-09-02 | tiny fixes system.model, getDefaultNetworkInterface                                                 |
-| 3.4.3   | 2016-09-02 | tiny bug fix fsStats, disksIO OSX                                                                   |
+| 3.4.3   | 2016-09-02 | tiny bug fix fsStats, disksIO macOS                                                                 |
 | 3.4.2   | 2016-09-01 | improved default network interface                                                                  |
 | 3.4.1   | 2016-08-30 | updated docs                                                                                        |
 | 3.4.0   | 2016-08-30 | rewritten processes current cpu usage                                                               |
@@ -1057,7 +1081,7 @@ New Functions
 Bug Fixes / improvements
 
 - improvement `cpuTemperature` - works now also on Raspberry Pi
-- bugfix `disksIO` - on OSX read and write got mixed up
+- bugfix `disksIO` - on macOS read and write got mixed up
 - several bug fixes (like assess errors in `cpuCurrentspeed`, potentially incorrect results in `users`, ...)
 - tested on even more platforms and linux distributions
 
