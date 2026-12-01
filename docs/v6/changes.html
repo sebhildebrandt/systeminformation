@@ -27,7 +27,7 @@
         <a href="."
           ><img class="logo float-left" src="../assets/logo.png" alt="logo" />
           <div class="title float-left">systeminformation</div>
-          <div class="title-version float-left">v6.0.0-rc.4</div>
+          <div class="title-version float-left">v6.0.0-rc.5</div>
         </a>
         <div class="text float-right github">
           <a href="https://github.com/sebhildebrandt/systeminformation">View on Github <i class="fab fa-github"></i></a>
@@ -82,6 +82,7 @@
                   <ul>
                     <li><span class="code">currentLoad()</span> added per CPU <span class="code">coreId</span> and <span class="code">socketId</span> (physical core / socket of each logical CPU)</li>
                     <li><span class="code">disksIO()</span> added <span class="code">busyPercent</span> and <span class="code">idlePercent</span> (Linux)</li>
+                    <li><span class="code">camera()</span> added <span class="code">continuity</span> as connection type for iPhone / iPad Continuity Cameras and <span class="code">model</span> from the camera model id (macOS)</li>
                     <li><span class="code">mem()</span> added <span class="code">swapin_sec</span> and <span class="code">swapout_sec</span> (Linux)</li>
                     <li><span class="code">blockDevices()</span> added <span class="code">partUuid</span>, <span class="code">partLabel</span>, <span class="code">partType</span>, <span class="code">partFlags</span> and <span class="code">partStart</span> (Linux)</li>
                     <li><span class="code">networkInterfaces()</span> added <span class="code">bridgeMembers</span> (Linux, macOS) and <span class="code">type</span> <span class="code">can</span> for SocketCAN interfaces (Linux)</li>
@@ -278,6 +279,7 @@
                       instead of reporting the last one only, <span class="code">dockerAll()</span> no longer hangs on invalid ids
                     </li>
                     <li><span class="code">system()</span> no longer reports bare metal KVM hosts as virtual machine - only guest side signals count (<span class="code">hypervisor</span> CPU flag, <span class="code">Hypervisor detected</span> kernel messages), the <span class="code">kvm_amd</span> / <span class="code">kvm_intel</span> module messages of a host no longer match (Linux, #1054)</li>
+                    <li><span class="code">services('*')</span> no longer returns the <span class="code">launchctl list</span> header line as a service named <span class="code">Label</span> (macOS)</li>
                   </ul>
                   <h4 id="breaking-changes">Breaking Changes</h4>
                   <p><span class="bold">Be aware</span>, that the new version 6.x is <span class="bold">NOT fully backward compatible</span> to version 5.x ...</p>
