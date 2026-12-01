@@ -60,6 +60,7 @@ Version 6 is a complete rewrite of the library in **TypeScript**, shipping typed
 - `pci()` added `iommuGroup` (IOMMU group of the device, `''` when the IOMMU is disabled, Linux only)
 - `wifiConnections()` added `rxRate` (negotiated receive link rate in Mbit/s, Linux via `iw`, Windows via `netsh`; not available on macOS without root)
 - `disksIO()` added `busyPercent` and `idlePercent` (percentage of time the disks were busy / idle during the interval, averaged over all disks - same source as `iostat %util`, `null` on the first call, Linux only)
+- `camera()` added `continuity` as connection type for iPhone / iPad Continuity Cameras and `model` from the camera model id (macOS)
 
 #### Extended Windows Support
 
@@ -114,6 +115,7 @@ Version 6 is a complete rewrite of the library in **TypeScript**, shipping typed
 - `networkInterfaces()` `virtual` is also `true` for every interface without an underlying bus device in sysfs (bridges, bonds, tun / tap, wireguard, veths with custom names) - previously only name prefixes like `veth` and known virtual MAC ranges were detected (Linux)
 - `dockerContainers()`, `dockerImages()`, `dockerContainerStats()` skip failed inspect / stats calls instead of returning broken entries, `netIO` sums all networks of a container instead of reporting the last one only, `dockerAll()` no longer hangs on invalid ids
 - `system()` no longer reports bare metal KVM hosts as virtual machine - only guest side signals count (`hypervisor` CPU flag, `Hypervisor detected` kernel messages), the `kvm_amd` / `kvm_intel` module messages of a host no longer match (Linux)
+- `services('*')` no longer returns the `launchctl list` header line as a service named `Label` (macOS)
 
 #### Breaking Changes
 

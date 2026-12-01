@@ -7,12 +7,13 @@ import { manufacturedApple, usbDarwinType } from '../common/mappings';
 const parseCamera = (data: any[]): CameraData[] => {
   const result: CameraData[] = [];
   data.forEach((element) => {
+    const modelId: string = element['spcamera_model-id'] || '';
     result.push({
       name: element._name || '',
       vendor: element.manufacturer || manufacturedApple(element._name) || '',
-      model: element.model || '',
+      model: element.model || (modelId !== element._name ? modelId : ''),
       serial: element.serial || '',
-      connection: 'internal'
+      connection: /^(iPhone|iPad)/.test(modelId) ? 'continuity' : 'internal'
     });
   });
   return result;

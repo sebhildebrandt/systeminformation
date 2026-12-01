@@ -77,7 +77,7 @@ const darwinGetServices = async () => {
         startsWith: stringStartWith
       });
       const parts = line.trim().replace(/\s+/g, ' ').split(' ');
-      if (parts.length === 3) {
+      if (parts.length === 3 && parts[0] !== 'PID') {
         srvs.push(parts[2]);
       }
     });
