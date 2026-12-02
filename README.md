@@ -30,9 +30,29 @@
 
 ## The Systeminformation Project
 
+### 1 Billion Downloads
+
+```
+        .''.             .        *''*                  .''.          *''*
+       :_\/_:          _\(/_  .:.*_\/_*      .''.      :_\/_:  .:.   *_\/_*
+       : /\ :          ./)\   ':'* /\ *     :_\/_:     : /\ :  ':'   * /\ *
+        '..'             '      *..*        : /\ :      '..'          *..*
+                                             '..'
+                 _   ____ ___ _     _     ___ ___  _   _
+                / | | __ )_ _| |   | |   |_ _/ _ \| \ | |
+                | | |  _ \| || |   | |    | | | | |  \| |
+                | | | |_) | || |___| |___ | | |_| | |\  |
+                |_| |____/___|_____|_____|___\___/|_| \_|
+
+            D  O  W  N  L  O  A  D  S    -    T H A N K   Y O U
+```
+
+systeminformation has just passed **1,000,000,000 downloads** on npm.
+Thank you all for using, testing and contributing!
+
 This is amazing. Started as a small project just for myself, it now has > 20,000
-lines of code, > 800 versions published, up to 90 mio downloads per month, > 900
-mio downloads overall. Top 5 NPM ranking for backend packages. Thank you to all
+lines of code, > 800 versions published, up to 90 mio downloads per month, > 1
+billion downloads overall. Top 5 NPM ranking for backend packages. Thank you to all
 who contributed to this project!
 
 ## Version 6.0 release candidate
@@ -54,18 +74,19 @@ npm i systeminformation@next
 
 Test it with your existing code - be sure to check all **breaking changes**. The most important ones:
 
-| Topic        | Old (V5)                    | New (V6)              | Comments                                                                          |
-| ------------ | --------------------------- | --------------------- | --------------------------------------------------------------------------------- |
-| `time()`     | synchronous                 | `await si.time()`     | time() is now **asynchronous** and returns a promise                              |
-| `version()`  | synchronous                 | `await si.version()`  | version() is now **asynchronous** too - **all** functions are now async           |
-| callbacks    | `si.cpu(data => { ...})`    | removed               | **callbacks are no longer available** - use async / await (preferred) or promises |
+| Topic        | Old (V5)                    | New (V6)              | Comments                                                                                                                    |
+| ------------ | --------------------------- | --------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `time()`     | synchronous                 | `await si.time()`     | time() is now **asynchronous** and returns a promise                                                                        |
+| `version()`  | synchronous                 | `await si.version()`  | version() is now **asynchronous** too - **all** functions are now async                                                     |
+| callbacks    | `si.cpu(data => { ...})`    | removed               | **callbacks are no longer available** - use async / await (preferred) or promises                                           |
 | `graphics()` | `{ controllers, displays }` | `gpu()`, `displays()` | graphics() was split into two functions, each returning a plain array - graphics() is still available as deprecated wrapper |
-| Node.js      | >= 10.0                     | **>= 20.0**           | minimum Node.js version is now 20.0                                               |
+| Node.js      | >= 10.0                     | **>= 20.0**           | minimum Node.js version is now 20.0                                                                                         |
 
 Docs and the full list of changes can be found here:
 
 - [V6 Docs][v6-docs-url]
 - [V6 major changes][v6-changes-url]
+- [V6 breaking changes][v6-breaking-changes-url]
 
 If you want to run the whole test locally on your machines (without writing any code):
 
@@ -1259,3 +1280,4 @@ All other trademarks are the property of their respective owners.
 [smc-code-url]: https://github.com/pcafstockf/smc-reader
 [v6-docs-url]: https://systeminformation.io/v6/
 [v6-changes-url]: https://systeminformation.io/v6/changes.html
+[v6-breaking-changes-url]: https://systeminformation.io/v6/changes.html#breaking-changes
