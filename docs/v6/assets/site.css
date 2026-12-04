@@ -472,6 +472,15 @@ pre:hover .copy-btn,
   width: 32px;
   height: 32px;
 }
+.topbar .brand {
+  gap: 0.7rem;
+  font-size: 1.375rem;
+  letter-spacing: -0.02em;
+}
+.topbar .brand img {
+  width: 36px;
+  height: 36px;
+}
 .logo-dark {
   display: none;
 }
@@ -1795,6 +1804,15 @@ dialog::backdrop {
   }
 }
 @media (max-width: 860px) {
+  .topbar .brand {
+    gap: 0.6rem;
+    font-size: 1.0625rem;
+    letter-spacing: -0.01em;
+  }
+  .topbar .brand img {
+    width: 32px;
+    height: 32px;
+  }
   .shell {
     display: block;
   }
