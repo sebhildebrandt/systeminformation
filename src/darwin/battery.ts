@@ -39,7 +39,7 @@ const parseBatteryObject = (data: string): BatteryData[] => {
   );
   const currentCapacity = Math.round(parseInt('0' + (getValue(lines, 'AppleRawCurrentCapacity', '=') || getValue(batteryData, 'RemainingCapacity', '=')), 10) * (voltage || 1));
   const designedCapacity = Math.round(parseInt('0' + (getValue(lines, 'DesignCapacity', '=') || getValue(batteryData, 'DesignCapacity', '=')), 10) * (voltage || 1));
-  let hasBattery = defaults.hasBattery;
+  let hasBattery = false;
   let type = defaults.type;
   let timeRemaining = defaults.timeRemaining;
   if (maxCapacity && currentCapacity) {
@@ -74,7 +74,7 @@ const parseBatteryObject = (data: string): BatteryData[] => {
     : [];
 };
 
-export const battery = async () => {
+export const battery = async (): Promise<BatteryData[]> => {
   await nextTick();
   const { stdout } = await execSave(
     'ioreg -n AppleSmartBattery -r | egrep "CycleCount|IsCharging|DesignCapacity|MaxCapacity|CurrentCapacity|DeviceName|BatterySerialNumber|Serial|TimeRemaining|Voltage|BatteryData|NominalChargeCapacity"; pmset -g batt | grep %'

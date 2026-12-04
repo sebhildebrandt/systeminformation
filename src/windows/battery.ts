@@ -1,5 +1,6 @@
 import { cloneObj, getValue, nextTick, toInt } from '../common';
 import { initBatteryResult } from '../common/defaults';
+import type { BatteryData } from '../common/types';
 import { ps } from '../common/windows';
 
 const parseWinBatteryPart = (lines: string[], designedCapacity: number, fullChargeCapacity: number) => {
@@ -10,7 +11,6 @@ const parseWinBatteryPart = (lines: string[], designedCapacity: number, fullChar
 
   return {
     status: status > 0 ? status : -1, // return -1 (no battery) if status !> 0
-    hasBattery: true,
     maxCapacity: fullChargeCapacity || Number.parseInt(getValue(lines, 'DesignCapacity', ':'), 10) || 0,
     designedCapacity: Number.parseInt(getValue(lines, 'DesignCapacity', ':'), 10) || designedCapacity,
     voltage: Number.parseInt(getValue(lines, 'DesignVoltage', ':') || '0', 10) / 1000.0,
@@ -23,10 +23,10 @@ const parseWinBatteryPart = (lines: string[], designedCapacity: number, fullChar
   };
 };
 
-export const battery = async () => {
+export const battery = async (): Promise<BatteryData[]> => {
   await nextTick();
   const defaults = cloneObj(initBatteryResult);
-  const result = [];
+  const result: BatteryData[] = [];
   try {
     const workload = [];
     workload.push(
@@ -61,7 +61,6 @@ export const battery = async () => {
           if (parsed.status > 0 && parsed.status !== 10) {
             result.push({
               ...defaults,
-              hasBattery: parsed.hasBattery,
               maxCapacity: parsed.maxCapacity,
               designedCapacity: parsed.designedCapacity,
               voltage: parsed.voltage,
