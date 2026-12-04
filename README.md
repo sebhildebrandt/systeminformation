@@ -82,6 +82,8 @@ imported individually - see [Installation](#installation) and [Usage](#usage).
 - **Unsupported platforms return empty results instead of `null`**: `[]` for array results, the
   default object for object results and `''` for string results. `inetLatency()`, `diskSpeed()`,
   `inetSpeed()` and `processFocused()` still return `null` when there is no result.
+- **`battery()` returns an array** with one entry per battery (empty without battery) - `hasBattery`
+  and `additionalBatteries` were removed.
 - **`dockerContainerProcesses()`**: `pidHost`, `ppid`, `pgid`, `nice`, `rss` and `vsz` are now numbers.
 - **`disksIO()`**: `rWaitTime`, `wWaitTime` and `tWaitTime` now report the wait time of the last interval
   in ms instead of the total since boot, and are `null` on the first call (same convention as `rIO_sec`).
@@ -370,24 +372,23 @@ Full function reference with examples can be found at [https://systeminformation
 
 #### 5. Battery
 
-| Function     | Result object    | Linux | BSD | Mac | Win | Sun | Comments                          |
-| ------------ | ---------------- | ----- | --- | --- | --- | --- | --------------------------------- |
-| si.battery() | {...}            | X     | X   | X   | X   |     | battery information               |
-|              | hasBattery       | X     | X   | X   | X   |     | indicates presence of battery     |
-|              | cycleCount       | X     |     | X   |     |     | numbers of recharges              |
-|              | isCharging       | X     | X   | X   | X   |     | indicates if battery is charging  |
-|              | designedCapacity | X     |     | X   | X   |     | max capacity of battery (mWh)     |
-|              | maxCapacity      | X     |     | X   | X   |     | max capacity of battery (mWh)     |
-|              | currentCapacity  | X     |     | X   | X   |     | current capacity of battery (mWh) |
-|              | capacityUnit     | X     |     | X   | X   |     | capacity unit (mWh)               |
-|              | voltage          | X     |     | X   | X   |     | current voltage of battery (V)    |
-|              | percent          | X     | X   | X   | X   |     | charging level in percent         |
-|              | timeRemaining    | X     |     | X   |     |     | minutes left (if discharging)     |
-|              | acConnected      | X     | X   | X   | X   |     | AC connected                      |
-|              | type             | X     |     | X   |     |     | battery type                      |
-|              | model            | X     |     | X   |     |     | model                             |
-|              | manufacturer     | X     |     | X   |     |     | manufacturer                      |
-|              | serial           | X     |     | X   |     |     | battery serial                    |
+| Function     | Result object        | Linux | BSD | Mac | Win | Sun | Comments                                   |
+| ------------ | -------------------- | ----- | --- | --- | --- | --- | ------------------------------------------ |
+| si.battery() | [{...}]              | X     | X   | X   | X   |     | array of batteries (empty without battery) |
+|              | [0].cycleCount       | X     |     | X   |     |     | numbers of recharges                       |
+|              | [0].isCharging       | X     | X   | X   | X   |     | indicates if battery is charging           |
+|              | [0].designedCapacity | X     |     | X   | X   |     | max capacity of battery (mWh)              |
+|              | [0].maxCapacity      | X     |     | X   | X   |     | max capacity of battery (mWh)              |
+|              | [0].currentCapacity  | X     |     | X   | X   |     | current capacity of battery (mWh)          |
+|              | [0].capacityUnit     | X     |     | X   | X   |     | capacity unit (mWh)                        |
+|              | [0].voltage          | X     |     | X   | X   |     | current voltage of battery (V)             |
+|              | [0].percent          | X     | X   | X   | X   |     | charging level in percent                  |
+|              | [0].timeRemaining    | X     |     | X   |     |     | minutes left (if discharging)              |
+|              | [0].acConnected      | X     | X   | X   | X   |     | AC connected                               |
+|              | [0].type             | X     |     | X   |     |     | battery type                               |
+|              | [0].model            | X     |     | X   |     |     | model                                      |
+|              | [0].manufacturer     | X     |     | X   |     |     | manufacturer                               |
+|              | [0].serial           | X     |     | X   |     |     | battery serial                             |
 
 - See known issues if you have a problem with macOS temperature or windows temperature
 
