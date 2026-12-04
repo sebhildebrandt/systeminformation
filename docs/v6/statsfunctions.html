@@ -91,11 +91,11 @@ setInterval(function() {
 
 // define all values, you want to get back
 valueObject = {
-  battery: 'acconnected'
+  battery: 'acConnected'
 }
 
 function usersCallback(data) {
-  console.log('Power usage now: ' + (data.battery.acconnected ? 'AC' : 'battery'));
+  console.log('Power usage now: ' + (data.battery.length && !data.battery[0].acConnected ? 'battery' : 'AC'));
 }
 
 // now define the observer function

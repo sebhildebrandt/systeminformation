@@ -50,6 +50,7 @@
           <li>no callbacks - use <code>async / await</code> or promises</li>
           <li><code>await</code> also <code>si.time()</code> and <code>si.version()</code></li>
           <li><code>graphics()</code> &rarr; <code>gpu()</code> and <code>displays()</code></li>
+          <li><code>battery()</code> returns an array - no <code>hasBattery</code>, no <code>additionalBatteries</code></li>
           <li>renamed functions: <code>cpuCurrentLoad()</code>, <code>cpuFullLoad()</code>, <code>inetCheckSite()</code></li>
           <li>checks for <code>null</code> on unsupported platforms</li>
           <li>imports: no deep <code>dist/...</code> paths, TypeScript types</li>
@@ -150,6 +151,19 @@ if (!usbDevices.length) { ... }</code></pre>
           <code>inetLatency()</code>, <code>diskSpeed()</code>, <code>inetSpeed()</code> and <code>processFocused()</code> still return <code>null</code> when there is no result.
           <code>dockerInfo()</code> returns the default object instead of <code>{}</code> when Docker is not available.
         </p>
+
+        <h3>battery() returns an array</h3>
+        <p>
+          Version 5 returned one object with <code>hasBattery</code> and, on Windows, further batteries in <code>additionalBatteries</code>. Version 6 returns one entry per battery and an empty
+          array if there is none:
+        </p>
+        <pre><code class="language-js">// version 5
+const battery = await si.battery();
+if (battery.hasBattery) console.log(battery.percent);
+
+// version 6
+const batteries = await si.battery();
+if (batteries.length) console.log(batteries[0].percent);</code></pre>
 
         <h3>Changed values</h3>
         <div class="table-wrap">

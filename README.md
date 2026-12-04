@@ -80,6 +80,7 @@ Test it with your existing code - be sure to check all **breaking changes**. The
 | `version()`  | synchronous                 | `await si.version()`  | version() is now **asynchronous** too - **all** functions are now async                                                     |
 | callbacks    | `si.cpu(data => { ...})`    | removed               | **callbacks are no longer available** - use async / await (preferred) or promises                                           |
 | `graphics()` | `{ controllers, displays }` | `gpu()`, `displays()` | graphics() was split into two functions, each returning a plain array - graphics() is still available as deprecated wrapper |
+| `battery()`  | `{ hasBattery, ... }`       | `[{ ... }]`           | battery() returns an array, one entry per battery - empty without battery, `hasBattery` and `additionalBatteries` removed  |
 | Node.js      | >= 10.0                     | **>= 20.0**           | minimum Node.js version is now 20.0                                                                                         |
 
 Docs and the full list of changes can be found here:

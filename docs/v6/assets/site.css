@@ -243,6 +243,11 @@ pre code {
   background: none;
   padding: 0;
 }
+/* terminal art: box-drawing glyphs are missing in the JetBrains subset, use one system font for all chars */
+pre.term code {
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace;
+  line-height: 1.3;
+}
 pre.output {
   padding-top: 2.1rem;
 }

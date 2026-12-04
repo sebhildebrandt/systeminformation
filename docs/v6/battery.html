@@ -40,12 +40,19 @@
         <pre><code class="language-js">const si = require('systeminformation');</code></pre>
         <h2>Battery Data</h2>
         <p>All functions in this section return a promise.</p>
+        <div class="callout callout-warn">
+          <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+          <p>
+            <strong>Changed in version 6:</strong> <code>battery()</code> returns an array with one entry per battery (version 5: one object plus <code>additionalBatteries</code>, Windows only).
+            Without a battery the array is empty, <code>hasBattery</code> was removed - check <code>batteries.length</code> instead.
+          </p>
+        </div>
 
         <section class="fn" id="battery">
           <h3><code>si.battery()</code></h3>
-          <p class="fn-desc">battery information</p>
+          <p class="fn-desc">array of batteries - empty if no battery is present</p>
           <div class="fn-meta">
-            <span class="fn-returns">Returns <code>Promise&lt;object&gt;</code></span>
+            <span class="fn-returns">Returns <code>Promise&lt;object[]&gt;</code></span>
             <ul class="os-list" aria-label="Supported platforms">
               <li>Linux</li>
               <li>BSD</li>
@@ -68,16 +75,7 @@
               </thead>
               <tbody>
                 <tr>
-                  <td>hasBattery</td>
-                  <td class="os-cell" data-os="L">X</td>
-                  <td class="os-cell" data-os="B">X</td>
-                  <td class="os-cell" data-os="M">X</td>
-                  <td class="os-cell" data-os="W">X</td>
-                  <td class="os-cell" data-os="S"></td>
-                  <td>indicates presence of battery</td>
-                </tr>
-                <tr>
-                  <td>cycleCount</td>
+                  <td>[0].cycleCount</td>
                   <td class="os-cell" data-os="L">X</td>
                   <td class="os-cell" data-os="B"></td>
                   <td class="os-cell" data-os="M">X</td>
@@ -86,7 +84,7 @@
                   <td>numbers of recharges</td>
                 </tr>
                 <tr>
-                  <td>isCharging</td>
+                  <td>[0].isCharging</td>
                   <td class="os-cell" data-os="L">X</td>
                   <td class="os-cell" data-os="B">X</td>
                   <td class="os-cell" data-os="M">X</td>
@@ -95,7 +93,7 @@
                   <td>indicates if battery is charging</td>
                 </tr>
                 <tr>
-                  <td>designedCapacity</td>
+                  <td>[0].designedCapacity</td>
                   <td class="os-cell" data-os="L">X</td>
                   <td class="os-cell" data-os="B"></td>
                   <td class="os-cell" data-os="M">X</td>
@@ -104,7 +102,7 @@
                   <td>designed capacity of battery (mWh)</td>
                 </tr>
                 <tr>
-                  <td>maxCapacity</td>
+                  <td>[0].maxCapacity</td>
                   <td class="os-cell" data-os="L">X</td>
                   <td class="os-cell" data-os="B"></td>
                   <td class="os-cell" data-os="M">X</td>
@@ -113,7 +111,7 @@
                   <td>max capacity of battery (mWh)</td>
                 </tr>
                 <tr>
-                  <td>currentCapacity</td>
+                  <td>[0].currentCapacity</td>
                   <td class="os-cell" data-os="L">X</td>
                   <td class="os-cell" data-os="B"></td>
                   <td class="os-cell" data-os="M">X</td>
@@ -122,7 +120,7 @@
                   <td>current capacity of battery (mWh)</td>
                 </tr>
                 <tr>
-                  <td>capacityUnit</td>
+                  <td>[0].capacityUnit</td>
                   <td class="os-cell" data-os="L">X</td>
                   <td class="os-cell" data-os="B"></td>
                   <td class="os-cell" data-os="M">X</td>
@@ -131,7 +129,7 @@
                   <td>capacity unit (mWh if possible)</td>
                 </tr>
                 <tr>
-                  <td>voltage</td>
+                  <td>[0].voltage</td>
                   <td class="os-cell" data-os="L">X</td>
                   <td class="os-cell" data-os="B"></td>
                   <td class="os-cell" data-os="M">X</td>
@@ -140,7 +138,7 @@
                   <td>current voltage of battery (V)</td>
                 </tr>
                 <tr>
-                  <td>percent</td>
+                  <td>[0].percent</td>
                   <td class="os-cell" data-os="L">X</td>
                   <td class="os-cell" data-os="B">X</td>
                   <td class="os-cell" data-os="M">X</td>
@@ -149,7 +147,7 @@
                   <td>charging level in percent</td>
                 </tr>
                 <tr>
-                  <td>timeRemaining</td>
+                  <td>[0].timeRemaining</td>
                   <td class="os-cell" data-os="L">X</td>
                   <td class="os-cell" data-os="B"></td>
                   <td class="os-cell" data-os="M">X</td>
@@ -158,7 +156,7 @@
                   <td>minutes left (if discharging)</td>
                 </tr>
                 <tr>
-                  <td>acConnected</td>
+                  <td>[0].acConnected</td>
                   <td class="os-cell" data-os="L">X</td>
                   <td class="os-cell" data-os="B">X</td>
                   <td class="os-cell" data-os="M">X</td>
@@ -167,7 +165,7 @@
                   <td>AC connected</td>
                 </tr>
                 <tr>
-                  <td>type</td>
+                  <td>[0].type</td>
                   <td class="os-cell" data-os="L">X</td>
                   <td class="os-cell" data-os="B"></td>
                   <td class="os-cell" data-os="M">X</td>
@@ -176,7 +174,7 @@
                   <td>battery type</td>
                 </tr>
                 <tr>
-                  <td>model</td>
+                  <td>[0].model</td>
                   <td class="os-cell" data-os="L">X</td>
                   <td class="os-cell" data-os="B"></td>
                   <td class="os-cell" data-os="M">X</td>
@@ -185,7 +183,7 @@
                   <td>model</td>
                 </tr>
                 <tr>
-                  <td>manufacturer</td>
+                  <td>[0].manufacturer</td>
                   <td class="os-cell" data-os="L">X</td>
                   <td class="os-cell" data-os="B"></td>
                   <td class="os-cell" data-os="M">X</td>
@@ -194,22 +192,13 @@
                   <td>manufacturer</td>
                 </tr>
                 <tr>
-                  <td>serial</td>
+                  <td>[0].serial</td>
                   <td class="os-cell" data-os="L">X</td>
                   <td class="os-cell" data-os="B"></td>
                   <td class="os-cell" data-os="M">X</td>
                   <td class="os-cell" data-os="W"></td>
                   <td class="os-cell" data-os="S"></td>
                   <td>battery serial</td>
-                </tr>
-                <tr>
-                  <td>additionalBatteries[]</td>
-                  <td class="os-cell" data-os="L"></td>
-                  <td class="os-cell" data-os="B"></td>
-                  <td class="os-cell" data-os="M"></td>
-                  <td class="os-cell" data-os="W">X</td>
-                  <td class="os-cell" data-os="S"></td>
-                  <td>array of additional batteries</td>
                 </tr>
               </tbody>
             </table>
@@ -220,23 +209,24 @@
               <pre><code class="language-js">const si = require('systeminformation');
 si.battery().then(data => console.log(data));</code></pre>
               <pre class="output">
-{
-  hasBattery: true,
-  cycleCount: 35,
-  isCharging: false,
-  designedCapacity: 64958,
-  maxCapacity: 65865,
-  currentCapacity: 64856,
-  voltage: 12.767,
-  capacityUnit: 'mWh',
-  percent: 100,
-  timeRemaining: 551,
-  acConnected: false,
-  type: 'Li-ion',
-  model: '',
-  manufacturer: 'Apple',
-  serial: 'F9Y19860Y9AH9XBAX'
-}</pre>
+[
+  {
+    cycleCount: 35,
+    isCharging: false,
+    designedCapacity: 64958,
+    maxCapacity: 65865,
+    currentCapacity: 64856,
+    voltage: 12.767,
+    capacityUnit: 'mWh',
+    percent: 100,
+    timeRemaining: 551,
+    acConnected: false,
+    type: 'Li-ion',
+    model: '',
+    manufacturer: 'Apple',
+    serial: 'F9Y19860Y9AH9XBAX'
+  }
+]</pre>
             </div>
           </details>
         </section>
