@@ -1,6 +1,6 @@
 <p align="center">
   <a href="https://systeminformation.io/">
-    <img src="https://systeminformation.io/assets/logo_inv.png" alt="systeminformation logo" width="102" height="72">
+    <img src="https://systeminformation.io/v6/assets/logo-light.svg" alt="systeminformation logo" width="96" height="96">
   </a>
 </p>
 
