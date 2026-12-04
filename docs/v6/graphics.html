@@ -1,368 +1,333 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <!-- Required meta tags -->
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
-
-    <!-- CSS -->
-    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.1.3/css/bootstrap.min.css" integrity="sha384-MCw98/SFnGE8fJT3GXwEOngsV7Zt27NXFoaoApmYm81iuXoPkFOJwJ8ERdknLPMO" crossorigin="anonymous" />
-    <link rel="stylesheet" href="https://pro.fontawesome.com/releases/v5.15.1/css/all.css" integrity="sha384-9ZfPnbegQSumzaE7mks2IYgHoayLtuto3AS6ieArECeaR8nCfliJVuLh/GaQ1gyM" crossorigin="anonymous" />
-    <link rel="stylesheet" href="../roboto/css/roboto.css" />
-    <link rel="stylesheet" href="styles.css" />
-    <script src="main.js?921839"></script>
-
-    <!-- Favicon -->
-    <link rel="icon" type="image/png" sizes="192x192" href="/assets/android-icon-192x192.png" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png" />
-    <link rel="icon" type="image/png" sizes="96x96" href="/assets/favicon-96x96.png" />
-    <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16x16.png" />
-
-    <link rel="stylesheet" href="//cdnjs.cloudflare.com/ajax/libs/highlight.js/9.13.1/styles/default.min.css" />
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.13.1/highlight.min.js" integrity="sha512-XJ+kBRoBFQps17m1/oCbbESEJtXMrCKq6Ls2a9MKSwoQsSrUk8i+qOd/7YXfl3BsAlfjUyQ4EPd0b0JB24Bgwg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-    <script>
-      hljs.initHighlightingOnLoad();
-    </script>
-
-    <title>systeminformation</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Graphics · systeminformation v6</title>
+    <meta name="description" content="In this section you will learn how to get information about installed graphics controllers and connected displays." />
+    <link rel="icon" href="favicon.ico" sizes="any" />
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+    <link rel="preload" href="assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css"
+      integrity="sha384-qrALq7+6jBOZIQsNnT6xGkMDru64qD6uTlDra39xrt2SoXl4pO3FX6Roz/RpR/BS"
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    />
+    <link rel="stylesheet" href="assets/site.css" />
+    <script src="assets/theme-init.js"></script>
+    <script
+      src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"
+      integrity="sha384-RH2xi4eIQ/gjtbs9fUXM68sLSi99C7ZWBRX1vDrVv6GQXRibxXLbwO2NGZB74MbU"
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+      defer
+    ></script>
+    <script src="assets/search-index.js" defer></script>
+    <script src="assets/site.js" defer></script>
   </head>
+  <body data-page="graphics">
+    <header class="topbar" id="topbar"></header>
+    <div class="shell">
+      <nav class="sidebar" id="sidebar" aria-label="Documentation"></nav>
+      <main class="doc" id="main">
+        <h1>Graphics</h1>
+        <p>In this section you will learn how to get information about installed graphics controllers and connected displays.</p>
+        <p>
+          In version 6 the former <code>graphics()</code> function was split into two separate functions: <code>gpu()</code> (graphics controllers) and <code>displays()</code> (monitors / displays).
+          Both return plain arrays.
+        </p>
+        <p>
+          On Windows, <code>displays()</code> reports physical monitors: in duplicate/mirror mode each mirrored monitor gets its own entry (sharing the resolution and position of the mirrored screen).
+          All displays of such a mirrored set are flagged with
+          <code>mirror: true</code>
+          (Linux, macOS and Windows).
+        </p>
+        <p>For function reference and examples we assume, that we imported <code>systeminformation</code> as follows:</p>
+        <pre><code class="language-js">const si = require('systeminformation');</code></pre>
+        <h2>Graphics Controllers</h2>
+        <p>All functions in this section return a promise.</p>
 
-  <body>
-    <nav class="nav">
-      <div class="container">
-        <a href="."
-          ><img class="logo float-left" src="../assets/logo.png" alt="logo" />
-          <div class="title float-left">systeminformation</div>
-          <div class="title-version float-left">v6.0.0-rc.5</div>
-        </a>
-        <div class="text float-right github">
-          <a href="https://github.com/sebhildebrandt/systeminformation">View on Github <i class="fab fa-github"></i></a>
-        </div>
-        <div class="text float-right todocs"><a href="./#docs">Docs Overview</a></div>
-      </div>
-    </nav>
-
-    <div class="container-fluid">
-      <section class="container">
-        <div class="row">
-          <div class="col-12 col-md-4 col-lg-3 col-xl-2 menu" id="menu"></div>
-          <div class="col-12 col-md-8 col-lg-9 col-xl-10 content">
-            <div class="row">
-              <div class="col-12 sectionheader">
-                <div class="title">Graphics</div>
-                <div class="text">
-                  <p>In this section you will learn how to get information about installed graphics controllers and connected displays.</p>
-                  <p>In version 6 the former <span class="code">graphics()</span> function was split into two separate functions: <span class="code">gpu()</span> (graphics controllers) and <span class="code">displays()</span> (monitors / displays). Both return plain arrays.</p>
-                  <p>
-                    On Windows, <span class="code">displays()</span> reports physical monitors: in duplicate/mirror mode each mirrored monitor gets its own entry (sharing the resolution and position of the mirrored screen). All displays of such a mirrored set are flagged with
-                    <span class="code">mirror: true</span>
-                    (Linux, macOS and Windows).
-                  </p>
-                  <p>For function reference and examples we assume, that we imported <span class="code">systeminformation</span> as follows:</p>
-                  <pre><code class="js">const si = require('systeminformation');</code></pre>
-                  <h2>Graphics Controllers</h2>
-                  <p>All functions in this section return a promise.</p>
-                  <table class="table table-sm table-bordered table-striped">
-                    <thead>
-                      <tr>
-                        <th>Function</th>
-                        <th>Result object</th>
-                        <th>Linux</th>
-                        <th>BSD</th>
-                        <th>Mac</th>
-                        <th>Win</th>
-                        <th>Sun</th>
-                        <th>Comments</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr>
-                        <td>si.gpu()</td>
-                        <td>[ { ...}]</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>array of graphics controllers</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].vendor</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>e.g. ATI</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].model</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>graphics controller model</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].bus</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>on which bus (e.g. PCIe)</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].busAddress</td>
-                        <td>X</td>
-                        <td></td>
-                        <td></td>
-                        <td>X</td>
-                        <td></td>
-                        <td>PCI bus address, e.g. '01:00.0'<br />join key for displays()[].gpuBusAddress</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].vram</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>VRAM size (in MB), <span class="code">null</span> when the GPU shares system memory</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].vramDynamic</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>true if dynamically allocated ram (integrated GPUs, see notes)</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].deviceId</td>
-                        <td></td>
-                        <td></td>
-                        <td>X</td>
-                        <td></td>
-                        <td></td>
-                        <td>(macOS only) - device ID</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].vendorId</td>
-                        <td></td>
-                        <td></td>
-                        <td>X</td>
-                        <td></td>
-                        <td></td>
-                        <td>(macOS only) - vendor ID</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].external</td>
-                        <td></td>
-                        <td></td>
-                        <td>X</td>
-                        <td></td>
-                        <td></td>
-                        <td>(macOS only) - is external GPU</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].cores</td>
-                        <td></td>
-                        <td></td>
-                        <td>X</td>
-                        <td></td>
-                        <td></td>
-                        <td>(Apple silicon only) - GPU cores</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].metalVersion</td>
-                        <td></td>
-                        <td></td>
-                        <td>X</td>
-                        <td></td>
-                        <td></td>
-                        <td>(macOS only) - Metal Version</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].subDeviceId</td>
-                        <td>X</td>
-                        <td></td>
-                        <td></td>
-                        <td>X</td>
-                        <td></td>
-                        <td>(optional nvidia-smi) - sub device ID</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].driverVersion</td>
-                        <td>X</td>
-                        <td></td>
-                        <td></td>
-                        <td>X</td>
-                        <td></td>
-                        <td>(optional nvidia-smi) - driver version</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].name</td>
-                        <td>X</td>
-                        <td></td>
-                        <td></td>
-                        <td>X</td>
-                        <td></td>
-                        <td>(optional nvidia-smi) - name</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].pciBus</td>
-                        <td>X</td>
-                        <td></td>
-                        <td></td>
-                        <td>X</td>
-                        <td></td>
-                        <td>(optional nvidia-smi) - PCI bus ID</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].fanSpeed</td>
-                        <td>X</td>
-                        <td></td>
-                        <td></td>
-                        <td>X</td>
-                        <td></td>
-                        <td>(optional nvidia-smi) - fan speed</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].memoryTotal</td>
-                        <td>X</td>
-                        <td></td>
-                        <td></td>
-                        <td>X</td>
-                        <td></td>
-                        <td>(optional nvidia-smi; Linux: DRM sysfs - see notes) - memory total</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].memoryUsed</td>
-                        <td>X</td>
-                        <td></td>
-                        <td></td>
-                        <td>X</td>
-                        <td></td>
-                        <td>(optional nvidia-smi; Linux: DRM sysfs - see notes) - memory used</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].memoryFree</td>
-                        <td>X</td>
-                        <td></td>
-                        <td></td>
-                        <td>X</td>
-                        <td></td>
-                        <td>(optional nvidia-smi; Linux: DRM sysfs - see notes) - memory free</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].utilizationGpu</td>
-                        <td>X</td>
-                        <td></td>
-                        <td></td>
-                        <td>X</td>
-                        <td></td>
-                        <td>(optional nvidia-smi; Linux: DRM sysfs - see notes) - utilization GPU</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].utilizationMemory</td>
-                        <td>X</td>
-                        <td></td>
-                        <td></td>
-                        <td>X</td>
-                        <td></td>
-                        <td>(optional nvidia-smi) - utilization memory</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].temperatureGpu</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>(optional nvidia-smi; Linux: DRM sysfs - see notes; macOS: optional macos-smc) - temperature GPU</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].temperatureMemory</td>
-                        <td>X</td>
-                        <td></td>
-                        <td></td>
-                        <td>X</td>
-                        <td></td>
-                        <td>(optional nvidia-smi) - temperature memory</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].powerDraw</td>
-                        <td>X</td>
-                        <td></td>
-                        <td></td>
-                        <td>X</td>
-                        <td></td>
-                        <td>(optional nvidia-smi; Linux: DRM sysfs - see notes) - power draw</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].powerLimit</td>
-                        <td>X</td>
-                        <td></td>
-                        <td></td>
-                        <td>X</td>
-                        <td></td>
-                        <td>(optional nvidia-smi; Linux: DRM sysfs - see notes) - power limit</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].clockCore</td>
-                        <td>X</td>
-                        <td></td>
-                        <td></td>
-                        <td>X</td>
-                        <td></td>
-                        <td>(optional nvidia-smi; Linux: DRM sysfs - see notes) - clock core</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].clockMemory</td>
-                        <td>X</td>
-                        <td></td>
-                        <td></td>
-                        <td>X</td>
-                        <td></td>
-                        <td>(optional nvidia-smi) - clock memory</td>
-                      </tr>
-                      <tr class="example">
-                        <td></td>
-                        <td colspan="7">
-                          <h5>Example</h5>
-                          <pre><code class="js">const si = require('systeminformation');
+        <section class="fn" id="gpu">
+          <h3><code>si.gpu()</code></h3>
+          <p class="fn-desc">array of graphics controllers</p>
+          <div class="fn-meta">
+            <span class="fn-returns">Returns <code>Promise&lt;object[]&gt;</code></span>
+            <ul class="os-list" aria-label="Supported platforms">
+              <li>Linux</li>
+              <li>macOS</li>
+              <li>Windows</li>
+            </ul>
+          </div>
+          <div class="table-wrap">
+            <table class="fields">
+              <thead>
+                <tr>
+                  <th scope="col">Field</th>
+                  <th scope="col" class="os-cell"><abbr title="Linux">L</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="BSD">B</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="macOS">M</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="Windows">W</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="SunOS">S</abbr></th>
+                  <th scope="col">Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>[0].vendor</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>e.g. ATI</td>
+                </tr>
+                <tr>
+                  <td>[0].model</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>graphics controller model</td>
+                </tr>
+                <tr>
+                  <td>[0].bus</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>on which bus (e.g. PCIe)</td>
+                </tr>
+                <tr>
+                  <td>[0].busAddress</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>PCI bus address, e.g. '01:00.0'<br />join key for displays()[].gpuBusAddress</td>
+                </tr>
+                <tr>
+                  <td>[0].vram</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>VRAM size (in MB), <code>null</code> when the GPU shares system memory</td>
+                </tr>
+                <tr>
+                  <td>[0].vramDynamic</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>true if dynamically allocated ram (integrated GPUs, see notes)</td>
+                </tr>
+                <tr>
+                  <td>[0].deviceId</td>
+                  <td class="os-cell" data-os="L"></td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W"></td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>(macOS only) - device ID</td>
+                </tr>
+                <tr>
+                  <td>[0].vendorId</td>
+                  <td class="os-cell" data-os="L"></td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W"></td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>(macOS only) - vendor ID</td>
+                </tr>
+                <tr>
+                  <td>[0].external</td>
+                  <td class="os-cell" data-os="L"></td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W"></td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>(macOS only) - is external GPU</td>
+                </tr>
+                <tr>
+                  <td>[0].cores</td>
+                  <td class="os-cell" data-os="L"></td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W"></td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>(Apple silicon only) - GPU cores</td>
+                </tr>
+                <tr>
+                  <td>[0].metalVersion</td>
+                  <td class="os-cell" data-os="L"></td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W"></td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>(macOS only) - Metal Version</td>
+                </tr>
+                <tr>
+                  <td>[0].subDeviceId</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>(optional nvidia-smi) - sub device ID</td>
+                </tr>
+                <tr>
+                  <td>[0].driverVersion</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>(optional nvidia-smi) - driver version</td>
+                </tr>
+                <tr>
+                  <td>[0].name</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>(optional nvidia-smi) - name</td>
+                </tr>
+                <tr>
+                  <td>[0].pciBus</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>(optional nvidia-smi) - PCI bus ID</td>
+                </tr>
+                <tr>
+                  <td>[0].fanSpeed</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>(optional nvidia-smi) - fan speed</td>
+                </tr>
+                <tr>
+                  <td>[0].memoryTotal</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>(optional nvidia-smi; Linux: DRM sysfs - see notes) - memory total</td>
+                </tr>
+                <tr>
+                  <td>[0].memoryUsed</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>(optional nvidia-smi; Linux: DRM sysfs - see notes) - memory used</td>
+                </tr>
+                <tr>
+                  <td>[0].memoryFree</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>(optional nvidia-smi; Linux: DRM sysfs - see notes) - memory free</td>
+                </tr>
+                <tr>
+                  <td>[0].utilizationGpu</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>(optional nvidia-smi; Linux: DRM sysfs - see notes) - utilization GPU</td>
+                </tr>
+                <tr>
+                  <td>[0].utilizationMemory</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>(optional nvidia-smi) - utilization memory</td>
+                </tr>
+                <tr>
+                  <td>[0].temperatureGpu</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>(optional nvidia-smi; Linux: DRM sysfs - see notes; macOS: optional macos-smc) - temperature GPU</td>
+                </tr>
+                <tr>
+                  <td>[0].temperatureMemory</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>(optional nvidia-smi) - temperature memory</td>
+                </tr>
+                <tr>
+                  <td>[0].powerDraw</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>(optional nvidia-smi; Linux: DRM sysfs - see notes) - power draw</td>
+                </tr>
+                <tr>
+                  <td>[0].powerLimit</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>(optional nvidia-smi; Linux: DRM sysfs - see notes) - power limit</td>
+                </tr>
+                <tr>
+                  <td>[0].clockCore</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>(optional nvidia-smi; Linux: DRM sysfs - see notes) - clock core</td>
+                </tr>
+                <tr>
+                  <td>[0].clockMemory</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>(optional nvidia-smi) - clock memory</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <details class="example">
+            <summary>Example</summary>
+            <div class="example-body">
+              <pre><code class="language-js">const si = require('systeminformation');
 si.gpu().then(data => console.log(data));</code></pre>
-                          <pre class="example">
+              <pre class="output">
 [
   {
     vendor: 'Intel',
@@ -372,466 +337,454 @@ si.gpu().then(data => console.log(data));</code></pre>
     vramDynamic: true
   }
 ]</pre>
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
-                  <h4>GPU metrics on Linux (Intel, AMD, NVIDIA)</h4>
+            </div>
+          </details>
+        </section>
+        <h3>GPU metrics on Linux (Intel, AMD, NVIDIA)</h3>
 
-                  <p>
-                    Beside the optional <span class="code">nvidia-smi</span>, <span class="code">gpu()</span> reads the runtime values the kernel exposes per DRM card below <span class="code">/sys/class/drm/card*</span>. This needs no additional tool and no root privileges, and it is matched to the
-                    controller by its PCI bus address. Values already delivered by
-                    <span class="code">nvidia-smi</span>
-                    are never overwritten.
-                  </p>
-                  <table class="table table-sm table-bordered table-striped">
-                    <thead>
-                      <tr>
-                        <th>Attribute</th>
-                        <th>Source</th>
-                        <th>Intel (i915 / xe)</th>
-                        <th>AMD (amdgpu)</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr>
-                        <td>clockCore</td>
-                        <td><span class="code">gt_act_freq_mhz</span>, <span class="code">gt_cur_freq_mhz</span>, <span class="code">tile0/gt0/freq0/act_freq</span>, <span class="code">pp_dpm_sclk</span></td>
-                        <td>X</td>
-                        <td>X</td>
-                      </tr>
-                      <tr>
-                        <td>temperatureGpu</td>
-                        <td><span class="code">device/hwmon/hwmon*/temp1_input</span></td>
-                        <td>X (discrete cards; most iGPUs have no own sensor)</td>
-                        <td>X</td>
-                      </tr>
-                      <tr>
-                        <td>powerDraw / powerLimit</td>
-                        <td><span class="code">device/hwmon/hwmon*/power1_input</span>, <span class="code">power1_max</span></td>
-                        <td>X (platform dependent)</td>
-                        <td>X</td>
-                      </tr>
-                      <tr>
-                        <td>utilizationGpu</td>
-                        <td><span class="code">device/gpu_busy_percent</span></td>
-                        <td>-</td>
-                        <td>X</td>
-                      </tr>
-                      <tr>
-                        <td>memoryTotal / memoryUsed / memoryFree</td>
-                        <td><span class="code">device/mem_info_vram_total</span>, <span class="code">mem_info_vram_used</span>, <span class="code">lmem_total_bytes</span>, <span class="code">tile0/physical_vram_size_bytes</span></td>
-                        <td>X (discrete Arc only - an iGPU has no VRAM)</td>
-                        <td>X</td>
-                      </tr>
-                    </tbody>
-                  </table>
-                  <p>
-                    <span class="bold">Intel GPU utilization</span>
-                    is the one value that cannot be read this way: the i915 / xe drivers publish their engine busy counters through the perf / PMU interface instead of sysfs (<a href="https://github.com/sebhildebrandt/systeminformation/issues/890">#890</a>). Every tool reading it -
-                    <span class="code">intel_gpu_top -J</span>
-                    from <span class="code">intel-gpu-tools</span>, <span class="code">nvtop</span> - therefore needs root or the <span class="code">CAP_PERFMON</span> capability, which a library like this cannot require. If you need the busy percentage of an Intel GPU, run
-                    <span class="code">intel_gpu_top</span>
-                    yourself with the appropriate privileges; frequency, power and temperature are available through <span class="code">gpu()</span>.
-                  </p>
+        <p>
+          Beside the optional <code>nvidia-smi</code>, <code>gpu()</code> reads the runtime values the kernel exposes per DRM card below <code>/sys/class/drm/card*</code>. This needs no additional
+          tool and no root privileges, and it is matched to the controller by its PCI bus address. Values already delivered by
+          <code>nvidia-smi</code>
+          are never overwritten.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Attribute</th>
+                <th>Source</th>
+                <th>Intel (i915 / xe)</th>
+                <th>AMD (amdgpu)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>clockCore</td>
+                <td><code>gt_act_freq_mhz</code>, <code>gt_cur_freq_mhz</code>, <code>tile0/gt0/freq0/act_freq</code>, <code>pp_dpm_sclk</code></td>
+                <td>X</td>
+                <td>X</td>
+              </tr>
+              <tr>
+                <td>temperatureGpu</td>
+                <td><code>device/hwmon/hwmon*/temp1_input</code></td>
+                <td>X (discrete cards; most iGPUs have no own sensor)</td>
+                <td>X</td>
+              </tr>
+              <tr>
+                <td>powerDraw / powerLimit</td>
+                <td><code>device/hwmon/hwmon*/power1_input</code>, <code>power1_max</code></td>
+                <td>X (platform dependent)</td>
+                <td>X</td>
+              </tr>
+              <tr>
+                <td>utilizationGpu</td>
+                <td><code>device/gpu_busy_percent</code></td>
+                <td>-</td>
+                <td>X</td>
+              </tr>
+              <tr>
+                <td>memoryTotal / memoryUsed / memoryFree</td>
+                <td><code>device/mem_info_vram_total</code>, <code>mem_info_vram_used</code>, <code>lmem_total_bytes</code>, <code>tile0/physical_vram_size_bytes</code></td>
+                <td>X (discrete Arc only - an iGPU has no VRAM)</td>
+                <td>X</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          <strong>Intel GPU utilization</strong>
+          is the one value that cannot be read this way: the i915 / xe drivers publish their engine busy counters through the perf / PMU interface instead of sysfs (<a
+            href="https://github.com/sebhildebrandt/systeminformation/issues/890"
+            >#890</a
+          >). Every tool reading it -
+          <code>intel_gpu_top -J</code>
+          from <code>intel-gpu-tools</code>, <code>nvtop</code> - therefore needs root or the <code>CAP_PERFMON</code> capability, which a library like this cannot require. If you need the busy
+          percentage of an Intel GPU, run
+          <code>intel_gpu_top</code>
+          yourself with the appropriate privileges; frequency, power and temperature are available through <code>gpu()</code>.
+        </p>
 
-                  <p>
-                    Where such a node exists it also sets <span class="code">vram</span>, in preference to the memory region size <span class="code">lspci</span> reports. That region is only an approximation and overshoots on cards with resizable BAR - a Radeon 7900 XTX exposes a 32 GB window for 24
-                    GB of memory (<a href="https://github.com/sebhildebrandt/systeminformation/issues/1035">#1035</a>). Values already delivered by <span class="code">nvidia-smi</span> stay untouched.
-                  </p>
+        <p>
+          Where such a node exists it also sets <code>vram</code>, in preference to the memory region size <code>lspci</code> reports. That region is only an approximation and overshoots on cards with
+          resizable BAR - a Radeon 7900 XTX exposes a 32 GB window for 24 GB of memory (<a href="https://github.com/sebhildebrandt/systeminformation/issues/1035">#1035</a>). Values already delivered
+          by <code>nvidia-smi</code> stay untouched.
+        </p>
 
-                  <h4>Integrated GPUs and <span class="code">vram</span></h4>
-                  <p>
-                    An integrated GPU has no dedicated video memory - it takes what it needs from system RAM. <span class="code">lspci</span> still reports memory regions for it, but the largest one is the
-                    <strong>graphics aperture</strong>
-                    (the CPU visible window into the GTT, typically 256 MB on an Intel iGPU and configurable in the firmware), not video memory. Reporting it as
-                    <span class="code">vram</span>
-                    made an Intel UHD Graphics 630 look like a 256 MB card.
-                  </p>
-                  <p>
-                    A card is treated as sharing system memory when its DRM driver is <span class="code">i915</span> or <span class="code">xe</span>
-                    <strong>and</strong>
-                    sysfs reports no VRAM size for it - either because no such node exists, or because it reads 0. It then returns <span class="code">vram: null</span> with <span class="code">vramDynamic: true</span>. The integrated GPUs of ARM SoCs are not covered here: they are platform devices
-                    rather than PCI ones and come from their own code paths (<span class="code">vcgencmd</span>
-                    on a Raspberry Pi, the Tegra sysfs nodes on a Jetson).
-                  </p>
-                  <p>
-                    The driver name alone does not decide it: <span class="code">i915</span> and <span class="code">xe</span> also drive the discrete Arc cards, which do expose their memory (<span class="code">lmem_total_bytes</span>, <span class="code">tile0/physical_vram_size_bytes</span>).
-                    Discrete cards are therefore unaffected - AMD through <span class="code">mem_info_vram_total</span>, NVIDIA through <span class="code">nvidia-smi</span>.
-                  </p>
+        <h3>Integrated GPUs and <code>vram</code></h3>
+        <p>
+          An integrated GPU has no dedicated video memory - it takes what it needs from system RAM. <code>lspci</code> still reports memory regions for it, but the largest one is the
+          <strong>graphics aperture</strong>
+          (the CPU visible window into the GTT, typically 256 MB on an Intel iGPU and configurable in the firmware), not video memory. Reporting it as
+          <code>vram</code>
+          made an Intel UHD Graphics 630 look like a 256 MB card.
+        </p>
+        <p>
+          A card is treated as sharing system memory when its DRM driver is <code>i915</code> or <code>xe</code>
+          <strong>and</strong>
+          sysfs reports no VRAM size for it - either because no such node exists, or because it reads 0. It then returns <code>vram: null</code> with <code>vramDynamic: true</code>. The integrated
+          GPUs of ARM SoCs are not covered here: they are platform devices rather than PCI ones and come from their own code paths (<code>vcgencmd</code>
+          on a Raspberry Pi, the Tegra sysfs nodes on a Jetson).
+        </p>
+        <p>
+          The driver name alone does not decide it: <code>i915</code> and <code>xe</code> also drive the discrete Arc cards, which do expose their memory (<code>lmem_total_bytes</code>,
+          <code>tile0/physical_vram_size_bytes</code>). Discrete cards are therefore unaffected - AMD through <code>mem_info_vram_total</code>, NVIDIA through <code>nvidia-smi</code>.
+        </p>
 
-                  <h4>NVIDIA Tegra / Jetson</h4>
-                  <p>
-                    On a Jetson the GPU is integrated into the SoC and attached through the device tree, not through PCI. <span class="code">lspci</span> therefore does not list it, and the DRM sysfs path above skips it because it has no PCI bus address - which used to leave
-                    <span class="code">gpu()</span>
-                    empty on every Tegra board. The values now come from the Tegra sysfs nodes directly:
-                  </p>
-                  <table class="table table-sm table-bordered table-striped">
-                    <thead>
-                      <tr>
-                        <th>Attribute</th>
-                        <th>Source</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr>
-                        <td>model</td>
-                        <td><span class="code">/proc/device-tree/model</span>, e.g. "NVIDIA Jetson AGX Orin Developer Kit" - falls back to the SoC name from <span class="code">compatible</span> (e.g. Tegra234)</td>
-                      </tr>
-                      <tr>
-                        <td>utilizationGpu</td>
-                        <td><span class="code">/sys/devices/platform/gpu.0/load</span> or <span class="code">/sys/devices/gpu.0/load</span> (per mille, the same value <span class="code">tegrastats</span> shows as GR3D_FREQ)</td>
-                      </tr>
-                      <tr>
-                        <td>temperatureGpu</td>
-                        <td>the thermal zone whose type starts with <span class="code">gpu</span> - <span class="code">GPU-therm</span> on TX2 / Xavier, <span class="code">gpu-thermal</span> on Orin</td>
-                      </tr>
-                      <tr>
-                        <td>clockCore</td>
-                        <td><span class="code">/sys/class/devfreq/*.gpu|*.gv11b|*.ga10b/cur_freq</span></td>
-                      </tr>
-                    </tbody>
-                  </table>
-                  <p>
-                    This needs no root privileges and neither <span class="code">tegrastats</span> nor <span class="code">jtop</span>.
-                    <span class="code">tegrastats</span>
-                    is deliberately not used: it is a streaming process that prints one line per interval until it is killed, its output format differs between Tegra generations and L4T releases, and on several releases it requires root - while it only reads the same sysfs nodes itself.
-                  </p>
-                  <p class="warning">
-                    The GPU has no dedicated memory, it shares system RAM. <span class="code">vram</span> is therefore <span class="code">null</span> with <span class="code">vramDynamic: true</span>; use
-                    <span class="code">mem()</span>
-                    for the actual memory situation. <span class="code">powerDraw</span> is not reported: the INA3221 power rails of a Jetson depend on the carrier board, not only on the SoC generation. Any node a generation does not provide is simply left out rather than guessed.
-                  </p>
+        <h3>NVIDIA Tegra / Jetson</h3>
+        <p>
+          On a Jetson the GPU is integrated into the SoC and attached through the device tree, not through PCI. <code>lspci</code> therefore does not list it, and the DRM sysfs path above skips it
+          because it has no PCI bus address - which used to leave
+          <code>gpu()</code>
+          empty on every Tegra board. The values now come from the Tegra sysfs nodes directly:
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Attribute</th>
+                <th>Source</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>model</td>
+                <td><code>/proc/device-tree/model</code>, e.g. "NVIDIA Jetson AGX Orin Developer Kit" - falls back to the SoC name from <code>compatible</code> (e.g. Tegra234)</td>
+              </tr>
+              <tr>
+                <td>utilizationGpu</td>
+                <td><code>/sys/devices/platform/gpu.0/load</code> or <code>/sys/devices/gpu.0/load</code> (per mille, the same value <code>tegrastats</code> shows as GR3D_FREQ)</td>
+              </tr>
+              <tr>
+                <td>temperatureGpu</td>
+                <td>the thermal zone whose type starts with <code>gpu</code> - <code>GPU-therm</code> on TX2 / Xavier, <code>gpu-thermal</code> on Orin</td>
+              </tr>
+              <tr>
+                <td>clockCore</td>
+                <td><code>/sys/class/devfreq/*.gpu|*.gv11b|*.ga10b/cur_freq</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          This needs no root privileges and neither <code>tegrastats</code> nor <code>jtop</code>.
+          <code>tegrastats</code>
+          is deliberately not used: it is a streaming process that prints one line per interval until it is killed, its output format differs between Tegra generations and L4T releases, and on several
+          releases it requires root - while it only reads the same sysfs nodes itself.
+        </p>
+        <p class="warning">
+          The GPU has no dedicated memory, it shares system RAM. <code>vram</code> is therefore <code>null</code> with <code>vramDynamic: true</code>; use
+          <code>mem()</code>
+          for the actual memory situation. <code>powerDraw</code> is not reported: the INA3221 power rails of a Jetson depend on the carrier board, not only on the SoC generation. Any node a
+          generation does not provide is simply left out rather than guessed.
+        </p>
 
-                  <h2>Displays</h2>
-                  <table class="table table-sm table-bordered table-striped">
-                    <thead>
-                      <tr>
-                        <th>Function</th>
-                        <th>Result object</th>
-                        <th>Linux</th>
-                        <th>BSD</th>
-                        <th>Mac</th>
-                        <th>Win</th>
-                        <th>Sun</th>
-                        <th>Comments</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr>
-                        <td>si.displays()</td>
-                        <td>[ { ...}]</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>array of monitors / displays</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].vendor</td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td>X</td>
-                        <td></td>
-                        <td>monitor/display vendor</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].vendorId</td>
-                        <td></td>
-                        <td></td>
-                        <td>X</td>
-                        <td></td>
-                        <td></td>
-                        <td>(macOS only) - monitor/display vendor ID</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].deviceName</td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td>X</td>
-                        <td></td>
-                        <td>e.g. \\.\DISPLAY1</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].model</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>monitor/display model</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].productionYear</td>
-                        <td></td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>production year</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].serial</td>
-                        <td></td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>serial number</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].displayId</td>
-                        <td></td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>display ID</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].main</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>true if main monitor</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].mirror</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>true if mirrored / duplicated display</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].builtin</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td></td>
-                        <td></td>
-                        <td>true if built-in monitor</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].connection</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>e.g. DisplayPort, HDMI</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].sizeX</td>
-                        <td>X</td>
-                        <td></td>
-                        <td></td>
-                        <td>X</td>
-                        <td></td>
-                        <td>size in mm horizontal</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].sizeY</td>
-                        <td>X</td>
-                        <td></td>
-                        <td></td>
-                        <td>X</td>
-                        <td></td>
-                        <td>size in mm vertical</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].pixelDepth</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>color depth in bits</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].resolutionX</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>pixel horizontal</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].resolutionY</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>pixel vertical</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].currentResX</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>current pixel horizontal</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].currentResY</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>current pixel vertical</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].positionX</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>display position X</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].positionY</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>display position Y</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].workAreaResolutionX</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>working area (screen minus task bar / panels / menu bar and Dock) resolution X</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].workAreaResolutionY</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>working area resolution Y</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].workAreaPositionX</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>working area position X</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].workAreaPositionY</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>working area position Y</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].currentRefreshRate</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>current screen refresh rate</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].scale</td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td>X</td>
-                        <td></td>
-                        <td>DPI scaling factor, e.g. 1.5 for 150%</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].powerState</td>
-                        <td>X</td>
-                        <td></td>
-                        <td></td>
-                        <td>X</td>
-                        <td></td>
-                        <td>'on', 'standby', 'suspend', 'off' or '' when unknown<br />Linux per connector (DPMS), Windows system wide<br />macOS: Intel only, Apple Silicon reports ''</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].gpu</td>
-                        <td></td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>model of the GPU driving this display<br />macOS and Windows only</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].gpuBusAddress</td>
-                        <td>X</td>
-                        <td></td>
-                        <td></td>
-                        <td>X</td>
-                        <td></td>
-                        <td>PCI address of the GPU driving this display<br />matches gpu()[].busAddress<br />Windows resolves it from the pnp location info</td>
-                      </tr>
-                      <tr class="example">
-                        <td></td>
-                        <td colspan="7">
-                          <h5>Displays on Linux</h5>
-                          <p>
-                            Display detection uses <span class="code">xrandr</span>, which needs a running X session. Without a display server - a headless server, or Wayland without XWayland - the DRM connectors in <span class="code">/sys/class/drm</span> are read instead. That fallback reports
-                            every connected connector with its name, resolution and, where the monitor provides an EDID, model and physical size. Values that only a window manager knows - position, work area, refresh rate and pixel depth - stay
-                            <span class="code">null</span>
-                            there, and since there is no "primary" display either, <span class="code">main</span> goes to the built-in panel, or to the first connector when there is none.
-                          </p>
-                          <h5>Example</h5>
-                          <pre><code class="js">const si = require('systeminformation');
+        <h2>Displays</h2>
+
+        <section class="fn" id="displays">
+          <h3><code>si.displays()</code></h3>
+          <p class="fn-desc">array of monitors / displays</p>
+          <div class="fn-meta">
+            <span class="fn-returns">Returns <code>Promise&lt;object[]&gt;</code></span>
+            <ul class="os-list" aria-label="Supported platforms">
+              <li>Linux</li>
+              <li>macOS</li>
+              <li>Windows</li>
+            </ul>
+          </div>
+          <div class="table-wrap">
+            <table class="fields">
+              <thead>
+                <tr>
+                  <th scope="col">Field</th>
+                  <th scope="col" class="os-cell"><abbr title="Linux">L</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="BSD">B</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="macOS">M</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="Windows">W</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="SunOS">S</abbr></th>
+                  <th scope="col">Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>[0].vendor</td>
+                  <td class="os-cell" data-os="L"></td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>monitor/display vendor</td>
+                </tr>
+                <tr>
+                  <td>[0].vendorId</td>
+                  <td class="os-cell" data-os="L"></td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W"></td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>(macOS only) - monitor/display vendor ID</td>
+                </tr>
+                <tr>
+                  <td>[0].deviceName</td>
+                  <td class="os-cell" data-os="L"></td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>e.g. \\.\DISPLAY1</td>
+                </tr>
+                <tr>
+                  <td>[0].model</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>monitor/display model</td>
+                </tr>
+                <tr>
+                  <td>[0].productionYear</td>
+                  <td class="os-cell" data-os="L"></td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>production year</td>
+                </tr>
+                <tr>
+                  <td>[0].serial</td>
+                  <td class="os-cell" data-os="L"></td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>serial number</td>
+                </tr>
+                <tr>
+                  <td>[0].displayId</td>
+                  <td class="os-cell" data-os="L"></td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>display ID</td>
+                </tr>
+                <tr>
+                  <td>[0].main</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>true if main monitor</td>
+                </tr>
+                <tr>
+                  <td>[0].mirror</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>true if mirrored / duplicated display</td>
+                </tr>
+                <tr>
+                  <td>[0].builtin</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W"></td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>true if built-in monitor</td>
+                </tr>
+                <tr>
+                  <td>[0].connection</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>e.g. DisplayPort, HDMI</td>
+                </tr>
+                <tr>
+                  <td>[0].sizeX</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>size in mm horizontal</td>
+                </tr>
+                <tr>
+                  <td>[0].sizeY</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>size in mm vertical</td>
+                </tr>
+                <tr>
+                  <td>[0].pixelDepth</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>color depth in bits</td>
+                </tr>
+                <tr>
+                  <td>[0].resolutionX</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>pixel horizontal</td>
+                </tr>
+                <tr>
+                  <td>[0].resolutionY</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>pixel vertical</td>
+                </tr>
+                <tr>
+                  <td>[0].currentResX</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>current pixel horizontal</td>
+                </tr>
+                <tr>
+                  <td>[0].currentResY</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>current pixel vertical</td>
+                </tr>
+                <tr>
+                  <td>[0].positionX</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>display position X</td>
+                </tr>
+                <tr>
+                  <td>[0].positionY</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>display position Y</td>
+                </tr>
+                <tr>
+                  <td>[0].workAreaResolutionX</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>working area (screen minus task bar / panels / menu bar and Dock) resolution X</td>
+                </tr>
+                <tr>
+                  <td>[0].workAreaResolutionY</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>working area resolution Y</td>
+                </tr>
+                <tr>
+                  <td>[0].workAreaPositionX</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>working area position X</td>
+                </tr>
+                <tr>
+                  <td>[0].workAreaPositionY</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>working area position Y</td>
+                </tr>
+                <tr>
+                  <td>[0].currentRefreshRate</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>current screen refresh rate</td>
+                </tr>
+                <tr>
+                  <td>[0].scale</td>
+                  <td class="os-cell" data-os="L"></td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>DPI scaling factor, e.g. 1.5 for 150%</td>
+                </tr>
+                <tr>
+                  <td>[0].powerState</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>'on', 'standby', 'suspend', 'off' or '' when unknown<br />Linux per connector (DPMS), Windows system wide<br />macOS: Intel only, Apple Silicon reports ''</td>
+                </tr>
+                <tr>
+                  <td>[0].gpu</td>
+                  <td class="os-cell" data-os="L"></td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>model of the GPU driving this display<br />macOS and Windows only</td>
+                </tr>
+                <tr>
+                  <td>[0].gpuBusAddress</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>PCI address of the GPU driving this display<br />matches gpu()[].busAddress<br />Windows resolves it from the pnp location info</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <details class="example">
+            <summary>Example</summary>
+            <div class="example-body">
+              <h4>Displays on Linux</h4>
+              <p>
+                Display detection uses <code>xrandr</code>, which needs a running X session. Without a display server - a headless server, or Wayland without XWayland - the DRM connectors in
+                <code>/sys/class/drm</code> are read instead. That fallback reports every connected connector with its name, resolution and, where the monitor provides an EDID, model and physical
+                size. Values that only a window manager knows - position, work area, refresh rate and pixel depth - stay
+                <code>null</code>
+                there, and since there is no "primary" display either, <code>main</code> goes to the built-in panel, or to the first connector when there is none.
+              </p>
+
+              <pre><code class="language-js">const si = require('systeminformation');
 si.displays().then(data => console.log(data));</code></pre>
-                          <pre class="example">
+              <pre class="output">
 [
   {
     vendor: '',
@@ -857,67 +810,12 @@ si.displays().then(data => console.log(data));</code></pre>
     scale: null
   }
 ]</pre>
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-              </div>
             </div>
-          </div>
-        </div>
-      </section>
+          </details>
+        </section>
+      </main>
+      <aside class="toc" id="toc" aria-label="On this page"></aside>
     </div>
-    <footer class="container-fluid footer">
-      <div class="container">
-        <div class="row">
-          <div class="col-lg-4 col-12">
-            <ul class="list-unstyled">
-              <li><a href="." class="medium home">Home</a></li>
-              <li>&nbsp;</li>
-              <li>
-                <a href="security.html">Security Advisories&nbsp;&nbsp;<i class="fas fa-shield-check"></i></a>
-              </li>
-              <li>
-                <a href="https://github.com/sebhildebrandt/systeminformation">Github <i class="fab fa-github"></i></a>
-              </li>
-              <li>&nbsp;</li>
-              <li>
-                <a href="https://buymeacoff.ee/systeminfo" class="medium badge bg-primary"><i class="fas fa-coffee"></i>&nbsp;&nbsp;Buy me a coffee</a>
-              </li>
-            </ul>
-          </div>
-          <div class="col-lg-4 col-12">
-            <ul class="list-unstyled">
-              <li><a href="gettingstarted.html">Quick Start</a></li>
-              <li><a href="changes.html">Version 6 Changes</a></li>
-              <li><a href="migration.html">Migrating from V5</a></li>
-              <li><a href="history.html">Full Version History</a></li>
-              <li><a href="tests.html">Testing</a></li>
-              <li><a href="issues.html">Known Issues</a></li>
-              <li><a href="statsfunctions.html">Stats Functions</a></li>
-            </ul>
-          </div>
-          <div class="col-lg-4 col-12">
-            <ul class="list-unstyled">
-              <li><a href="contributors.html">Contributors</a></li>
-              <li><a href="trademarks.html">Trademarks</a></li>
-              <li>&nbsp;</li>
-              <li>
-                <a href="copyright.html">Copyright &amp; License&nbsp;&nbsp;<img src="https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square" alt="MIT license" /></a>
-              </li>
-              <li><a href="https://www.plus-innovations.com">&copy; 2026 Sebastian Hildebrandt</a></li>
-              <li><a href="https://www.plus-innovations.com">+innovations GmbH</a></li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </footer>
-
-    <script>
-      window.onload = (e) => {
-        createMenu();
-      };
-    </script>
+    <footer class="footer" id="footer"></footer>
   </body>
 </html>

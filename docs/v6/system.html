@@ -1,182 +1,161 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <!-- Required meta tags -->
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
-
-    <!-- CSS -->
-    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.1.3/css/bootstrap.min.css" integrity="sha384-MCw98/SFnGE8fJT3GXwEOngsV7Zt27NXFoaoApmYm81iuXoPkFOJwJ8ERdknLPMO" crossorigin="anonymous" />
-    <link rel="stylesheet" href="https://pro.fontawesome.com/releases/v5.15.1/css/all.css" integrity="sha384-9ZfPnbegQSumzaE7mks2IYgHoayLtuto3AS6ieArECeaR8nCfliJVuLh/GaQ1gyM" crossorigin="anonymous" />
-    <link rel="stylesheet" href="../roboto/css/roboto.css" />
-    <link rel="stylesheet" href="styles.css" />
-    <script src="main.js?921839"></script>
-
-    <!-- Favicon -->
-    <link rel="icon" type="image/png" sizes="192x192" href="/assets/android-icon-192x192.png" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png" />
-    <link rel="icon" type="image/png" sizes="96x96" href="/assets/favicon-96x96.png" />
-    <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16x16.png" />
-
-    <link rel="stylesheet" href="//cdnjs.cloudflare.com/ajax/libs/highlight.js/9.13.1/styles/default.min.css" />
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.13.1/highlight.min.js" integrity="sha512-XJ+kBRoBFQps17m1/oCbbESEJtXMrCKq6Ls2a9MKSwoQsSrUk8i+qOd/7YXfl3BsAlfjUyQ4EPd0b0JB24Bgwg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-    <script>
-      hljs.initHighlightingOnLoad();
-    </script>
-
-    <title>systeminformation</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>System (Hardware) · systeminformation v6</title>
+    <meta name="description" content="In this section you will learn how to get basic system hardware data. We will cover the system, baseboard and bios:" />
+    <link rel="icon" href="favicon.ico" sizes="any" />
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+    <link rel="preload" href="assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css"
+      integrity="sha384-qrALq7+6jBOZIQsNnT6xGkMDru64qD6uTlDra39xrt2SoXl4pO3FX6Roz/RpR/BS"
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    />
+    <link rel="stylesheet" href="assets/site.css" />
+    <script src="assets/theme-init.js"></script>
+    <script
+      src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"
+      integrity="sha384-RH2xi4eIQ/gjtbs9fUXM68sLSi99C7ZWBRX1vDrVv6GQXRibxXLbwO2NGZB74MbU"
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+      defer
+    ></script>
+    <script src="assets/search-index.js" defer></script>
+    <script src="assets/site.js" defer></script>
   </head>
+  <body data-page="system">
+    <header class="topbar" id="topbar"></header>
+    <div class="shell">
+      <nav class="sidebar" id="sidebar" aria-label="Documentation"></nav>
+      <main class="doc" id="main">
+        <h1>System (Hardware)</h1>
+        <p>In this section you will learn how to get basic system hardware data. We will cover the system, baseboard and bios:</p>
+        <p>For function reference and examples we assume, that we imported <code>systeminformation</code> as follows:</p>
+        <pre><code class="language-js">const si = require('systeminformation');</code></pre>
+        <h2>System</h2>
+        <p>All functions in this section return a promise.</p>
 
-  <body>
-    <nav class="nav">
-      <div class="container">
-        <a href="."
-          ><img class="logo float-left" src="../assets/logo.png" alt="logo" />
-          <div class="title float-left">systeminformation</div>
-          <div class="title-version float-left">v6.0.0-rc.5</div>
-        </a>
-        <div class="text float-right github">
-          <a href="https://github.com/sebhildebrandt/systeminformation">View on Github <i class="fab fa-github"></i></a>
-        </div>
-        <div class="text float-right todocs"><a href="./#docs">Docs Overview</a></div>
-      </div>
-    </nav>
-
-    <div class="container-fluid">
-      <section class="container">
-        <div class="row">
-          <div class="col-12 col-md-4 col-lg-3 col-xl-2 menu" id="menu"></div>
-          <div class="col-12 col-md-8 col-lg-9 col-xl-10 content">
-            <div class="row">
-              <div class="col-12 sectionheader">
-                <div class="title">System (Hardware)</div>
-                <div class="text">
-                  <p>In this section you will learn how to get basic system hardware data. We will cover the system, baseboard and bios:</p>
-                  <p>For function reference and examples we assume, that we imported <span class="code">systeminformation</span> as follows:</p>
-                  <pre><code class="js">const si = require('systeminformation');</code></pre>
-                  <h2>System</h2>
-                  <p>All functions in this section return a promise or can be called with a callback function (parameter <span class="code">cb</span> in the function reference)</p>
-                  <table class="table table-sm table-bordered table-striped">
-                    <thead>
-                      <tr>
-                        <th>Function</th>
-                        <th>Result object</th>
-                        <th>Linux</th>
-                        <th>BSD</th>
-                        <th>Mac</th>
-                        <th>Win</th>
-                        <th>Sun</th>
-                        <th>Comments</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr>
-                        <td>si.system(cb)</td>
-                        <td>{ ...}</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>hardware information</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>manufacturer</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>e.g. 'MSI' or 'DELL'</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>model</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>model/product e.g. 'MS-7823'</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>version</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>version e.g. '1.0'</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>serial</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>serial number</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>uuid</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>UUID</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>sku</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>SKU number</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>virtual</td>
-                        <td>X</td>
-                        <td></td>
-                        <td></td>
-                        <td>X</td>
-                        <td></td>
-                        <td>is virtual machine</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>virtualHost</td>
-                        <td>X</td>
-                        <td></td>
-                        <td></td>
-                        <td>X</td>
-                        <td></td>
-                        <td>virtual host (only if virtual = true)</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>raspberry</td>
-                        <td>X</td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td>Additional Raspberry-specific information<br />manufacturer, processor, type, revision<br />Raspberry only</td>
-                      </tr>
-                      <tr class="example">
-                        <td></td>
-                        <td colspan="7">
-                          <h5>Example</h5>
-                          <pre><code class="js">const si = require('systeminformation');
+        <section class="fn" id="system">
+          <h3><code>si.system()</code></h3>
+          <p class="fn-desc">hardware information</p>
+          <div class="fn-meta">
+            <span class="fn-returns">Returns <code>Promise&lt;object&gt;</code></span>
+            <ul class="os-list" aria-label="Supported platforms">
+              <li>Linux</li>
+              <li>macOS</li>
+              <li>Windows</li>
+            </ul>
+          </div>
+          <div class="table-wrap">
+            <table class="fields">
+              <thead>
+                <tr>
+                  <th scope="col">Field</th>
+                  <th scope="col" class="os-cell"><abbr title="Linux">L</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="BSD">B</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="macOS">M</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="Windows">W</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="SunOS">S</abbr></th>
+                  <th scope="col">Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>manufacturer</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>e.g. 'MSI' or 'DELL'</td>
+                </tr>
+                <tr>
+                  <td>model</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>model/product e.g. 'MS-7823'</td>
+                </tr>
+                <tr>
+                  <td>version</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>version e.g. '1.0'</td>
+                </tr>
+                <tr>
+                  <td>serial</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>serial number</td>
+                </tr>
+                <tr>
+                  <td>uuid</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>UUID</td>
+                </tr>
+                <tr>
+                  <td>sku</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>SKU number</td>
+                </tr>
+                <tr>
+                  <td>virtual</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>is virtual machine</td>
+                </tr>
+                <tr>
+                  <td>virtualHost</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>virtual host (only if virtual = true)</td>
+                </tr>
+                <tr>
+                  <td>raspberry</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W"></td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>Additional Raspberry-specific information<br />manufacturer, processor, type, revision<br />Raspberry only</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <details class="example">
+            <summary>Example</summary>
+            <div class="example-body">
+              <pre><code class="language-js">const si = require('systeminformation');
 si.system().then(data => console.log(data));</code></pre>
-                          <pre class="example">
+              <pre class="output">
 {
   manufacturer: 'Apple Inc.',
   model: 'MacBookPro13,2',
@@ -187,55 +166,72 @@ si.system().then(data => console.log(data));</code></pre>
   virtual: false,
 }
 </pre>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td>si.uuid(cb)</td>
-                        <td>{ ...}</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>object of several UUIDs</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>os</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>os specific UUID</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>hardware</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>hardware specific UUID</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>macs</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>MAC addresses</td>
-                      </tr>
-                      <tr class="example">
-                        <td></td>
-                        <td colspan="7">
-                          <h5>Example</h5>
-                          <pre><code class="js">const si = require('systeminformation');
+            </div>
+          </details>
+        </section>
+
+        <section class="fn" id="uuid">
+          <h3><code>si.uuid()</code></h3>
+          <p class="fn-desc">object of several UUIDs</p>
+          <div class="fn-meta">
+            <span class="fn-returns">Returns <code>Promise&lt;object&gt;</code></span>
+            <ul class="os-list" aria-label="Supported platforms">
+              <li>Linux</li>
+              <li>BSD</li>
+              <li>macOS</li>
+              <li>Windows</li>
+            </ul>
+          </div>
+          <div class="table-wrap">
+            <table class="fields">
+              <thead>
+                <tr>
+                  <th scope="col">Field</th>
+                  <th scope="col" class="os-cell"><abbr title="Linux">L</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="BSD">B</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="macOS">M</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="Windows">W</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="SunOS">S</abbr></th>
+                  <th scope="col">Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>os</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>os specific UUID</td>
+                </tr>
+                <tr>
+                  <td>hardware</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>hardware specific UUID</td>
+                </tr>
+                <tr>
+                  <td>macs</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>MAC addresses</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <details class="example">
+            <summary>Example</summary>
+            <div class="example-body">
+              <pre><code class="language-js">const si = require('systeminformation');
 si.uuid().then(data => console.log(data));</code></pre>
-                          <pre class="example">
+              <pre class="output">
 {
   os: 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx',
   hardware: 'xxxxxxxxxxxxxx',
@@ -246,95 +242,107 @@ si.uuid().then(data => console.log(data));</code></pre>
   ]
 }
 </pre>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td>si.bios(cb)</td>
-                        <td>{ ...}</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>bios information</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>vendor</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>e.g. 'AMI'</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>version</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>version</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>releaseDate</td>
-                        <td>X</td>
-                        <td></td>
-                        <td></td>
-                        <td>X</td>
-                        <td></td>
-                        <td>release date</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>revision</td>
-                        <td>X</td>
-                        <td></td>
-                        <td></td>
-                        <td>X</td>
-                        <td></td>
-                        <td>revision</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>serial</td>
-                        <td>X</td>
-                        <td></td>
-                        <td></td>
-                        <td>X</td>
-                        <td></td>
-                        <td>serial</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>language</td>
-                        <td>X</td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td>bios language</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>features</td>
-                        <td>X</td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td>supported features</td>
-                      </tr>
-                      <tr class="example">
-                        <td></td>
-                        <td colspan="7">
-                          <h5>Example</h5>
-                          <pre><code class="js">const si = require('systeminformation');
+            </div>
+          </details>
+        </section>
+
+        <section class="fn" id="bios">
+          <h3><code>si.bios()</code></h3>
+          <p class="fn-desc">bios information</p>
+          <div class="fn-meta">
+            <span class="fn-returns">Returns <code>Promise&lt;object&gt;</code></span>
+            <ul class="os-list" aria-label="Supported platforms">
+              <li>Linux</li>
+              <li>macOS</li>
+              <li>Windows</li>
+            </ul>
+          </div>
+          <div class="table-wrap">
+            <table class="fields">
+              <thead>
+                <tr>
+                  <th scope="col">Field</th>
+                  <th scope="col" class="os-cell"><abbr title="Linux">L</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="BSD">B</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="macOS">M</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="Windows">W</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="SunOS">S</abbr></th>
+                  <th scope="col">Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>vendor</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>e.g. 'AMI'</td>
+                </tr>
+                <tr>
+                  <td>version</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>version</td>
+                </tr>
+                <tr>
+                  <td>releaseDate</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>release date</td>
+                </tr>
+                <tr>
+                  <td>revision</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>revision</td>
+                </tr>
+                <tr>
+                  <td>serial</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>serial</td>
+                </tr>
+                <tr>
+                  <td>language</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W"></td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>bios language</td>
+                </tr>
+                <tr>
+                  <td>features</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W"></td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>supported features</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <details class="example">
+            <summary>Example</summary>
+            <div class="example-body">
+              <pre><code class="language-js">const si = require('systeminformation');
 si.bios().then(data => console.log(data));</code></pre>
-                          <pre class="example">
+              <pre class="output">
 {
   vendor: 'American Megatrends Inc.',
   version: 'P4.20',
@@ -354,95 +362,107 @@ si.bios().then(data => console.log(data));</code></pre>
     'UEFI'
   ]
 }</pre>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td>si.baseboard(cb)</td>
-                        <td>{ ...}</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>baseboard information</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>manufacturer</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>e.g. 'ASUS'</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>model</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>model / product name</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>version</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>version</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>serial</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>serial number</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>assetTag</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>asset tag</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>memMax</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>memory max capacity bytes (where available)</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>memSlots</td>
-                        <td></td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>number memory slots on baseboard</td>
-                      </tr>
-                      <tr class="example">
-                        <td></td>
-                        <td colspan="7">
-                          <h5>Example</h5>
-                          <pre><code class="js">const si = require('systeminformation');
+            </div>
+          </details>
+        </section>
+
+        <section class="fn" id="baseboard">
+          <h3><code>si.baseboard()</code></h3>
+          <p class="fn-desc">baseboard information</p>
+          <div class="fn-meta">
+            <span class="fn-returns">Returns <code>Promise&lt;object&gt;</code></span>
+            <ul class="os-list" aria-label="Supported platforms">
+              <li>Linux</li>
+              <li>macOS</li>
+              <li>Windows</li>
+            </ul>
+          </div>
+          <div class="table-wrap">
+            <table class="fields">
+              <thead>
+                <tr>
+                  <th scope="col">Field</th>
+                  <th scope="col" class="os-cell"><abbr title="Linux">L</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="BSD">B</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="macOS">M</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="Windows">W</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="SunOS">S</abbr></th>
+                  <th scope="col">Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>manufacturer</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>e.g. 'ASUS'</td>
+                </tr>
+                <tr>
+                  <td>model</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>model / product name</td>
+                </tr>
+                <tr>
+                  <td>version</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>version</td>
+                </tr>
+                <tr>
+                  <td>serial</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>serial number</td>
+                </tr>
+                <tr>
+                  <td>assetTag</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>asset tag</td>
+                </tr>
+                <tr>
+                  <td>memMax</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>memory max capacity bytes (where available)</td>
+                </tr>
+                <tr>
+                  <td>memSlots</td>
+                  <td class="os-cell" data-os="L"></td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>number memory slots on baseboard</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <details class="example">
+            <summary>Example</summary>
+            <div class="example-body">
+              <pre><code class="language-js">const si = require('systeminformation');
 si.baseboard().then(data => console.log(data));</code></pre>
-                          <pre class="example">
+              <pre class="output">
 {
   manufacturer: 'ASRock',
   model: 'H310M-STX',
@@ -452,95 +472,107 @@ si.baseboard().then(data => console.log(data));</code></pre>
   memMax: 68719476736
   memSlots: 2
 }</pre>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td>si.chassis(cb)</td>
-                        <td>{ ...}</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>chassis information</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>manufacturer</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>e.g. 'ASUS'</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>model</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>model / product name</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>type</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>chassis type e.g. 'desktop'</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>version</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>version</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>serial</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>serial number</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>assetTag</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>asset tag</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>sku</td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td>X</td>
-                        <td></td>
-                        <td>SKU number</td>
-                      </tr>
-                      <tr class="example">
-                        <td></td>
-                        <td colspan="7">
-                          <h5>Example</h5>
-                          <pre><code class="js">const si = require('systeminformation');
+            </div>
+          </details>
+        </section>
+
+        <section class="fn" id="chassis">
+          <h3><code>si.chassis()</code></h3>
+          <p class="fn-desc">chassis information</p>
+          <div class="fn-meta">
+            <span class="fn-returns">Returns <code>Promise&lt;object&gt;</code></span>
+            <ul class="os-list" aria-label="Supported platforms">
+              <li>Linux</li>
+              <li>macOS</li>
+              <li>Windows</li>
+            </ul>
+          </div>
+          <div class="table-wrap">
+            <table class="fields">
+              <thead>
+                <tr>
+                  <th scope="col">Field</th>
+                  <th scope="col" class="os-cell"><abbr title="Linux">L</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="BSD">B</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="macOS">M</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="Windows">W</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="SunOS">S</abbr></th>
+                  <th scope="col">Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>manufacturer</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>e.g. 'ASUS'</td>
+                </tr>
+                <tr>
+                  <td>model</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>model / product name</td>
+                </tr>
+                <tr>
+                  <td>type</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>chassis type e.g. 'desktop'</td>
+                </tr>
+                <tr>
+                  <td>version</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>version</td>
+                </tr>
+                <tr>
+                  <td>serial</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>serial number</td>
+                </tr>
+                <tr>
+                  <td>assetTag</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>asset tag</td>
+                </tr>
+                <tr>
+                  <td>sku</td>
+                  <td class="os-cell" data-os="L"></td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>SKU number</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <details class="example">
+            <summary>Example</summary>
+            <div class="example-body">
+              <pre><code class="language-js">const si = require('systeminformation');
 si.chassis().then(data => console.log(data));</code></pre>
-                          <pre class="example">
+              <pre class="output">
 {
   manufacturer: 'Apple Inc.',
   model: 'MacBookPro13,2',
@@ -550,67 +582,12 @@ si.chassis().then(data => console.log(data));</code></pre>
   assetTag: 'Mac-99878xxxx...',
   sku: ''
 }</pre>
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-              </div>
             </div>
-          </div>
-        </div>
-      </section>
+          </details>
+        </section>
+      </main>
+      <aside class="toc" id="toc" aria-label="On this page"></aside>
     </div>
-    <footer class="container-fluid footer">
-      <div class="container">
-        <div class="row">
-          <div class="col-lg-4 col-12">
-            <ul class="list-unstyled">
-              <li><a href="." class="medium home">Home</a></li>
-              <li>&nbsp;</li>
-              <li>
-                <a href="security.html">Security Advisories&nbsp;&nbsp;<i class="fas fa-shield-check"></i></a>
-              </li>
-              <li>
-                <a href="https://github.com/sebhildebrandt/systeminformation">Github <i class="fab fa-github"></i></a>
-              </li>
-              <li>&nbsp;</li>
-              <li>
-                <a href="https://buymeacoff.ee/systeminfo" class="medium badge bg-primary"><i class="fas fa-coffee"></i>&nbsp;&nbsp;Buy me a coffee</a>
-              </li>
-            </ul>
-          </div>
-          <div class="col-lg-4 col-12">
-            <ul class="list-unstyled">
-              <li><a href="gettingstarted.html">Quick Start</a></li>
-              <li><a href="changes.html">Version 6 Changes</a></li>
-              <li><a href="migration.html">Migrating from V5</a></li>
-              <li><a href="history.html">Full Version History</a></li>
-              <li><a href="tests.html">Testing</a></li>
-              <li><a href="issues.html">Known Issues</a></li>
-              <li><a href="statsfunctions.html">Stats Functions</a></li>
-            </ul>
-          </div>
-          <div class="col-lg-4 col-12">
-            <ul class="list-unstyled">
-              <li><a href="contributors.html">Contributors</a></li>
-              <li><a href="trademarks.html">Trademarks</a></li>
-              <li>&nbsp;</li>
-              <li>
-                <a href="copyright.html">Copyright &amp; License&nbsp;&nbsp;<img src="https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square" alt="MIT license" /></a>
-              </li>
-              <li><a href="https://www.plus-innovations.com">&copy; 2026 Sebastian Hildebrandt</a></li>
-              <li><a href="https://www.plus-innovations.com">+innovations GmbH</a></li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </footer>
-
-    <script>
-      window.onload = (e) => {
-        createMenu();
-      };
-    </script>
+    <footer class="footer" id="footer"></footer>
   </body>
 </html>

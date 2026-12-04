@@ -1,342 +1,306 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <!-- Required meta tags -->
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
-
-    <!-- CSS -->
-    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.1.3/css/bootstrap.min.css" integrity="sha384-MCw98/SFnGE8fJT3GXwEOngsV7Zt27NXFoaoApmYm81iuXoPkFOJwJ8ERdknLPMO" crossorigin="anonymous" />
-    <link rel="stylesheet" href="https://pro.fontawesome.com/releases/v5.15.1/css/all.css" integrity="sha384-9ZfPnbegQSumzaE7mks2IYgHoayLtuto3AS6ieArECeaR8nCfliJVuLh/GaQ1gyM" crossorigin="anonymous" />
-    <link rel="stylesheet" href="../roboto/css/roboto.css" />
-    <link rel="stylesheet" href="styles.css" />
-    <script src="main.js?921839"></script>
-
-    <!-- Favicon -->
-    <link rel="icon" type="image/png" sizes="192x192" href="/assets/android-icon-192x192.png" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png" />
-    <link rel="icon" type="image/png" sizes="96x96" href="/assets/favicon-96x96.png" />
-    <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16x16.png" />
-
-    <link rel="stylesheet" href="//cdnjs.cloudflare.com/ajax/libs/highlight.js/9.13.1/styles/default.min.css" />
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.13.1/highlight.min.js" integrity="sha512-XJ+kBRoBFQps17m1/oCbbESEJtXMrCKq6Ls2a9MKSwoQsSrUk8i+qOd/7YXfl3BsAlfjUyQ4EPd0b0JB24Bgwg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-    <script>
-      hljs.initHighlightingOnLoad();
-    </script>
-
-    <title>systeminformation</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CPU · systeminformation v6</title>
+    <meta name="description" content="In this section you will learn how to get CPU data including current speed and temperature:" />
+    <link rel="icon" href="favicon.ico" sizes="any" />
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+    <link rel="preload" href="assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css"
+      integrity="sha384-qrALq7+6jBOZIQsNnT6xGkMDru64qD6uTlDra39xrt2SoXl4pO3FX6Roz/RpR/BS"
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    />
+    <link rel="stylesheet" href="assets/site.css" />
+    <script src="assets/theme-init.js"></script>
+    <script
+      src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"
+      integrity="sha384-RH2xi4eIQ/gjtbs9fUXM68sLSi99C7ZWBRX1vDrVv6GQXRibxXLbwO2NGZB74MbU"
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+      defer
+    ></script>
+    <script src="assets/search-index.js" defer></script>
+    <script src="assets/site.js" defer></script>
   </head>
+  <body data-page="cpu">
+    <header class="topbar" id="topbar"></header>
+    <div class="shell">
+      <nav class="sidebar" id="sidebar" aria-label="Documentation"></nav>
+      <main class="doc" id="main">
+        <h1>CPU</h1>
+        <p>In this section you will learn how to get CPU data including current speed and temperature:</p>
+        <p>For function reference and examples we assume, that we imported <code>systeminformation</code> as follows:</p>
+        <pre><code class="language-js">const si = require('systeminformation');</code></pre>
+        <h2>CPU Data</h2>
+        <p>All functions in this section return a promise.</p>
 
-  <body>
-    <nav class="nav">
-      <div class="container">
-        <a href="."
-          ><img class="logo float-left" src="../assets/logo.png" alt="logo" />
-          <div class="title float-left">systeminformation</div>
-          <div class="title-version float-left">v6.0.0-rc.5</div>
-        </a>
-        <div class="text float-right github">
-          <a href="https://github.com/sebhildebrandt/systeminformation">View on Github <i class="fab fa-github"></i></a>
-        </div>
-        <div class="text float-right todocs"><a href="./#docs">Docs Overview</a></div>
-      </div>
-    </nav>
-
-    <div class="container-fluid">
-      <section class="container">
-        <div class="row">
-          <div class="col-12 col-md-4 col-lg-3 col-xl-2 menu" id="menu"></div>
-          <div class="col-12 col-md-8 col-lg-9 col-xl-10 content">
-            <div class="row">
-              <div class="col-12 sectionheader">
-                <div class="title">CPU</div>
-                <div class="text">
-                  <p>In this section you will learn how to get CPU data including current speed and temperature:</p>
-                  <p>For function reference and examples we assume, that we imported <span class="code">systeminformation</span> as follows:</p>
-                  <pre><code class="js">const si = require('systeminformation');</code></pre>
-                  <h2>CPU Data</h2>
-                  <p>All functions in this section return a promise or can be called with a callback function (parameter <span class="code">cb</span> in the function reference)</p>
-                  <table class="table table-sm table-bordered table-striped">
-                    <thead>
-                      <tr>
-                        <th>Function</th>
-                        <th>Result object</th>
-                        <th>Linux</th>
-                        <th>BSD</th>
-                        <th>Mac</th>
-                        <th>Win</th>
-                        <th>Sun</th>
-                        <th>Comments</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr>
-                        <td>si.cpu(cb)</td>
-                        <td>{ ...}</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>CPU information object</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>manufacturer</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>e.g. 'Intel(R)'</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>brand</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>e.g. 'Core(TM)2 Duo'</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>speed</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>in GHz e.g. 3.4</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>speedMin</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>in GHz e.g. 0.8</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>speedMax</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>in GHz e.g. 3.9</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>governor</td>
-                        <td>X</td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td>e.g. 'powersave'</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>cores</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td># cores</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>physicalCores</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td># physical cores</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>performanceCores</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td></td>
-                        <td></td>
-                        <td># performance cores</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>efficiencyCores</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td></td>
-                        <td></td>
-                        <td># efficiency cores</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>processors</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td># processors</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>socket</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td></td>
-                        <td>socket type e.g. &quot;LGA1356&quot;</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>vendor</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>vendor ID</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>family</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>processor family</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>model</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>processor model</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>stepping</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>processor stepping</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>revision</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>revision</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>voltage</td>
-                        <td></td>
-                        <td>X</td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td>voltage</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>flags</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>CPU flags</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>virtualization</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>supports virtualization</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>cache</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>cache in bytes (object)</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>cache.l1d</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>L1D (data) size in bytes</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>cache.l1i</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>L1I (instruction) size in bytes</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>cache.l2</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>L2 size in bytes</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>cache.l3</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>L3 size in bytes</td>
-                      </tr>
-                      <tr class="example">
-                        <td></td>
-                        <td colspan="7">
-                          <h5>Example</h5>
-                          <pre><code class="js">const si = require('systeminformation');
+        <section class="fn" id="cpu">
+          <h3><code>si.cpu()</code></h3>
+          <p class="fn-desc">CPU information object</p>
+          <div class="fn-meta">
+            <span class="fn-returns">Returns <code>Promise&lt;object&gt;</code></span>
+            <ul class="os-list" aria-label="Supported platforms">
+              <li>Linux</li>
+              <li>BSD</li>
+              <li>macOS</li>
+              <li>Windows</li>
+            </ul>
+          </div>
+          <div class="table-wrap">
+            <table class="fields">
+              <thead>
+                <tr>
+                  <th scope="col">Field</th>
+                  <th scope="col" class="os-cell"><abbr title="Linux">L</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="BSD">B</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="macOS">M</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="Windows">W</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="SunOS">S</abbr></th>
+                  <th scope="col">Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>manufacturer</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>e.g. 'Intel(R)'</td>
+                </tr>
+                <tr>
+                  <td>brand</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>e.g. 'Core(TM)2 Duo'</td>
+                </tr>
+                <tr>
+                  <td>speed</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>in GHz e.g. 3.4</td>
+                </tr>
+                <tr>
+                  <td>speedMin</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>in GHz e.g. 0.8</td>
+                </tr>
+                <tr>
+                  <td>speedMax</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>in GHz e.g. 3.9</td>
+                </tr>
+                <tr>
+                  <td>governor</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W"></td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>e.g. 'powersave'</td>
+                </tr>
+                <tr>
+                  <td>cores</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td># cores</td>
+                </tr>
+                <tr>
+                  <td>physicalCores</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td># physical cores</td>
+                </tr>
+                <tr>
+                  <td>performanceCores</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W"></td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td># performance cores</td>
+                </tr>
+                <tr>
+                  <td>efficiencyCores</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W"></td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td># efficiency cores</td>
+                </tr>
+                <tr>
+                  <td>processors</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td># processors</td>
+                </tr>
+                <tr>
+                  <td>socket</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>socket type e.g. &quot;LGA1356&quot;</td>
+                </tr>
+                <tr>
+                  <td>vendor</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>vendor ID</td>
+                </tr>
+                <tr>
+                  <td>family</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>processor family</td>
+                </tr>
+                <tr>
+                  <td>model</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>processor model</td>
+                </tr>
+                <tr>
+                  <td>stepping</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>processor stepping</td>
+                </tr>
+                <tr>
+                  <td>revision</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>revision</td>
+                </tr>
+                <tr>
+                  <td>voltage</td>
+                  <td class="os-cell" data-os="L"></td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W"></td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>voltage</td>
+                </tr>
+                <tr>
+                  <td>flags</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>CPU flags</td>
+                </tr>
+                <tr>
+                  <td>virtualization</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>supports virtualization</td>
+                </tr>
+                <tr>
+                  <td>cache</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>cache in bytes (object)</td>
+                </tr>
+                <tr>
+                  <td>cache.l1d</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>L1D (data) size in bytes</td>
+                </tr>
+                <tr>
+                  <td>cache.l1i</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>L1I (instruction) size in bytes</td>
+                </tr>
+                <tr>
+                  <td>cache.l2</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>L2 size in bytes</td>
+                </tr>
+                <tr>
+                  <td>cache.l3</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>L3 size in bytes</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <details class="example">
+            <summary>Example</summary>
+            <div class="example-body">
+              <pre><code class="language-js">const si = require('systeminformation');
 si.cpu().then(data => console.log(data));</code></pre>
-                          <pre class="example">
+              <pre class="output">
 {
     manufacturer: 'Intel®',
     brand: 'Core™ i9-9900',
@@ -358,147 +322,183 @@ si.cpu().then(data => console.log(data));</code></pre>
     virtualization: true,
     cache: { l1d: 262144, l1i: 262144, l2: 2097152, l3: 16777216 }
 }</pre>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td>si.cpuFlags(cb)</td>
-                        <td>: string</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>CPU flags</td>
-                      </tr>
-                      <tr class="example">
-                        <td></td>
-                        <td colspan="7">
-                          <h5>Example</h5>
-                          <pre><code class="js">const si = require('systeminformation');
+            </div>
+          </details>
+        </section>
+
+        <section class="fn" id="cpuFlags">
+          <h3><code>si.cpuFlags()</code></h3>
+          <p class="fn-desc">CPU flags</p>
+          <div class="fn-meta">
+            <span class="fn-returns">Returns <code>Promise&lt;string&gt;</code></span>
+            <ul class="os-list" aria-label="Supported platforms">
+              <li>Linux</li>
+              <li>BSD</li>
+              <li>macOS</li>
+              <li>Windows</li>
+            </ul>
+          </div>
+          <details class="example">
+            <summary>Example</summary>
+            <div class="example-body">
+              <pre><code class="language-js">const si = require('systeminformation');
 si.cpuFlags().then(data => console.log(data));</code></pre>
-                          <pre class="example">
+              <pre class="output">
 fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge
 </pre>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td>si.cpuCache(cb)</td>
-                        <td>{ ...}</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>CPU cache sizes object</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>l1d</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>L1D size in bytes</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>l1i</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>L1I size in bytes</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>l2</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>L2 size in bytes</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>l3</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>L3 size in bytes</td>
-                      </tr>
-                      <tr class="example">
-                        <td></td>
-                        <td colspan="7">
-                          <h5>Example</h5>
-                          <pre><code class="js">const si = require('systeminformation');
+            </div>
+          </details>
+        </section>
+
+        <section class="fn" id="cpuCache">
+          <h3><code>si.cpuCache()</code></h3>
+          <p class="fn-desc">CPU cache sizes object</p>
+          <div class="fn-meta">
+            <span class="fn-returns">Returns <code>Promise&lt;object&gt;</code></span>
+            <ul class="os-list" aria-label="Supported platforms">
+              <li>Linux</li>
+              <li>BSD</li>
+              <li>macOS</li>
+              <li>Windows</li>
+            </ul>
+          </div>
+          <div class="table-wrap">
+            <table class="fields">
+              <thead>
+                <tr>
+                  <th scope="col">Field</th>
+                  <th scope="col" class="os-cell"><abbr title="Linux">L</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="BSD">B</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="macOS">M</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="Windows">W</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="SunOS">S</abbr></th>
+                  <th scope="col">Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>l1d</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>L1D size in bytes</td>
+                </tr>
+                <tr>
+                  <td>l1i</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>L1I size in bytes</td>
+                </tr>
+                <tr>
+                  <td>l2</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>L2 size in bytes</td>
+                </tr>
+                <tr>
+                  <td>l3</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>L3 size in bytes</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <details class="example">
+            <summary>Example</summary>
+            <div class="example-body">
+              <pre><code class="language-js">const si = require('systeminformation');
 si.cpuCache().then(data => console.log(data));</code></pre>
-                          <pre class="example">
+              <pre class="output">
 { l1d: 262144, l1i: 262144, l2: 2097152, l3: 16777216 }
 </pre>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td>si.cpuCurrentSpeed(cb)</td>
-                        <td>{ ...}</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>current CPU speed (GHz) object</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>avg</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>avg CPU speed (all cores)</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>min</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>min CPU speed (all cores)</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>max</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>max CPU speed (all cores)</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>cores</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>CPU speed per core (array)</td>
-                      </tr>
-                      <tr class="example">
-                        <td></td>
-                        <td colspan="7">
-                          <h5>Example</h5>
-                          <pre><code class="js">const si = require('systeminformation');
+            </div>
+          </details>
+        </section>
+
+        <section class="fn" id="cpuCurrentSpeed">
+          <h3><code>si.cpuCurrentSpeed()</code></h3>
+          <p class="fn-desc">current CPU speed (GHz) object</p>
+          <div class="fn-meta">
+            <span class="fn-returns">Returns <code>Promise&lt;object&gt;</code></span>
+            <ul class="os-list" aria-label="Supported platforms">
+              <li>Linux</li>
+              <li>BSD</li>
+              <li>macOS</li>
+              <li>Windows</li>
+              <li>SunOS</li>
+            </ul>
+          </div>
+          <div class="table-wrap">
+            <table class="fields">
+              <thead>
+                <tr>
+                  <th scope="col">Field</th>
+                  <th scope="col" class="os-cell"><abbr title="Linux">L</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="BSD">B</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="macOS">M</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="Windows">W</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="SunOS">S</abbr></th>
+                  <th scope="col">Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>avg</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S">X</td>
+                  <td>avg CPU speed (all cores)</td>
+                </tr>
+                <tr>
+                  <td>min</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S">X</td>
+                  <td>min CPU speed (all cores)</td>
+                </tr>
+                <tr>
+                  <td>max</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S">X</td>
+                  <td>max CPU speed (all cores)</td>
+                </tr>
+                <tr>
+                  <td>cores</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S">X</td>
+                  <td>CPU speed per core (array)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <details class="example">
+            <summary>Example</summary>
+            <div class="example-body">
+              <pre><code class="language-js">const si = require('systeminformation');
 si.cpuCurrentSpeed().then(data => console.log(data));</code></pre>
-                          <pre class="example">
+              <pre class="output">
 {
   min: 0.86,
   max: 1.77,
@@ -511,75 +511,90 @@ si.cpuCurrentSpeed().then(data => console.log(data));</code></pre>
   ]
 }
 </pre>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td>si.cpuTemperature(cb)</td>
-                        <td>{ ...}</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X*</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>CPU temperature in Celsius<br />(if supported)</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>main</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>main temperature (avg)</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>cores</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>array of temperatures</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>max</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>max temperature</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>socket</td>
-                        <td>X</td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td>array socket temperatures</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>chipset</td>
-                        <td>X</td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td>chipset temperature</td>
-                      </tr>
-                      <tr class="example">
-                        <td></td>
-                        <td colspan="7">
-                          <h5>Example</h5>
-                          <pre><code class="js">const si = require('systeminformation');
+            </div>
+          </details>
+        </section>
+
+        <section class="fn" id="cpuTemperature">
+          <h3><code>si.cpuTemperature()</code></h3>
+          <p class="fn-desc">CPU temperature in Celsius<br />(if supported)</p>
+          <div class="fn-meta">
+            <span class="fn-returns">Returns <code>Promise&lt;object&gt;</code></span>
+            <ul class="os-list" aria-label="Supported platforms">
+              <li>Linux</li>
+              <li>BSD</li>
+              <li>macOS</li>
+              <li>Windows</li>
+            </ul>
+          </div>
+          <div class="table-wrap">
+            <table class="fields">
+              <thead>
+                <tr>
+                  <th scope="col">Field</th>
+                  <th scope="col" class="os-cell"><abbr title="Linux">L</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="BSD">B</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="macOS">M</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="Windows">W</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="SunOS">S</abbr></th>
+                  <th scope="col">Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>main</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>main temperature (avg)</td>
+                </tr>
+                <tr>
+                  <td>cores</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>array of temperatures</td>
+                </tr>
+                <tr>
+                  <td>max</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>max temperature</td>
+                </tr>
+                <tr>
+                  <td>socket</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W"></td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>array socket temperatures</td>
+                </tr>
+                <tr>
+                  <td>chipset</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W"></td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>chipset temperature</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <details class="example">
+            <summary>Example</summary>
+            <div class="example-body">
+              <pre><code class="language-js">const si = require('systeminformation');
 si.cpuTemperature().then(data => console.log(data));</code></pre>
-                          <pre class="example">
+              <pre class="output">
 {
   main: 34,
   cores: [
@@ -591,75 +606,89 @@ si.cpuTemperature().then(data => console.log(data));</code></pre>
   chipset: 49
 }
 </pre>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td>si.fans(cb)</td>
-                        <td>[ { ...}]</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X*</td>
-                        <td>X*</td>
-                        <td></td>
-                        <td>detected fans</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].id</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X*</td>
-                        <td>X*</td>
-                        <td></td>
-                        <td>identifier, e.g. hwmon2/fan1</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].label</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X*</td>
-                        <td>X*</td>
-                        <td></td>
-                        <td>label if the driver provides one</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].rpm</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X*</td>
-                        <td>X*</td>
-                        <td></td>
-                        <td>speed in rpm (or null)</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].pwm</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X*</td>
-                        <td>X*</td>
-                        <td></td>
-                        <td>duty cycle in % (or null)</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].source</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X*</td>
-                        <td>X*</td>
-                        <td></td>
-                        <td>chip / provider the value came from</td>
-                      </tr>
-                      <tr class="example">
-                        <td></td>
-                        <td colspan="7">
-                          <h5>Example</h5>
-                          <pre><code class="js">const si = require('systeminformation');
+            </div>
+          </details>
+        </section>
+
+        <section class="fn" id="fans">
+          <h3><code>si.fans()</code></h3>
+          <p class="fn-desc">detected fans</p>
+          <div class="fn-meta">
+            <span class="fn-returns">Returns <code>Promise&lt;object[]&gt;</code></span>
+            <ul class="os-list" aria-label="Supported platforms">
+              <li>Linux</li>
+              <li>macOS</li>
+              <li>Windows</li>
+            </ul>
+          </div>
+          <div class="table-wrap">
+            <table class="fields">
+              <thead>
+                <tr>
+                  <th scope="col">Field</th>
+                  <th scope="col" class="os-cell"><abbr title="Linux">L</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="BSD">B</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="macOS">M</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="Windows">W</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="SunOS">S</abbr></th>
+                  <th scope="col">Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>[0].id</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>identifier, e.g. hwmon2/fan1</td>
+                </tr>
+                <tr>
+                  <td>[0].label</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>label if the driver provides one</td>
+                </tr>
+                <tr>
+                  <td>[0].rpm</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>speed in rpm (or null)</td>
+                </tr>
+                <tr>
+                  <td>[0].pwm</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>duty cycle in % (or null)</td>
+                </tr>
+                <tr>
+                  <td>[0].source</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>chip / provider the value came from</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <details class="example">
+            <summary>Example</summary>
+            <div class="example-body">
+              <pre><code class="language-js">const si = require('systeminformation');
 si.fans().then(data =&gt; console.log(data));</code></pre>
-                          <pre class="example">
+              <pre class="output">
 [
   {
     id: 'hwmon2/fan1',
@@ -677,95 +706,107 @@ si.fans().then(data =&gt; console.log(data));</code></pre>
   }
 ]
 </pre>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td>si.npu(cb)</td>
-                        <td>[ { ...}]</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>detected NPUs / AI accelerators</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>vendor</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>e.g. 'Apple', 'Intel', 'AMD'</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>name</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>e.g. 'Apple Neural Engine'</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>model</td>
-                        <td></td>
-                        <td></td>
-                        <td>X</td>
-                        <td></td>
-                        <td></td>
-                        <td>chip model</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>cores</td>
-                        <td></td>
-                        <td></td>
-                        <td>X</td>
-                        <td></td>
-                        <td></td>
-                        <td>number of NPU cores</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>vendorId</td>
-                        <td>X</td>
-                        <td></td>
-                        <td></td>
-                        <td>X</td>
-                        <td></td>
-                        <td>PCI vendor id</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>deviceId</td>
-                        <td>X</td>
-                        <td></td>
-                        <td></td>
-                        <td>X</td>
-                        <td></td>
-                        <td>PCI device id</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>driver</td>
-                        <td>X</td>
-                        <td></td>
-                        <td></td>
-                        <td>X</td>
-                        <td></td>
-                        <td>kernel driver / service in use</td>
-                      </tr>
-                      <tr class="example">
-                        <td></td>
-                        <td colspan="7">
-                          <h5>Example</h5>
-                          <pre><code class="js">const si = require('systeminformation');
+            </div>
+          </details>
+        </section>
+
+        <section class="fn" id="npu">
+          <h3><code>si.npu()</code></h3>
+          <p class="fn-desc">detected NPUs / AI accelerators</p>
+          <div class="fn-meta">
+            <span class="fn-returns">Returns <code>Promise&lt;object[]&gt;</code></span>
+            <ul class="os-list" aria-label="Supported platforms">
+              <li>Linux</li>
+              <li>macOS</li>
+              <li>Windows</li>
+            </ul>
+          </div>
+          <div class="table-wrap">
+            <table class="fields">
+              <thead>
+                <tr>
+                  <th scope="col">Field</th>
+                  <th scope="col" class="os-cell"><abbr title="Linux">L</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="BSD">B</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="macOS">M</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="Windows">W</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="SunOS">S</abbr></th>
+                  <th scope="col">Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>vendor</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>e.g. 'Apple', 'Intel', 'AMD'</td>
+                </tr>
+                <tr>
+                  <td>name</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>e.g. 'Apple Neural Engine'</td>
+                </tr>
+                <tr>
+                  <td>model</td>
+                  <td class="os-cell" data-os="L"></td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W"></td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>chip model</td>
+                </tr>
+                <tr>
+                  <td>cores</td>
+                  <td class="os-cell" data-os="L"></td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W"></td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>number of NPU cores</td>
+                </tr>
+                <tr>
+                  <td>vendorId</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>PCI vendor id</td>
+                </tr>
+                <tr>
+                  <td>deviceId</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>PCI device id</td>
+                </tr>
+                <tr>
+                  <td>driver</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>kernel driver / service in use</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <details class="example">
+            <summary>Example</summary>
+            <div class="example-body">
+              <pre><code class="language-js">const si = require('systeminformation');
 si.npu().then(data => console.log(data));</code></pre>
-                          <pre class="example">
+              <pre class="output">
 [
   {
     vendor: 'Apple',
@@ -777,94 +818,44 @@ si.npu().then(data => console.log(data));</code></pre>
     driver: ''
   }
 ]</pre>
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
-                  <h2>Known issues</h2>
-                  <h4>macOS - Temperature</h4>
-
-                  <p>
-                    To be able to measure temperature on macOS I created two little additional packages. Due to some difficulties in NPM with <span class="code">optionalDependencies</span>
-                    I unfortunately was getting unexpected warnings on other platforms. So I decided to drop this optional dependency for macOS - so by default, you will not get correct values.
-                  </p>
-
-                  <p>But if you need to detect macOS temperature just run the following additional installation command. Whether you have Intel or Apple Silicon machines, install one of the following packages:</p>
-
-                  <pre>$ npm install osx-temperature-sensor      # deprecated - for intel based machines</pre>
-                  <pre>$ npm install macos-smc                   # for apple silicon machines</pre>
-                  <p>
-                    systeminformation will then detect this additional library and return the temperature when calling systeminformation's standard function <span class="code">cpuTemperature()</span>. On Apple Silicon machines <span class="code">macos-smc</span> also enables the fan speeds in
-                    <span class="code">fans()</span>, the current CPU frequency in <span class="code">cpuCurrentSpeed()</span> and the GPU temperature (<span class="code">temperatureGpu</span>) in <span class="code">gpu()</span>.
-                  </p>
-                  <p>
-                    Windows itself does not expose actual fan speeds: <span class="code">Win32_Fan</span> only reports that a fan exists, its <span class="code">DesiredSpeed</span> is the requested speed and is left empty by virtually every mainboard. <span class="code">fans()</span> therefore reads
-                    its values from a running LibreHardwareMonitor or OpenHardwareMonitor, which publish their sensors in an own WMI namespace - without one of these tools the result stays empty.
-                  </p>
-
-                  <h4>Windows Temperature</h4>
-
-                  <p>
-                    <span class="code">get-WmiObject</span>
-                    - which is used to determine battery sometimes needs to be run with admin privileges. So if you do not get any values, try to run it again with according privileges. If you still do not get any values, your system might not support this feature.
-                  </p>
-                </div>
-              </div>
             </div>
-          </div>
-        </div>
-      </section>
-    </div>
-    <footer class="container-fluid footer">
-      <div class="container">
-        <div class="row">
-          <div class="col-lg-4 col-12">
-            <ul class="list-unstyled">
-              <li><a href="." class="medium home">Home</a></li>
-              <li>&nbsp;</li>
-              <li>
-                <a href="security.html">Security Advisories&nbsp;&nbsp;<i class="fas fa-shield-check"></i></a>
-              </li>
-              <li>
-                <a href="https://github.com/sebhildebrandt/systeminformation">Github <i class="fab fa-github"></i></a>
-              </li>
-              <li>&nbsp;</li>
-              <li>
-                <a href="https://buymeacoff.ee/systeminfo" class="medium badge bg-primary"><i class="fas fa-coffee"></i>&nbsp;&nbsp;Buy me a coffee</a>
-              </li>
-            </ul>
-          </div>
-          <div class="col-lg-4 col-12">
-            <ul class="list-unstyled">
-              <li><a href="gettingstarted.html">Quick Start</a></li>
-              <li><a href="changes.html">Version 6 Changes</a></li>
-              <li><a href="migration.html">Migrating from V5</a></li>
-              <li><a href="history.html">Full Version History</a></li>
-              <li><a href="tests.html">Testing</a></li>
-              <li><a href="issues.html">Known Issues</a></li>
-              <li><a href="statsfunctions.html">Stats Functions</a></li>
-            </ul>
-          </div>
-          <div class="col-lg-4 col-12">
-            <ul class="list-unstyled">
-              <li><a href="contributors.html">Contributors</a></li>
-              <li><a href="trademarks.html">Trademarks</a></li>
-              <li>&nbsp;</li>
-              <li>
-                <a href="copyright.html">Copyright &amp; License&nbsp;&nbsp;<img src="https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square" alt="MIT license" /></a>
-              </li>
-              <li><a href="https://www.plus-innovations.com">&copy; 2026 Sebastian Hildebrandt</a></li>
-              <li><a href="https://www.plus-innovations.com">+innovations GmbH</a></li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </footer>
+          </details>
+        </section>
+        <h2>Known issues</h2>
+        <h3>macOS - Temperature</h3>
 
-    <script>
-      window.onload = (e) => {
-        createMenu();
-      };
-    </script>
+        <p>
+          To be able to measure temperature on macOS I created two little additional packages. Due to some difficulties in NPM with <code>optionalDependencies</code>
+          I unfortunately was getting unexpected warnings on other platforms. So I decided to drop this optional dependency for macOS - so by default, you will not get correct values.
+        </p>
+
+        <p>
+          But if you need to detect macOS temperature just run the following additional installation command. Whether you have Intel or Apple Silicon machines, install one of the following packages:
+        </p>
+
+        <pre>$ npm install osx-temperature-sensor      # deprecated - for intel based machines</pre>
+        <pre>$ npm install macos-smc                   # for apple silicon machines</pre>
+        <p>
+          systeminformation will then detect this additional library and return the temperature when calling systeminformation's standard function <code>cpuTemperature()</code>. On Apple Silicon
+          machines <code>macos-smc</code> also enables the fan speeds in <code>fans()</code>, the current CPU frequency in <code>cpuCurrentSpeed()</code> and the GPU temperature
+          (<code>temperatureGpu</code>) in <code>gpu()</code>.
+        </p>
+        <p>
+          Windows itself does not expose actual fan speeds: <code>Win32_Fan</code> only reports that a fan exists, its <code>DesiredSpeed</code> is the requested speed and is left empty by virtually
+          every mainboard. <code>fans()</code> therefore reads its values from a running LibreHardwareMonitor or OpenHardwareMonitor, which publish their sensors in an own WMI namespace - without one
+          of these tools the result stays empty.
+        </p>
+
+        <h3>Windows Temperature</h3>
+
+        <p>
+          <code>get-WmiObject</code>
+          - which is used to determine battery sometimes needs to be run with admin privileges. So if you do not get any values, try to run it again with according privileges. If you still do not get
+          any values, your system might not support this feature.
+        </p>
+      </main>
+      <aside class="toc" id="toc" aria-label="On this page"></aside>
+    </div>
+    <footer class="footer" id="footer"></footer>
   </body>
 </html>
