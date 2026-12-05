@@ -36,10 +36,13 @@
       <main class="doc" id="main">
         <h1>Graphics</h1>
         <p>In this section you will learn how to get information about installed graphics controllers and connected displays.</p>
-        <p>
-          In version 6 the former <code>graphics()</code> function was split into two separate functions: <code>gpu()</code> (graphics controllers) and <code>displays()</code> (monitors / displays).
-          Both return plain arrays.
-        </p>
+        <div class="callout callout-warn">
+          <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+          <p>
+            <strong>Changed in version 6:</strong> the former <code>graphics()</code> function was split into two separate functions: <code>gpu()</code> (graphics controllers) and <code>displays()</code> (monitors / displays). Both return plain arrays. <code>graphics()</code> is deprecated and still returns the version 5 result <code>{ controllers, displays }</code>.
+            <a href="migration.html#4-graphics-is-split-into-gpu-and-displays">Migration guide</a>
+          </p>
+        </div>
         <p>
           On Windows, <code>displays()</code> reports physical monitors: in duplicate/mirror mode each mirrored monitor gets its own entry (sharing the resolution and position of the mirrored screen).
           All displays of such a mirrored set are flagged with
@@ -52,7 +55,7 @@
         <p>All functions in this section return a promise.</p>
 
         <section class="fn" id="gpu">
-          <h3><code>si.gpu()</code></h3>
+          <h3><code>si.gpu()</code> <span class="badge badge-new">New in v6</span></h3>
           <p class="fn-desc">array of graphics controllers</p>
           <div class="fn-meta">
             <span class="fn-returns">Returns <code>Promise&lt;object[]&gt;</code></span>
@@ -483,7 +486,7 @@ console.log(data);</code></pre>
         <h2>Displays</h2>
 
         <section class="fn" id="displays">
-          <h3><code>si.displays()</code></h3>
+          <h3><code>si.displays()</code> <span class="badge badge-new">New in v6</span></h3>
           <p class="fn-desc">array of monitors / displays</p>
           <div class="fn-meta">
             <span class="fn-returns">Returns <code>Promise&lt;object[]&gt;</code></span>

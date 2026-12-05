@@ -65,7 +65,19 @@
         <p>This library is supposed to be used as a <a href="https://nodejs.org/en/" rel="nofollow">node.js</a> backend/server-side library and will definitely not work within a browser.</p>
 
         <h2>Installation - release candidate</h2>
-        <p>Upgrading from version 5? Please read <a href="migration.html">Migrating from Version 5</a> first.</p>
+        <div class="callout callout-warn">
+          <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+          <div>
+            <p><strong>Upgrading from version 5?</strong> Version 6 has breaking changes that affect all functions:</p>
+            <ul>
+              <li>callbacks are no longer available - use <code>async / await</code> or promises</li>
+              <li>Node.js 20 or newer is required</li>
+              <li>only the documented entry points can be imported (no deep <code>dist/...</code> paths)</li>
+              <li>unsupported platforms return <code>[]</code>, the default object or <code>''</code> instead of <code>null</code></li>
+            </ul>
+            <p>Please read <a href="migration.html">Migrating from Version 5</a> and the <a href="changes.html#breaking-changes">list of breaking changes</a> first.</p>
+          </div>
+        </div>
         <h3>Install via npm</h3>
         <pre>$ npm install systeminformation@next --save</pre>
         <p>or simpler:</p>
@@ -131,7 +143,7 @@ si.cpu()
         <p>Be aware: callback style is no longer available in Version 6.</p>
         <br />
 
-        <h2>Use full library or just parts</h2>
+        <h2 id="use-full-library-or-just-parts">Use full library or just parts <span class="badge badge-new">New in v6</span></h2>
         <p>
           Using only parts of the library can help reduce memory usage and improve startup time. Only the imported function (and, for the plain function import, only the platform actually running) is
           pulled in, so unused OS implementations can be tree-shaken away.

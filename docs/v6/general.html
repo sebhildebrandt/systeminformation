@@ -47,6 +47,13 @@
           version 5 they were synchronous):
         </p>
 
+        <div class="callout callout-warn">
+          <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+          <p>
+            <strong>Changed in version 6:</strong> <code>version()</code> and <code>time()</code> are asynchronous now and return a promise (both were synchronous in version 5) - use <code>await</code>.
+            <a href="migration.html#3-time-and-version-are-asynchronous">Migration guide</a>
+          </p>
+        </div>
         <section class="fn" id="version">
           <h3><code>si.version()</code></h3>
           <p class="fn-desc">lib version</p>
@@ -162,7 +169,7 @@ console.log(data);</code></pre>
         </p>
 
         <section class="fn" id="powerShellStart">
-          <h3><code>si.powerShellStart()</code></h3>
+          <h3><code>si.powerShellStart()</code> <span class="badge badge-new">New in v6</span></h3>
           <p class="fn-desc">starts the pool upfront (optional - otherwise it starts with the first call that needs it)</p>
           <div class="fn-meta">
             <span class="fn-returns">Returns <code>Promise&lt;void&gt;</code></span>
@@ -173,7 +180,7 @@ console.log(data);</code></pre>
         </section>
 
         <section class="fn" id="powerShellRelease">
-          <h3><code>si.powerShellRelease()</code></h3>
+          <h3><code>si.powerShellRelease()</code> <span class="badge badge-new">New in v6</span></h3>
           <p class="fn-desc">terminates all pooled PowerShell processes</p>
           <div class="fn-meta">
             <span class="fn-returns">Returns <code>Promise&lt;void&gt;</code></span>

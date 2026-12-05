@@ -532,6 +532,13 @@ console.log(data);</code></pre>
           </details>
         </section>
 
+        <div class="callout callout-warn">
+          <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+          <p>
+            <strong>Changed in version 6:</strong> <code>rWaitTime</code>, <code>wWaitTime</code> and <code>tWaitTime</code> report the wait time of the last interval in ms instead of the total since boot, and are <code>null</code> on the first call.
+            <a href="migration.html#6-changed-results">Migration guide</a>
+          </p>
+        </div>
         <section class="fn" id="disksIO">
           <h3><code>si.disksIO()</code></h3>
           <p class="fn-desc">current transfer stats</p>
@@ -728,7 +735,7 @@ setInterval(async () => {
         </section>
 
         <section class="fn" id="diskSpeed">
-          <h3><code>si.diskSpeed(path, sizeMB)</code></h3>
+          <h3><code>si.diskSpeed(path, sizeMB)</code> <span class="badge badge-new">New in v6</span></h3>
           <p class="fn-desc">
             disk speed test: sequential write / read throughput. Writes a temporary test file (default 1 GB, max. 10 s per phase) into <code>path</code> (default: temp directory) and deletes it
             afterwards. Returns <code>null</code> if there is not enough free space, for RAM based file systems (tmpfs / ramfs, e.g. <code>/tmp</code> on many Linux distributions - pass a

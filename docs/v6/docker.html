@@ -1165,6 +1165,13 @@ console.log(data);</code></pre>
           </details>
         </section>
 
+        <div class="callout callout-warn">
+          <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+          <p>
+            <strong>Changed in version 6:</strong> <code>pidHost</code>, <code>ppid</code>, <code>pgid</code>, <code>nice</code>, <code>rss</code> and <code>vsz</code> are numbers now (<code>null</code> if not available) instead of strings.
+            <a href="migration.html#6-changed-results">Migration guide</a>
+          </p>
+        </div>
         <section class="fn" id="dockerContainerProcesses">
           <h3><code>si.dockerContainerProcesses(id)</code></h3>
           <p class="fn-desc">array of processes inside a container</p>

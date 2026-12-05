@@ -330,6 +330,13 @@
   }
 
   // ---------- table of contents + scrollspy ----------
+  // heading text without badges (e.g. "New in v6")
+  function headingText(h) {
+    const c = h.cloneNode(true);
+    $$('.badge', c).forEach((b) => b.remove());
+    return c.textContent.trim();
+  }
+
   function buildToc() {
     const toc = $('#toc');
     const main = $('#main');
@@ -338,7 +345,7 @@
     if (targets.length < 2) return;
     const items = targets.map((el) => {
       const isFn = el.classList.contains('fn');
-      const label = isFn ? $('h3 code', el).textContent.replace(/^si\./, '').replace(/\(.*$/, '()') : (el.classList.contains('advisory') ? $('h2', el) : el).textContent.trim();
+      const label = isFn ? $('h3 code', el).textContent.replace(/^si\./, '').replace(/\(.*$/, '()') : headingText(el.classList.contains('advisory') ? $('h2', el) : el);
       return `<li><a href="#${el.id}" class="${isFn ? 'lvl-3' : 'lvl-2'}">${escapeHtml(label)}</a></li>`;
     });
     toc.innerHTML = `<h2 class="toc-title">On this page</h2><ul>${items.join('')}</ul>`;
@@ -377,6 +384,7 @@
         pageTitle: info.title || f.page,
         key: f.name.toLowerCase(),
         fn: true,
+        isNew: !!f.isNew,
       });
     });
     idx.sections.forEach((s) => {
@@ -453,7 +461,7 @@
             g
               .map((r) => {
                 const id = 'cmdk-opt-' + n++;
-                const title = r.fn ? `<code>${highlight(r.title, q)}</code>` : highlight(r.title, q);
+                const title = r.fn ? `<code>${highlight(r.title, q)}</code>${r.isNew ? ' <span class="badge badge-new">New</span>' : ''}` : highlight(r.title, q);
                 return `<li class="cmdk-item" role="option" id="${id}" aria-selected="false" data-url="${escapeHtml(r.url)}"><i class="${r.icon}" aria-hidden="true"></i><span class="t">${title}</span><span class="p">${escapeHtml(r.fn ? r.pageTitle : r.kind === 'Sections' ? r.desc : '')}</span><span class="d">${escapeHtml(r.fn ? r.desc.replace(/<[^>]+>/g, ' ') : r.kind === 'Pages' ? r.desc : '')}</span></li>`;
               })
               .join(''),
@@ -616,7 +624,7 @@
             .filter((f) => !/-\d+$/.test(f.id))
             .map(
               (f) =>
-                `<li><a href="${href(p)}#${f.id}" title="${escapeHtml(f.desc.replace(/<[^>]+>/g, ' '))}"><code>${escapeHtml(f.name)}()</code><span class="d" aria-label="Platforms ${escapeHtml(os(f.os))}">${escapeHtml(os(f.os))}</span></a></li>`,
+                `<li><a href="${href(p)}#${f.id}" title="${escapeHtml(f.desc.replace(/<[^>]+>/g, ' '))}"><code>${escapeHtml(f.name)}()</code>${f.isNew ? '<span class="badge badge-new">New</span>' : ''}<span class="d" aria-label="Platforms ${escapeHtml(os(f.os))}">${escapeHtml(os(f.os))}</span></a></li>`,
             )
             .join('')}</ul></section>`,
       )

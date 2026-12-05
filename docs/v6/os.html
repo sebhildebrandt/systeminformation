@@ -44,6 +44,13 @@
         <h2>Operating System, Shell, Versions, Users</h2>
         <p>All functions in this section return a promise.</p>
 
+        <div class="callout callout-warn">
+          <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+          <p>
+            <strong>Changed in version 6:</strong> <code>distro</code> reports flavors and derivatives (Linux), e.g. <code>Kubuntu</code> instead of <code>Ubuntu</code> or <code>Raspberry Pi OS</code> instead of <code>Debian GNU/Linux</code> - adapt checks like <code>distro === 'Ubuntu'</code>.
+            <a href="migration.html#6-changed-results">Migration guide</a>
+          </p>
+        </div>
         <section class="fn" id="osInfo">
           <h3><code>si.osInfo()</code></h3>
           <p class="fn-desc">OS information</p>

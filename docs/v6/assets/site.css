@@ -408,6 +408,20 @@ pre:hover .copy-btn,
   color: var(--accent-strong);
   white-space: nowrap;
 }
+.badge-new {
+  background: var(--ok-bg);
+  color: var(--ok);
+}
+h2 .badge-new,
+h3 .badge-new {
+  margin-left: 0.5rem;
+  vertical-align: 0.2em;
+}
+.cat li a .badge-new,
+.cmdk-item .badge-new {
+  padding: 0.05rem 0.4rem;
+  font-size: 0.6875rem;
+}
 .badge-warn {
   background: var(--warn-bg);
   color: var(--warn);

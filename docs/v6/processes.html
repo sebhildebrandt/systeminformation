@@ -41,6 +41,13 @@
         <h2>Current Load, Processes, Services</h2>
         <p>All functions in this section return a promise.</p>
 
+        <div class="callout callout-warn">
+          <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+          <p>
+            <strong>Changed in version 6:</strong> on Linux iowait is now part of the total - <code>currentLoadIdle</code> is lower by the iowait share and all categories add up to 100%.
+            <a href="migration.html#6-changed-results">Migration guide</a>
+          </p>
+        </div>
         <section class="fn" id="cpuCurrentLoad">
           <h3><code>si.cpuCurrentLoad()</code></h3>
           <p class="fn-desc">CPU-Load. <code>currentLoad()</code> is deprecated (alias)</p>
@@ -698,7 +705,7 @@ console.log(data);</code></pre>
         </section>
 
         <section class="fn" id="processFocused">
-          <h3><code>si.processFocused()</code></h3>
+          <h3><code>si.processFocused()</code> <span class="badge badge-new">New in v6</span></h3>
           <p class="fn-desc">process owning the currently focused window. X11 only on Linux, null if not detectable</p>
           <div class="fn-meta">
             <span class="fn-returns">Returns <code>Promise&lt;object&gt;</code></span>

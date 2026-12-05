@@ -519,6 +519,13 @@ console.log(data);</code></pre>
           </details>
         </section>
 
+        <div class="callout callout-warn">
+          <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+          <p>
+            <strong>Changed in version 6:</strong> on Apple Silicon the optional package <code>macos-smc</code> replaces <code>macos-temperature-sensor</code> for <code>cpuTemperature()</code>, <code>fans()</code> and <code>cpuCurrentSpeed()</code>. <code>main</code> is now the average of the CPU sensors (<code>max</code> the hottest one), <code>chipset</code> is <code>null</code>.
+            <a href="migration.html#8-macos-temperature-apple-silicon">Migration guide</a>
+          </p>
+        </div>
         <section class="fn" id="cpuTemperature">
           <h3><code>si.cpuTemperature()</code></h3>
           <p class="fn-desc">CPU temperature in Celsius (if supported)</p>
@@ -616,7 +623,7 @@ console.log(data);</code></pre>
         </section>
 
         <section class="fn" id="fans">
-          <h3><code>si.fans()</code></h3>
+          <h3><code>si.fans()</code> <span class="badge badge-new">New in v6</span></h3>
           <p class="fn-desc">detected fans</p>
           <div class="fn-meta">
             <span class="fn-returns">Returns <code>Promise&lt;object[]&gt;</code></span>
@@ -717,7 +724,7 @@ console.log(data);</code></pre>
         </section>
 
         <section class="fn" id="npu">
-          <h3><code>si.npu()</code></h3>
+          <h3><code>si.npu()</code> <span class="badge badge-new">New in v6</span></h3>
           <p class="fn-desc">detected NPUs / AI accelerators</p>
           <div class="fn-meta">
             <span class="fn-returns">Returns <code>Promise&lt;object[]&gt;</code></span>

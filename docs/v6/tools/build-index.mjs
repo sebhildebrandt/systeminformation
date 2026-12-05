@@ -36,15 +36,16 @@ export function indexPage(page, html) {
   for (const m of main.matchAll(/<section class="fn" id="([^"]+)">([\s\S]*?)<\/section>/g)) {
     const body = m[2];
     const sig = decode((body.match(/<h3><code>([\s\S]*?)<\/code>/) || [])[1] || '');
+    const isNew = /<h3>[\s\S]*?class="badge badge-new"[\s\S]*?<\/h3>/.test(body);
     const desc = decode((body.match(/<p class="fn-desc">([\s\S]*?)<\/p>/) || [])[1] || '');
     const osList = (body.match(/<ul class="os-list"[^>]*>([\s\S]*?)<\/ul>/) || [])[1] || '';
     const os = [...osList.matchAll(/<li>(\w+)<\/li>/g)].map((x) => OS[x[1]] || '').join('');
-    functions.push({ id: m[1], name: sig.replace(/^si\./, '').split('(')[0], sig, desc, os, page });
+    functions.push({ id: m[1], name: sig.replace(/^si\./, '').split('(')[0], sig, desc, os, page, ...(isNew ? { isNew: true } : {}) });
   }
   // same id assignment as enhanceContent() in site.js: text slug, deduped against ids already in the page
   const used = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((x) => x[1]));
   for (const m of main.matchAll(/<h2([^>]*)>([\s\S]*?)<\/h2>/g)) {
-    const title = decode(m[2]);
+    const title = decode(m[2].replace(/<span class="badge[^"]*">[\s\S]*?<\/span>/g, ''));
     let id = (m[1].match(/id="([^"]+)"/) || [])[1];
     if (!id) {
       const base = slug(title);
@@ -86,9 +87,9 @@ function build() {
 // self-check of the parser on a tiny fixture
 function selftest() {
   const html =
-    '<main><h2>A &amp; B</h2><section class="fn" id="cpu"><h3><code>si.cpu()</code></h3><p class="fn-desc">CPU <b>info</b></p><ul class="os-list"><li>Linux</li><li>Windows</li></ul></section><h2 id="x">X</h2><h2>A &amp; B</h2></main>';
+    '<main><h2>A &amp; B</h2><section class="fn" id="cpu"><h3><code>si.cpu()</code> <span class="badge badge-new">New in v6</span></h3><p class="fn-desc">CPU <b>info</b></p><ul class="os-list"><li>Linux</li><li>Windows</li></ul></section><h2 id="x">X <span class="badge badge-new">New in v6</span></h2><h2>A &amp; B</h2></main>';
   const r = indexPage('cpu', html);
-  const ok = r.functions.length === 1 && r.functions[0].name === 'cpu' && r.functions[0].os === 'LW' && r.functions[0].desc === 'CPU info' && r.sections.map((s) => s.id).join() === 'a-b,x,a-b-2';
+  const ok = r.functions.length === 1 && r.functions[0].name === 'cpu' && r.functions[0].os === 'LW' && r.functions[0].desc === 'CPU info' && r.functions[0].isNew === true && r.sections[1].title === 'X' && r.sections.map((s) => s.id).join() === 'a-b,x,a-b-2';
   if (!ok) {
     console.error('selftest failed', JSON.stringify(r));
     process.exit(1);
