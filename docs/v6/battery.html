@@ -37,7 +37,7 @@
         <h1>Battery</h1>
         <p>In this section you will learn how to get battery information - if supported by system:</p>
         <p>For function reference and examples we assume, that we imported <code>systeminformation</code> as follows:</p>
-        <pre><code class="language-js">const si = require('systeminformation');</code></pre>
+        <pre><code class="language-js">import si from 'systeminformation';</code></pre>
         <h2>Battery Data</h2>
         <p>All functions in this section return a promise.</p>
         <div class="callout callout-warn">
@@ -206,8 +206,9 @@
           <details class="example">
             <summary>Example</summary>
             <div class="example-body">
-              <pre><code class="language-js">const si = require('systeminformation');
-si.battery().then(data => console.log(data));</code></pre>
+              <pre><code class="language-js">import si from 'systeminformation';
+const data = await si.battery();
+console.log(data);</code></pre>
               <pre class="output">
 [
   {

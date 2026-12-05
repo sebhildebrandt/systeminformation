@@ -63,7 +63,7 @@ who contributed to this project!
 
 The official release of **systeminformation 6.0.0** is planned for **Saturday, December 12, 2026**. This is a major release with **breaking changes**, so please review the changelog and prepare your code before upgrading.
 
-jIf you want to test the new version 6.0 (currently a release candidate), you can install it this way:
+If you want to test the new version 6.0 (currently a release candidate), you can install it this way:
 
 ```bash
 npm i systeminformation@next

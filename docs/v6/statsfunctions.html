@@ -53,13 +53,12 @@
 
         <p>So basically, if you e.g. need a values for network stats every second, your code should look like this:</p>
 
-        <pre><code class="language-js">const si = require('systeminformation');
+        <pre><code class="language-js">import si from 'systeminformation';
 
-setInterval(function() {
-    si.networkStats().then(data => {
-        console.log(data);
-    })
-}, 1000)</code></pre>
+setInterval(async () => {
+  const data = await si.networkStats();
+  console.log(data);
+}, 1000);</code></pre>
         <p>Beginning with the second call, you get network transfer values per second.</p>
         <h2>Observe System Parameters</h2>
         <p>
@@ -87,10 +86,10 @@ setInterval(function() {
           <details class="example">
             <summary>Example</summary>
             <div class="example-body">
-              <pre><code class="language-js">const si = require('systeminformation');
+              <pre><code class="language-js">import si from 'systeminformation';
 
 // define all values, you want to get back
-valueObject = {
+const valueObject = {
   battery: 'acConnected'
 }
 
@@ -99,7 +98,7 @@ function usersCallback(data) {
 }
 
 // now define the observer function
-let observer = si.observe(valueObject, 1000, usersCallback);
+const observer = si.observe(valueObject, 1000, usersCallback);
 
 // In this example we stop our observer function after 30 seconds
 setTimeout(() => {

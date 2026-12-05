@@ -37,7 +37,7 @@
         <h1>Virtual Box</h1>
         <p>In this section you will learn how to get information about virtual box VMs:</p>
         <p>For function reference and examples we assume, that we imported <code>systeminformation</code> as follows:</p>
-        <pre><code class="language-js">const si = require('systeminformation');</code></pre>
+        <pre><code class="language-js">import si from 'systeminformation';</code></pre>
         <h2>VMs</h2>
         <p>All functions in this section return a promise.</p>
 
@@ -398,8 +398,9 @@
           <details class="example">
             <summary>Example</summary>
             <div class="example-body">
-              <pre><code class="language-js">const si = require('systeminformation');
-si.vboxInfo().then(data => console.log(data));</code></pre>
+              <pre><code class="language-js">import si from 'systeminformation';
+const data = await si.vboxInfo();
+console.log(data);</code></pre>
               <pre class="output">
 [
   {

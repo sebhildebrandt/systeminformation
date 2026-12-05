@@ -43,7 +43,7 @@
           availability of site, public IP addresses):
         </p>
         <p>For function reference and examples we assume, that we imported <code>systeminformation</code> as follows:</p>
-        <pre><code class="language-js">const si = require('systeminformation');</code></pre>
+        <pre><code class="language-js">import si from 'systeminformation';</code></pre>
         <h2>Network Interfaces, Network Stats, Network Connections</h2>
         <p>All functions in this section return a promise.</p>
 
@@ -295,8 +295,9 @@
           <details class="example">
             <summary>Example</summary>
             <div class="example-body">
-              <pre><code class="language-js">const si = require('systeminformation');
-si.networkInterfaces().then(data => console.log(data));</code></pre>
+              <pre><code class="language-js">import si from 'systeminformation';
+const data = await si.networkInterfaces();
+console.log(data);</code></pre>
               <pre class="output">
 [
   {
@@ -354,8 +355,9 @@ si.networkInterfaces().then(data => console.log(data));</code></pre>
 ]</pre>
               <h4>Get Default Interface only</h4>
               <p>With the 'default' parameter this function returns only the default interface</p>
-              <pre><code class="language-js">const si = require('systeminformation');
-si.networkInterfaces('default').then(data => console.log(data));</code></pre>
+              <pre><code class="language-js">import si from 'systeminformation';
+const data = await si.networkInterfaces('default');
+console.log(data);</code></pre>
               <pre class="output">
 {
   iface: 'en0',
@@ -403,8 +405,9 @@ si.networkInterfaces('default').then(data => console.log(data));</code></pre>
           <details class="example">
             <summary>Example</summary>
             <div class="example-body">
-              <pre><code class="language-js">const si = require('systeminformation');
-si.networkInterfaceDefault().then(data => console.log(data));</code></pre>
+              <pre><code class="language-js">import si from 'systeminformation';
+const data = await si.networkInterfaceDefault();
+console.log(data);</code></pre>
               <pre class="output">eth0</pre>
             </div>
           </details>
@@ -425,8 +428,9 @@ si.networkInterfaceDefault().then(data => console.log(data));</code></pre>
           <details class="example">
             <summary>Example</summary>
             <div class="example-body">
-              <pre><code class="language-js">const si = require('systeminformation');
-si.networkGatewayDefault().then(data => console.log(data));</code></pre>
+              <pre><code class="language-js">import si from 'systeminformation';
+const data = await si.networkGatewayDefault();
+console.log(data);</code></pre>
               <pre class="output">192.168.0.1</pre>
             </div>
           </details>
@@ -509,8 +513,9 @@ si.networkGatewayDefault().then(data => console.log(data));</code></pre>
           <details class="example">
             <summary>Example</summary>
             <div class="example-body">
-              <pre><code class="language-js">const si = require('systeminformation');
-si.networkRoutes().then(data => console.log(data));</code></pre>
+              <pre><code class="language-js">import si from 'systeminformation';
+const data = await si.networkRoutes();
+console.log(data);</code></pre>
               <pre class="output">
 [
   {
@@ -685,12 +690,11 @@ si.networkRoutes().then(data => console.log(data));</code></pre>
           <details class="example">
             <summary>Example</summary>
             <div class="example-body">
-              <pre><code class="language-js">const si = require('systeminformation');
-setInterval(function() {
-  si.networkStats().then(data => {
-    console.log(data);
-  })
-}, 1000)</code></pre>
+              <pre><code class="language-js">import si from 'systeminformation';
+setInterval(async () => {
+  const data = await si.networkStats();
+  console.log(data);
+}, 1000);</code></pre>
               <pre class="output">
 [
   {                                 // first call
@@ -834,8 +838,9 @@ setInterval(function() {
           <details class="example">
             <summary>Example</summary>
             <div class="example-body">
-              <pre><code class="language-js">const si = require('systeminformation');
-si.networkConnections().then(data => console.log(data));</code></pre>
+              <pre><code class="language-js">import si from 'systeminformation';
+const data = await si.networkConnections();
+console.log(data);</code></pre>
               <pre class="output">
 [
   {
@@ -934,8 +939,9 @@ si.networkConnections().then(data => console.log(data));</code></pre>
           <details class="example">
             <summary>Example</summary>
             <div class="example-body">
-              <pre><code class="language-js">const si = require('systeminformation');
-si.inetCheckSite('google.com').then(data => console.log(data));</code></pre>
+              <pre><code class="language-js">import si from 'systeminformation';
+const data = await si.inetCheckSite('google.com');
+console.log(data);</code></pre>
               <pre class="output">
 {
   url: 'google.com',
@@ -963,12 +969,14 @@ si.inetCheckSite('google.com').then(data => console.log(data));</code></pre>
           <details class="example">
             <summary>Example</summary>
             <div class="example-body">
-              <pre><code class="language-js">const si = require('systeminformation');
-si.inetLatency().then(data => console.log(data));</code></pre>
+              <pre><code class="language-js">import si from 'systeminformation';
+const data = await si.inetLatency();
+console.log(data);</code></pre>
               <pre class="output">13.484</pre>
               <pre><code class="language-js">// Example with given host IP address
-const si = require('systeminformation');
-si.inetLatency('216.58.207.142').then(data => console.log(data));</code></pre>
+import si from 'systeminformation';
+const data = await si.inetLatency('216.58.207.142');
+console.log(data);</code></pre>
               <pre class="output">11.291</pre>
             </div>
           </details>
@@ -1034,8 +1042,9 @@ si.inetLatency('216.58.207.142').then(data => console.log(data));</code></pre>
           <details class="example">
             <summary>Example</summary>
             <div class="example-body">
-              <pre><code class="language-js">const si = require('systeminformation');
-si.inetPublicIp().then(data => console.log(data));</code></pre>
+              <pre><code class="language-js">import si from 'systeminformation';
+const data = await si.inetPublicIp();
+console.log(data);</code></pre>
               <pre class="output">
 {
   ip4: '84.112.57.241',
@@ -1137,8 +1146,9 @@ si.inetPublicIp().then(data => console.log(data));</code></pre>
           <details class="example">
             <summary>Example</summary>
             <div class="example-body">
-              <pre><code class="language-js">const si = require('systeminformation');
-si.inetSpeed().then(data => console.log(data));</code></pre>
+              <pre><code class="language-js">import si from 'systeminformation';
+const data = await si.inetSpeed();
+console.log(data);</code></pre>
               <pre class="output">
 {
   server: 'speed.cloudflare.com',
@@ -1185,13 +1195,12 @@ si.inetSpeed().then(data => console.log(data));</code></pre>
 
         <p>So basically, if you e.g. need a values for filesystem stats stats every second, your code should look like this:</p>
 
-        <pre><code class="language-js">const si = require('systeminformation');
+        <pre><code class="language-js">import si from 'systeminformation';
 
-setInterval(function() {
-    si.networkStats().then(data => {
-        console.log(data);
-    })
-}, 1000)</code></pre>
+setInterval(async () => {
+  const data = await si.networkStats();
+  console.log(data);
+}, 1000);</code></pre>
         <p>Beginning with the second call, you get network transfer values per second.</p>
       </main>
       <aside class="toc" id="toc" aria-label="On this page"></aside>

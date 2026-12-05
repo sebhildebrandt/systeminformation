@@ -40,7 +40,7 @@
         <h1>OS</h1>
         <p>In this section you will learn how to get information about the installed operating system, versions of installed development specific software packages, shell and users online:</p>
         <p>For function reference and examples we assume, that we imported <code>systeminformation</code> as follows:</p>
-        <pre><code class="language-js">const si = require('systeminformation');</code></pre>
+        <pre><code class="language-js">import si from 'systeminformation';</code></pre>
         <h2>Operating System, Shell, Versions, Users</h2>
         <p>All functions in this section return a promise.</p>
 
@@ -275,8 +275,9 @@
           <details class="example">
             <summary>Example</summary>
             <div class="example-body">
-              <pre><code class="language-js">const si = require('systeminformation');
-si.osInfo().then(data => console.log(data));</code></pre>
+              <pre><code class="language-js">import si from 'systeminformation';
+const data = await si.osInfo();
+console.log(data);</code></pre>
               <pre class="output">
 {
   platform: 'darwin',
@@ -856,8 +857,9 @@ si.osInfo().then(data => console.log(data));</code></pre>
           <details class="example">
             <summary>Example</summary>
             <div class="example-body">
-              <pre><code class="language-js">const si = require('systeminformation');
-si.versions().then(data => console.log(data));</code></pre>
+              <pre><code class="language-js">import si from 'systeminformation';
+const data = await si.versions();
+console.log(data);</code></pre>
               <pre class="output">
 {
   kernel: '25.5.0',
@@ -918,8 +920,9 @@ si.versions().then(data => console.log(data));</code></pre>
   zsh: '5.9'
 }</pre>
               <h4>Example 2</h4>
-              <pre><code class="language-js">const si = require('systeminformation');
-si.versions('npm, php, postgresql').then(data => console.log(data));</code></pre>
+              <pre><code class="language-js">import si from 'systeminformation';
+const data = await si.versions('npm, php, postgresql');
+console.log(data);</code></pre>
               <pre class="output">
 {
   npm: '6.13.6',
@@ -1017,8 +1020,9 @@ si.versions('npm, php, postgresql').then(data => console.log(data));</code></pre
           <details class="example">
             <summary>Example</summary>
             <div class="example-body">
-              <pre><code class="language-js">const si = require('systeminformation');
-si.users().then(data => console.log(data));</code></pre>
+              <pre><code class="language-js">import si from 'systeminformation';
+const data = await si.users();
+console.log(data);</code></pre>
               <pre class="output">
 [
   {

@@ -37,7 +37,7 @@
         <h1>CPU</h1>
         <p>In this section you will learn how to get CPU data including current speed and temperature:</p>
         <p>For function reference and examples we assume, that we imported <code>systeminformation</code> as follows:</p>
-        <pre><code class="language-js">const si = require('systeminformation');</code></pre>
+        <pre><code class="language-js">import si from 'systeminformation';</code></pre>
         <h2>CPU Data</h2>
         <p>All functions in this section return a promise.</p>
 
@@ -298,8 +298,9 @@
           <details class="example">
             <summary>Example</summary>
             <div class="example-body">
-              <pre><code class="language-js">const si = require('systeminformation');
-si.cpu().then(data => console.log(data));</code></pre>
+              <pre><code class="language-js">import si from 'systeminformation';
+const data = await si.cpu();
+console.log(data);</code></pre>
               <pre class="output">
 {
     manufacturer: 'Intel®',
@@ -341,8 +342,9 @@ si.cpu().then(data => console.log(data));</code></pre>
           <details class="example">
             <summary>Example</summary>
             <div class="example-body">
-              <pre><code class="language-js">const si = require('systeminformation');
-si.cpuFlags().then(data => console.log(data));</code></pre>
+              <pre><code class="language-js">import si from 'systeminformation';
+const data = await si.cpuFlags();
+console.log(data);</code></pre>
               <pre class="output">
 fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge
 </pre>
@@ -418,8 +420,9 @@ fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge
           <details class="example">
             <summary>Example</summary>
             <div class="example-body">
-              <pre><code class="language-js">const si = require('systeminformation');
-si.cpuCache().then(data => console.log(data));</code></pre>
+              <pre><code class="language-js">import si from 'systeminformation';
+const data = await si.cpuCache();
+console.log(data);</code></pre>
               <pre class="output">
 { l1d: 262144, l1i: 262144, l2: 2097152, l3: 16777216 }
 </pre>
@@ -496,8 +499,9 @@ si.cpuCache().then(data => console.log(data));</code></pre>
           <details class="example">
             <summary>Example</summary>
             <div class="example-body">
-              <pre><code class="language-js">const si = require('systeminformation');
-si.cpuCurrentSpeed().then(data => console.log(data));</code></pre>
+              <pre><code class="language-js">import si from 'systeminformation';
+const data = await si.cpuCurrentSpeed();
+console.log(data);</code></pre>
               <pre class="output">
 {
   min: 0.86,
@@ -592,8 +596,9 @@ si.cpuCurrentSpeed().then(data => console.log(data));</code></pre>
           <details class="example">
             <summary>Example</summary>
             <div class="example-body">
-              <pre><code class="language-js">const si = require('systeminformation');
-si.cpuTemperature().then(data => console.log(data));</code></pre>
+              <pre><code class="language-js">import si from 'systeminformation';
+const data = await si.cpuTemperature();
+console.log(data);</code></pre>
               <pre class="output">
 {
   main: 34,
@@ -686,8 +691,9 @@ si.cpuTemperature().then(data => console.log(data));</code></pre>
           <details class="example">
             <summary>Example</summary>
             <div class="example-body">
-              <pre><code class="language-js">const si = require('systeminformation');
-si.fans().then(data =&gt; console.log(data));</code></pre>
+              <pre><code class="language-js">import si from 'systeminformation';
+const data = await si.fans();
+console.log(data);</code></pre>
               <pre class="output">
 [
   {
@@ -804,8 +810,9 @@ si.fans().then(data =&gt; console.log(data));</code></pre>
           <details class="example">
             <summary>Example</summary>
             <div class="example-body">
-              <pre><code class="language-js">const si = require('systeminformation');
-si.npu().then(data => console.log(data));</code></pre>
+              <pre><code class="language-js">import si from 'systeminformation';
+const data = await si.npu();
+console.log(data);</code></pre>
               <pre class="output">
 [
   {

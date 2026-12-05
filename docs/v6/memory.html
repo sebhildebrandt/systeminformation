@@ -37,7 +37,7 @@
         <h1>Memory</h1>
         <p>In this section you will learn how to get overall memory information (usage by OS) and memory module layout:</p>
         <p>For function reference and examples we assume, that we imported <code>systeminformation</code> as follows:</p>
-        <pre><code class="language-js">const si = require('systeminformation');</code></pre>
+        <pre><code class="language-js">import si from 'systeminformation';</code></pre>
         <h2>System Memory and Memory Layout</h2>
         <p>All functions in this section return a promise.</p>
 
@@ -199,8 +199,9 @@
           <details class="example">
             <summary>Example</summary>
             <div class="example-body">
-              <pre><code class="language-js">const si = require('systeminformation');
-si.mem().then(data => console.log(data));</code></pre>
+              <pre><code class="language-js">import si from 'systeminformation';
+const data = await si.mem();
+console.log(data);</code></pre>
               <pre class="output">
 {
   total: 67092135936,
@@ -363,8 +364,9 @@ si.mem().then(data => console.log(data));</code></pre>
           <details class="example">
             <summary>Example</summary>
             <div class="example-body">
-              <pre><code class="language-js">const si = require('systeminformation');
-si.memLayout().then(data => console.log(data));</code></pre>
+              <pre><code class="language-js">import si from 'systeminformation';
+const data = await si.memLayout();
+console.log(data);</code></pre>
               <pre class="output">
 [
   {

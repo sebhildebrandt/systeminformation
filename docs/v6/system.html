@@ -37,7 +37,7 @@
         <h1>System (Hardware)</h1>
         <p>In this section you will learn how to get basic system hardware data. We will cover the system, baseboard and bios:</p>
         <p>For function reference and examples we assume, that we imported <code>systeminformation</code> as follows:</p>
-        <pre><code class="language-js">const si = require('systeminformation');</code></pre>
+        <pre><code class="language-js">import si from 'systeminformation';</code></pre>
         <h2>System</h2>
         <p>All functions in this section return a promise.</p>
 
@@ -153,8 +153,9 @@
           <details class="example">
             <summary>Example</summary>
             <div class="example-body">
-              <pre><code class="language-js">const si = require('systeminformation');
-si.system().then(data => console.log(data));</code></pre>
+              <pre><code class="language-js">import si from 'systeminformation';
+const data = await si.system();
+console.log(data);</code></pre>
               <pre class="output">
 {
   manufacturer: 'Apple Inc.',
@@ -229,8 +230,9 @@ si.system().then(data => console.log(data));</code></pre>
           <details class="example">
             <summary>Example</summary>
             <div class="example-body">
-              <pre><code class="language-js">const si = require('systeminformation');
-si.uuid().then(data => console.log(data));</code></pre>
+              <pre><code class="language-js">import si from 'systeminformation';
+const data = await si.uuid();
+console.log(data);</code></pre>
               <pre class="output">
 {
   os: 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx',
@@ -340,8 +342,9 @@ si.uuid().then(data => console.log(data));</code></pre>
           <details class="example">
             <summary>Example</summary>
             <div class="example-body">
-              <pre><code class="language-js">const si = require('systeminformation');
-si.bios().then(data => console.log(data));</code></pre>
+              <pre><code class="language-js">import si from 'systeminformation';
+const data = await si.bios();
+console.log(data);</code></pre>
               <pre class="output">
 {
   vendor: 'American Megatrends Inc.',
@@ -460,8 +463,9 @@ si.bios().then(data => console.log(data));</code></pre>
           <details class="example">
             <summary>Example</summary>
             <div class="example-body">
-              <pre><code class="language-js">const si = require('systeminformation');
-si.baseboard().then(data => console.log(data));</code></pre>
+              <pre><code class="language-js">import si from 'systeminformation';
+const data = await si.baseboard();
+console.log(data);</code></pre>
               <pre class="output">
 {
   manufacturer: 'ASRock',
@@ -570,8 +574,9 @@ si.baseboard().then(data => console.log(data));</code></pre>
           <details class="example">
             <summary>Example</summary>
             <div class="example-body">
-              <pre><code class="language-js">const si = require('systeminformation');
-si.chassis().then(data => console.log(data));</code></pre>
+              <pre><code class="language-js">import si from 'systeminformation';
+const data = await si.chassis();
+console.log(data);</code></pre>
               <pre class="output">
 {
   manufacturer: 'Apple Inc.',

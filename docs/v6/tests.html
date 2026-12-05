@@ -45,13 +45,13 @@
         <h2>Testing on your platform</h2>
         <p>First of all make sure, that you have <code>git</code> installed on your machine.</p>
         <p>Next you need to clone the git repository <strong>of the current release candidate</strong> to a directory of your choice:</p>
-        <pre><code class="language-js">git clone -b v6 https://github.com/sebhildebrandt/systeminformation.git</code></pre>
+        <pre><code class="language-bash">git clone -b v6 https://github.com/sebhildebrandt/systeminformation.git</code></pre>
         <p>Go inside the newly created <code>systeminformation</code> directory</p>
-        <pre><code class="language-js">cd systeminformation</code></pre>
+        <pre><code class="language-bash">cd systeminformation</code></pre>
         <p>If you already cloned the repository, make sure that you have the latest version installed:</p>
-        <pre><code class="language-js">git pull</code></pre>
+        <pre><code class="language-bash">git pull</code></pre>
         <p>Now you can start the test with</p>
-        <pre><code class="language-js">npm ci             # install dev dependencies
+        <pre><code class="language-bash">npm ci             # install dev dependencies
 npm run build      # build / compile package (tsc)
 
 npm run test</code></pre>

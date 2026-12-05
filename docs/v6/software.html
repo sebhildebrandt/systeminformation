@@ -36,7 +36,7 @@
       <main class="doc" id="main">
         <h1>Software</h1>
         <p>For function reference and examples we assume, that we imported <code>systeminformation</code> as follows:</p>
-        <pre><code class="language-js">const si = require('systeminformation');</code></pre>
+        <pre><code class="language-js">import si from 'systeminformation';</code></pre>
         <h2>Installed Software</h2>
         <p>All functions in this section return a promise.</p>
 
@@ -143,8 +143,9 @@
           <details class="example">
             <summary>Example</summary>
             <div class="example-body">
-              <pre><code class="language-js">const si = require('systeminformation');
-si.software().then(data => console.log(data));</code></pre>
+              <pre><code class="language-js">import si from 'systeminformation';
+const data = await si.software();
+console.log(data);</code></pre>
               <pre class="output">
 [
   {
@@ -217,8 +218,9 @@ si.software().then(data => console.log(data));</code></pre>
           <details class="example">
             <summary>Example</summary>
             <div class="example-body">
-              <pre><code class="language-js">const si = require('systeminformation');
-si.npm().then(data => console.log(data));</code></pre>
+              <pre><code class="language-js">import si from 'systeminformation';
+const data = await si.npm();
+console.log(data);</code></pre>
               <pre class="output">
 [
   {

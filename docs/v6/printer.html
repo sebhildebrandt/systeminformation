@@ -37,7 +37,7 @@
         <h1>Printer</h1>
         <p>In this section you will learn how to get information about detected printers:</p>
         <p>For function reference and examples we assume, that we imported <code>systeminformation</code> as follows:</p>
-        <pre><code class="language-js">const si = require('systeminformation');</code></pre>
+        <pre><code class="language-js">import si from 'systeminformation';</code></pre>
         <h2>Detected Printers</h2>
         <p>All functions in this section return a promise.</p>
 
@@ -154,8 +154,9 @@
           <details class="example">
             <summary>Example</summary>
             <div class="example-body">
-              <pre><code class="language-js">const si = require('systeminformation');
-si.printer().then(data => console.log(data));</code></pre>
+              <pre><code class="language-js">import si from 'systeminformation';
+const data = await si.printer();
+console.log(data);</code></pre>
               <pre class="output">
 [
   {

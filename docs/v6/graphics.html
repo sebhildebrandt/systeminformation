@@ -47,7 +47,7 @@
           (Linux, macOS and Windows).
         </p>
         <p>For function reference and examples we assume, that we imported <code>systeminformation</code> as follows:</p>
-        <pre><code class="language-js">const si = require('systeminformation');</code></pre>
+        <pre><code class="language-js">import si from 'systeminformation';</code></pre>
         <h2>Graphics Controllers</h2>
         <p>All functions in this section return a promise.</p>
 
@@ -325,8 +325,9 @@
           <details class="example">
             <summary>Example</summary>
             <div class="example-body">
-              <pre><code class="language-js">const si = require('systeminformation');
-si.gpu().then(data => console.log(data));</code></pre>
+              <pre><code class="language-js">import si from 'systeminformation';
+const data = await si.gpu();
+console.log(data);</code></pre>
               <pre class="output">
 [
   {
@@ -782,8 +783,9 @@ si.gpu().then(data => console.log(data));</code></pre>
                 there, and since there is no "primary" display either, <code>main</code> goes to the built-in panel, or to the first connector when there is none.
               </p>
 
-              <pre><code class="language-js">const si = require('systeminformation');
-si.displays().then(data => console.log(data));</code></pre>
+              <pre><code class="language-js">import si from 'systeminformation';
+const data = await si.displays();
+console.log(data);</code></pre>
               <pre class="output">
 [
   {
