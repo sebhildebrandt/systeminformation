@@ -517,7 +517,7 @@ console.log(data);</code></pre>
 
         <section class="fn" id="dockerImages">
           <h3><code>si.dockerImages(all)</code></h3>
-          <p class="fn-desc">returns array of top level/all docker images<br />all = false (default): top level images only (like <code>docker images</code>)</p>
+          <p class="fn-desc">returns array of top level/all docker images. all = false (default): top level images only (like <code>docker images</code>)</p>
           <div class="fn-meta">
             <span class="fn-returns">Returns <code>Promise&lt;object[]&gt;</code></span>
             <ul class="os-list" aria-label="Supported platforms">
@@ -740,7 +740,7 @@ console.log(data);</code></pre>
 
         <section class="fn" id="dockerContainers">
           <h3><code>si.dockerContainers(all)</code></h3>
-          <p class="fn-desc">returns array of active/all docker containers<br />all = false (default): running containers only (like <code>docker ps</code>)</p>
+          <p class="fn-desc">returns array of active/all docker containers. all = false (default): running containers only (like <code>docker ps</code>)</p>
           <div class="fn-meta">
             <span class="fn-returns">Returns <code>Promise&lt;object[]&gt;</code></span>
             <ul class="os-list" aria-label="Supported platforms">
@@ -975,7 +975,7 @@ console.log(data);</code></pre>
 
         <section class="fn" id="dockerContainerStats">
           <h3><code>si.dockerContainerStats(ids)</code></h3>
-          <p class="fn-desc">statistics for specific containers<br />container IDs: comma separated string or array,<br />pass '*' for all containers</p>
+          <p class="fn-desc">statistics for specific containers. Container IDs: comma separated string or array, pass '*' for all containers</p>
           <div class="fn-meta">
             <span class="fn-returns">Returns <code>Promise&lt;object[]&gt;</code></span>
             <ul class="os-list" aria-label="Supported platforms">
@@ -1464,7 +1464,7 @@ console.log(data);</code></pre>
 
         <section class="fn" id="dockerAll">
           <h3><code>si.dockerAll()</code></h3>
-          <p class="fn-desc">list of all containers including their stats<br />and processes in one single array</p>
+          <p class="fn-desc">list of all containers including their stats and processes in one single array</p>
           <div class="fn-meta">
             <span class="fn-returns">Returns <code>Promise&lt;object&gt;</code></span>
             <ul class="os-list" aria-label="Supported platforms">

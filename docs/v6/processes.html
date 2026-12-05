@@ -43,7 +43,7 @@
 
         <section class="fn" id="cpuCurrentLoad">
           <h3><code>si.cpuCurrentLoad()</code></h3>
-          <p class="fn-desc">CPU-Load<br /><code>currentLoad()</code> is deprecated (alias)</p>
+          <p class="fn-desc">CPU-Load. <code>currentLoad()</code> is deprecated (alias)</p>
           <div class="fn-meta">
             <span class="fn-returns">Returns <code>Promise&lt;object&gt;</code></span>
             <ul class="os-list" aria-label="Supported platforms">
@@ -258,7 +258,7 @@ console.log(data);</code></pre>
 
         <section class="fn" id="cpuFullLoad">
           <h3><code>si.cpuFullLoad()</code></h3>
-          <p class="fn-desc">CPU full load since bootup in %<br /><code>fullLoad()</code> is deprecated (alias)</p>
+          <p class="fn-desc">CPU full load since bootup in %. <code>fullLoad()</code> is deprecated (alias)</p>
           <div class="fn-meta">
             <span class="fn-returns">Returns <code>Promise&lt;integer&gt;</code></span>
             <ul class="os-list" aria-label="Supported platforms">
@@ -586,7 +586,7 @@ console.log(data);</code></pre>
 
         <section class="fn" id="processLoad">
           <h3><code>si.processLoad('nginx, ssl')</code></h3>
-          <p class="fn-desc">detailed information about given processes<br />pass comma separated string, array or<br />'*' for all processes</p>
+          <p class="fn-desc">detailed information about given processes. Pass comma separated string, array or '*' for all processes</p>
           <div class="fn-meta">
             <span class="fn-returns">Returns <code>Promise&lt;object[]&gt;</code></span>
             <ul class="os-list" aria-label="Supported platforms">
@@ -699,7 +699,7 @@ console.log(data);</code></pre>
 
         <section class="fn" id="processFocused">
           <h3><code>si.processFocused()</code></h3>
-          <p class="fn-desc">process owning the currently focused window<br />X11 only on Linux, null if not detectable</p>
+          <p class="fn-desc">process owning the currently focused window. X11 only on Linux, null if not detectable</p>
           <div class="fn-meta">
             <span class="fn-returns">Returns <code>Promise&lt;object&gt;</code></span>
             <ul class="os-list" aria-label="Supported platforms">
@@ -770,10 +770,7 @@ console.log(data);</code></pre>
 
         <section class="fn" id="services">
           <h3><code>si.services('mysql, apache2')</code></h3>
-          <p class="fn-desc">
-            pass comma separated string or array of services<br />pass &quot;*&quot; for ALL services (linux/win only)<br />Linux: state, start mode and PIDs come from systemd, service names are
-            matched exactly (case insensitive)
-          </p>
+          <p class="fn-desc">pass comma separated string or array of services, pass &quot;*&quot; for ALL services (linux/win only). Linux: state, start mode and PIDs come from systemd, service names are matched exactly (case insensitive)</p>
           <div class="fn-meta">
             <span class="fn-returns">Returns <code>Promise&lt;object[]&gt;</code></span>
             <ul class="os-list" aria-label="Supported platforms">
