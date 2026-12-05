@@ -173,16 +173,17 @@ const data = await si.get({
           </div>
         </section>
 
-        <section class="home-section" id="reference" aria-labelledby="reference-title">
-          <h2 id="reference-title">Function reference</h2>
-          <p class="section-lead">
-            Every function, grouped by area. Letters show the supported platforms (L Linux, B BSD, M macOS, W Windows, S SunOS). Press <kbd>/</kbd> or
-            <button class="btn-link" type="button" data-open-search>search</button> to jump straight to one.
-          </p>
-          <div class="catalog" id="catalog">
-            <noscript
-              ><p>The function list needs JavaScript. Use the navigation, for example <a href="cpu.html">CPU</a> or <a href="network.html">Network</a>.</p></noscript
-            >
+        <section class="home-section reveal" aria-labelledby="v6-title">
+          <div class="v6-note">
+            <i class="fa-solid fa-code-compare" aria-hidden="true"></i>
+            <div>
+              <h2 id="v6-title">Version 6 is not fully backward compatible</h2>
+              <p>It is a complete rewrite in TypeScript with breaking changes: callbacks are gone, some functions were split or renamed. Read the changes before upgrading an existing project.</p>
+            </div>
+            <div class="actions">
+              <a class="btn btn-primary" href="migration.html">Migration guide</a>
+              <a class="btn btn-ghost" href="changes.html">All changes</a>
+            </div>
           </div>
         </section>
 
@@ -203,17 +204,16 @@ const data = await si.get({
           </ul>
         </section>
 
-        <section class="home-section home-end reveal" aria-labelledby="v6-title">
-          <div class="v6-note">
-            <i class="fa-solid fa-code-compare" aria-hidden="true"></i>
-            <div>
-              <h2 id="v6-title">Version 6 is not fully backward compatible</h2>
-              <p>It is a complete rewrite in TypeScript with breaking changes: callbacks are gone, some functions were split or renamed. Read the changes before upgrading an existing project.</p>
-            </div>
-            <div class="actions">
-              <a class="btn btn-primary" href="migration.html">Migration guide</a>
-              <a class="btn btn-ghost" href="changes.html">All changes</a>
-            </div>
+        <section class="home-section home-end" id="reference" aria-labelledby="reference-title">
+          <h2 id="reference-title">Function reference</h2>
+          <p class="section-lead">
+            Every function, grouped by area. Letters show the supported platforms (L Linux, B BSD, M macOS, W Windows, S SunOS). Press <kbd>/</kbd> or
+            <button class="btn-link" type="button" data-open-search>search</button> to jump straight to one.
+          </p>
+          <div class="catalog" id="catalog">
+            <noscript
+              ><p>The function list needs JavaScript. Use the navigation, for example <a href="cpu.html">CPU</a> or <a href="network.html">Network</a>.</p></noscript
+            >
           </div>
           <p class="prev-versions">
             Documentation for previous versions: <a href="../index.html">Version 5</a> and <a href="../v4/index.html">Version 4</a>. Like the library?

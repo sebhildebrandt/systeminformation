@@ -493,6 +493,8 @@ pre:hover .copy-btn,
 .version-badge {
   font-family: var(--font-mono);
   font-weight: 500;
+  font-size: 0.8125rem;
+  padding: 0.25rem 0.65rem;
 }
 .search-trigger {
   display: inline-flex;
@@ -1269,10 +1271,10 @@ dialog::backdrop {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.3rem 0.75rem 0.3rem 0.35rem;
+  padding: 0.4rem 0.95rem 0.4rem 0.4rem;
   border: 1px solid rgb(172 201 227 / 0.3);
   border-radius: 999px;
-  font-size: 0.8125rem;
+  font-size: 0.9375rem;
   color: #c3d3e2;
   text-decoration: none;
   background: rgb(8 17 29 / 0.5);
@@ -1285,6 +1287,7 @@ dialog::backdrop {
 .hero-tag .badge {
   background: var(--ice);
   color: #04203a;
+  font-size: 0.8125rem;
 }
 .install {
   display: flex;
@@ -1707,7 +1710,7 @@ dialog::backdrop {
   padding-bottom: clamp(3.5rem, 7vw, 6rem);
 }
 .prev-versions {
-  margin-top: 1.5rem;
+  margin-top: 2.5rem;
   color: var(--text-3);
   font-size: 0.9375rem;
 }
@@ -1804,6 +1807,13 @@ dialog::backdrop {
   }
 }
 @media (max-width: 860px) {
+  .hero-tag {
+    padding: 0.3rem 0.75rem 0.3rem 0.35rem;
+    font-size: 0.8125rem;
+  }
+  .hero-tag .badge {
+    font-size: 0.75rem;
+  }
   .topbar .brand {
     gap: 0.6rem;
     font-size: 1.0625rem;

@@ -33,16 +33,11 @@
 ### 1 Billion Downloads
 
 ```
-        .''.             .        *''*                  .''.          *''*
-       :_\/_:          _\(/_  .:.*_\/_*      .''.      :_\/_:  .:.   *_\/_*
-       : /\ :          ./)\   ':'* /\ *     :_\/_:     : /\ :  ':'   * /\ *
-        '..'             '      *..*        : /\ :      '..'          *..*
-                                             '..'
-                 _   ____ ___ _     _     ___ ___  _   _
-                / | | __ )_ _| |   | |   |_ _/ _ \| \ | |
-                | | |  _ \| || |   | |    | | | | |  \| |
-                | | | |_) | || |___| |___ | | |_| | |\  |
-                |_| |____/___|_____|_____|___\___/|_| \_|
+                 _    ____ ___ _     _     ___ ___  _   _
+                / |  | __ )_ _| |   | |   |_ _/ _ \| \ | |
+                | |  |  _ \| || |   | |    | | | | |  \| |
+                | |  | |_) | || |___| |___ | | |_| | |\  |
+                |_|  |____/___|_____|_____|___\___/|_| \_|
 
             D  O  W  N  L  O  A  D  S    -    T H A N K   Y O U
 ```
@@ -60,11 +55,15 @@ who contributed to this project!
 > 🏆🏆🏆 We're proud to have just released the first release candidate of the new version 6 of systeminformation.
 > Version 6 of this package (written completely in TypeScript) is
 > coming with a lot of new features and improvements. We also cleaned up the API so
-> there will also be some breaking changes.
+> there will also be some **breaking changes**.
 >
 > **Thanks to everyone testing this new version!**
 
-If you want to test the new version 6.0 (currently release candidate), you can install it this way:
+### systeminformation 6.0.0 – Release Announcement
+
+The official release of **systeminformation 6.0.0** is planned for **Saturday, December 12, 2026**. This is a major release with **breaking changes**, so please review the changelog and prepare your code before upgrading.
+
+jIf you want to test the new version 6.0 (currently a release candidate), you can install it this way:
 
 ```bash
 npm i systeminformation@next
@@ -80,7 +79,7 @@ Test it with your existing code - be sure to check all **breaking changes**. The
 | `version()`  | synchronous                 | `await si.version()`  | version() is now **asynchronous** too - **all** functions are now async                                                     |
 | callbacks    | `si.cpu(data => { ...})`    | removed               | **callbacks are no longer available** - use async / await (preferred) or promises                                           |
 | `graphics()` | `{ controllers, displays }` | `gpu()`, `displays()` | graphics() was split into two functions, each returning a plain array - graphics() is still available as deprecated wrapper |
-| `battery()`  | `{ hasBattery, ... }`       | `[{ ... }]`           | battery() returns an array, one entry per battery - empty without battery, `hasBattery` and `additionalBatteries` removed  |
+| `battery()`  | `{ hasBattery, ... }`       | `[{ ... }]`           | battery() returns an array, one entry per battery - empty without battery, `hasBattery` and `additionalBatteries` removed   |
 | Node.js      | >= 10.0                     | **>= 20.0**           | minimum Node.js version is now 20.0                                                                                         |
 
 Docs and the full list of changes can be found here:
