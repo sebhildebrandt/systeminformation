@@ -104,7 +104,7 @@ npm run ci      # for the whole test run
 npm run test    # for testing individual functions
 ```
 
-Thank you for testing and reporting! Please report any issue with the prefix "v6.rc.2: "
+Thank you for testing and reporting! Please report any issue with the prefix "v6.rc.6: "
 
 ## Please support this project ... ☕️
 
