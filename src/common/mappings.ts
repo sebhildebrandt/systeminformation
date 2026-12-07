@@ -304,6 +304,7 @@ const LOGO_BY_OS_ID: Record<string, string> = {
   manjaro: 'manjaro',
   nixos: 'nixos',
   nobara: 'nobara',
+  omarchy: 'omarchy',
   'opensuse-leap': 'opensuse',
   'opensuse-tumbleweed': 'opensuse',
   pclinuxos: 'pclinuxos',
@@ -351,6 +352,8 @@ export const getLogoFile = (distro = '', id = '') => {
       return 'mandriva';
     case distro.indexOf('manjaro') !== -1:
       return 'manjaro';
+    case distro.indexOf('omarchy') !== -1:
+      return 'omarchy';
     case word('mint'):
       return 'mint';
     case word('mx'):

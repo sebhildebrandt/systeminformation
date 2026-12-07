@@ -45,8 +45,7 @@ const getInstallDate = async (): Promise<Date | null> => {
 
 // newest package manager activity = last time the system was updated
 const getLastUpdate = async (): Promise<Date | null> => {
-  const paths =
-    '/var/log/apt/history.log /var/log/dpkg.log /var/lib/rpm/rpmdb.sqlite /var/lib/rpm/Packages /var/log/dnf.rpm.log /var/log/yum.log /var/log/zypp/history /var/log/pacman.log /lib/apk/db/installed /var/db/pkg';
+  const paths = '/var/log/apt/history.log /var/log/dpkg.log /var/lib/rpm/rpmdb.sqlite /var/lib/rpm/Packages /var/log/dnf.rpm.log /var/log/yum.log /var/log/zypp/history /var/log/pacman.log /lib/apk/db/installed /var/db/pkg';
   const { stdout } = await execSave(`stat -c %Y ${paths} 2>/dev/null`, execOptsLinux);
   const times = (stdout || '')
     .split('\n')
@@ -189,9 +188,9 @@ export const osInfo = async () => {
   await nextTick();
   const defaults = cloneObj(await initOsInfo());
   try {
-    // shell glob order: /etc/*-release sorted, then the two fixed files
+    // /usr/lib/os-release first: a vendor /etc/os-release must override it
     const releaseFiles = (await readdir('/etc').catch(() => [])).filter((file) => file.endsWith('-release') && isSafePathSegment(file)).sort();
-    const files = [...releaseFiles.map((file) => `/etc/${file}`), '/usr/lib/os-release', '/etc/openwrt_release'];
+    const files = ['/usr/lib/os-release', ...releaseFiles.map((file) => `/etc/${file}`), '/etc/openwrt_release'];
     // one shared budget - the replaced exec() capped the whole concatenation at 1 MB
     let budget = 1024 * 1024;
     const parts: string[] = [];
