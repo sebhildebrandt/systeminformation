@@ -24,6 +24,14 @@ const pickPowerShellExecutable = async () => {
   return _powerShell;
 };
 
+// Script as single-quoted PowerShell literal of {"s":script}, decoded with ConvertFrom-Json - works in
+// ConstrainedLanguage (no [Convert]/[Text.Encoding]). Non-ASCII is \u-escaped, so only ' needs doubling
+// (PowerShell also treats ‘ ’ ‚ ‛ as quotes - they are escaped too) and the literal cannot be broken out of.
+export const psScriptLiteral = (script: string) =>
+  JSON.stringify({ s: script })
+    .replace(/[\u007f-\uffff]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`)
+    .replace(/'/g, "''");
+
 // Minimal “split by \n but keep remainder”
 function splitLines(buffered: string) {
   const lines = [];
@@ -112,8 +120,8 @@ class PowerShellWorker {
       this._fail(new Error(`PowerShell exited (code=${code}, signal=${signal})`));
     });
 
-    // Initialize
-    this._writeRaw('[Console]::OutputEncoding = [System.Text.Encoding]::UTF8\n' + '$OutputEncoding = [System.Text.Encoding]::UTF8\n');
+    // Initialize - setting .NET properties throws in ConstrainedLanguage (WDAC/App Control), output stays usable
+    this._writeRaw('try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8; $OutputEncoding = [System.Text.Encoding]::UTF8 } catch {}\n');
 
     this.child.unref();
     this.child.stdin.unref();
@@ -181,13 +189,11 @@ class PowerShellWorker {
     this.busy = true;
     this.pending.set(job.id, job);
 
-    const scriptB64 = Buffer.from(job.script, 'utf8').toString('base64');
-
+    // cmdlets and language elements only: ConstrainedLanguage blocks [Convert], [Text.Encoding], [ScriptBlock], [Console]
     const wrapper = `
 $__id = '${job.id}';
 $__end = '${job.endMarker}';
-$__b64 = '${scriptB64}';
-$__script = [System.Text.Encoding]::UTF8.GetString([System.Convert]::FromBase64String($__b64));
+$__script = (ConvertFrom-Json '${psScriptLiteral(job.script)}').s;
 
 $ErrorActionPreference = 'Continue';
 try {
@@ -195,7 +201,8 @@ try {
   # 'Continue' (v5 semantics): non-terminating errors become inline text and
   # partial output of multi-statement scripts survives; only hard failures
   # reach the catch block.
-  $__out = & ([ScriptBlock]::Create($__script)) *>&1 | Out-String;
+  # child scope: variables of one job do not leak into the next
+  $__out = & { Invoke-Expression $args[0] } $__script *>&1 | Out-String;
   $__ok = $true;
 } catch {
   $__out = ($_ | Out-String);
@@ -203,8 +210,8 @@ try {
 }
 
 $__payload = @{ id = $__id; ok = $__ok; out = $__out } | ConvertTo-Json -Compress;
-[Console]::WriteLine($__payload);
-[Console]::WriteLine($__end);
+Write-Output $__payload;
+Write-Output $__end;
 `;
 
     try {
