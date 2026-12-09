@@ -91,6 +91,7 @@ For major (breaking) changes - **version 4, 3 and 2** - see end of page.
 
 | Version | Date       | Comment                                                                                             |
 | ------- | ---------- | --------------------------------------------------------------------------------------------------- |
+| 5.33.33 | 2026-12-09 | `powerShell` support ConstrainedLanguage (windows), `osInfo()` detect Omarchy (linux)               |
 | 5.33.32 | 2026-12-05 | `osInfo()` extended distribution detection (linux)                                                  |
 | 5.33.31 | 2026-11-30 | `osInfo()` improved logofile detection (linux), `networkInterfaceDefault()` no stderr (bsd)         |
 | 5.33.30 | 2026-11-29 | `system()` fixed VM detection on bare metal KVM hosts (linux)                                       |
