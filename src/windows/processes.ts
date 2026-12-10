@@ -34,7 +34,7 @@ export const processStateWin = (running: number, waiting: number, suspended: num
 const WIN_THREAD_STATES =
   'Get-Process -ErrorAction SilentlyContinue | ForEach-Object { $r=0;$w=0;$u=0; try { foreach ($t in $_.Threads) { $s=[int]$t.ThreadState; ' +
   'if ($s -eq 1 -or $s -eq 2 -or $s -eq 3 -or $s -eq 6) { $r++ } elseif ($s -eq 5) { if ([int]$t.WaitReason -eq 5) { $u++ } else { $w++ } } } } catch {}; ' +
-  '[PSCustomObject]@{i=$_.Id;r=$r;w=$w;u=$u} } | ConvertTo-Json -compress';
+  '@{i=$_.Id;r=$r;w=$w;u=$u} } | ConvertTo-Json -compress';
 
 const getWindowsProcessStates = async () => {
   const result: { [pid: number]: string } = {};

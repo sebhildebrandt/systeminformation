@@ -175,7 +175,7 @@ const parseLinesWindowsDisplaysPowershell = (
       displayId: null,
       main: true,
       mirror: false,
-      builtin: true,
+      builtin: false,
       sizeX: null,
       sizeY: null,
       connection: null,

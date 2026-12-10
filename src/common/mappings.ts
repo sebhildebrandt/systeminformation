@@ -1422,7 +1422,7 @@ const socketTypesByName = {
 
   FP5: '2200u 2300u 2500u 2600h 2700u 2800h 3200u 3250c 3250u 3300u 3350u 3450u 3500c 3500u 3550h 3580u 3700c 3700u 3750h 3780u',
 
-  FP6: '7330u 7530u 7730u pro7330u pro7530u pro7730u 4300u 4500u 4600h 4600hs 4600u 4680u 4700u 4800h 4800hs 4800u 4900h 4900hs 4980u 5125c 5300u 5400u  5425u 5500u 5560u 5600h 5600hs 5600u 5625u 5700u 5800h 5800hs 5800u 5825u 5900hs 5900hx 5980hs 5980hx 7320u 7520u',
+  FP6: '7330u 7530u 7730u pro7330u pro7530u pro7730u 4300u 4500u 4600h 4600hs 4600u 4680u 4700u 4800h 4800hs 4800u 4900h 4900hs 4980u 5125c 5300u 5400u 5425u 5500u 5560u 5600h 5600hs 5600u 5625u 5700u 5800h 5800hs 5800u 5825u 5900hs 5900hx 5980hs 5980hx 7320u 7520u',
 
   FP7: '7640hs 7840hs 7940hs 6600h 6600hs 6600u 6800h 6800hs 6800u 6900hs 6900hx 6980hs 6980hx 7335u 7440u 7535hs 7535u 7540u 7640h 7640u 7735hs 7735u 7736u 7840h 7840u 7940h',
 
@@ -1447,7 +1447,7 @@ export const getSocketTypesByName = (str: string) => {
   for (key in socketTypesByName) {
     const names = socketTypesByName[key].split(' ');
     names.forEach((element: string) => {
-      if (str.indexOf(element) >= 0) {
+      if (element && str.indexOf(element) >= 0) {
         result = key;
       }
     });
