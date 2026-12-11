@@ -98,13 +98,15 @@ export const pickDefaultAudioNames = (endpoints: WindowsAudioEndpoint[]) => ({
   capture: endpointNames(bestEndpoint(activeEndpoints(endpoints, 'Capture')))
 });
 
-export const matchesAudioDevice = (name: string, names: string[]) => {
-  const needle = (name || '').trim().toLowerCase();
-  return needle.length > 2 && names.some((entry) => entry.includes(needle));
-};
+// endpoint names also carry the instance id, so the PNP device id matches where the adapter name does not
+export const matchesAudioDevice = (keys: string | string[], names: string[]) =>
+  (Array.isArray(keys) ? keys : [keys]).some((key) => {
+    const needle = (key || '').trim().toLowerCase();
+    return needle.length > 2 && names.some((entry) => entry.includes(needle));
+  });
 
 // an adapter without any active endpoint tells us nothing about its direction
-export const audioFlowFlags = (name: string, renderNames: string[], captureNames: string[]) => {
+export const audioFlowFlags = (name: string | string[], renderNames: string[], captureNames: string[]) => {
   const out = matchesAudioDevice(name, renderNames);
   const isIn = matchesAudioDevice(name, captureNames);
   return out || isIn ? { in: isIn, out } : { in: null, out: null };
@@ -133,7 +135,7 @@ export const audioChannelWin = (pnpDeviceId: string, name: string) => {
 };
 
 // false only when every direction this device serves has a resolved default, null otherwise
-export const audioDefaultFlag = (name: string, defaults: { render: string | null; capture: string | null }, flows: { in: boolean | null; out: boolean | null }) => {
+export const audioDefaultFlag = (name: string | string[], defaults: { render: string | null; capture: string | null }, flows: { in: boolean | null; out: boolean | null }) => {
   const known = [defaults.render, defaults.capture].filter((entry): entry is string => Boolean(entry));
   if (matchesAudioDevice(name, known)) {
     return true;
@@ -166,13 +168,14 @@ export const audio = async (): Promise<AudioData[]> => {
   return psArray(deviceList)
     .filter((data: any) => data?.Name)
     .map((data: any) => {
-      const flows = audioFlowFlags(data.Name, renderNames, captureNames);
+      const keys = [data.Name, data.PNPDeviceID];
+      const flows = audioFlowFlags(keys, renderNames, captureNames);
       return {
         ...defaults,
         id: data.DeviceID || '',
         name: data.Name,
         manufacturer: (data.Manufacturer || '').trim(),
-        default: audioDefaultFlag(data.Name, defaultNames, flows),
+        default: audioDefaultFlag(keys, defaultNames, flows),
         channel: audioChannelWin(data.PNPDeviceID, data.Name),
         type: audioTypeLabel(data.Name, Boolean(flows.in), Boolean(flows.out)),
         in: flows.in,

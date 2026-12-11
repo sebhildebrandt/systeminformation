@@ -1338,10 +1338,10 @@ const socketTypesByName = {
     'g5900 g5900t g5905 g5905t g5920 g5925 g6400 g6400t g6500 g6500t g6600 i3-10100 i3-10100 i3-10100e i3-10100f i3-10100t i3-10100te i3-10105 i3-10105f i3-10105t i3-10300 i3-10300t i3-10305 i3-10305t i3-10320 i3-10325 i5-10400 i5-10400f i5-10400t i5-10500 i5-10500e i5-10500t i5-10500te i5-10600 i5-10600k i5-10600kf i5-10600t i5-11400 i5-11400f i5-11400t i5-11500 i5-11500t i5-11600 i5-11600k i7-10700 i7-10700e i7-10700f i7-10700k i7-10700kf i7-10700t i7-10700te i7-11700 i7-11700f i7-11700k i7-11700kf i7-11700t i9-10090k i9-10090kf i9-10850k i9-10900 i9-10900e i9-10900f i9-10900k i9-10900kf i9-10900t i9-10900te i9-10910 i9-11900 i9-11900f i9-11900k i9-11900kf i9-11900t',
 
   LGA1700:
-    'i3-12100 i3-12100e i3-12100f i3-12100t i3-12100te i3-1215ul i3-12300 i3-12300t i3-13100 i3-13100e i3-13100f i3-13100t i5-12400 i5-12400f i5-12400t i5-12490f i5-12500 i5-12500t i5-12600 i5-12600k i5-12600kf i5-12600t i5-13400 i5-13400f i5-13400t i5-13500 i5-13500t i5-13600 i5-13600k i5-13600kf i5-13600t i7-12700 i7-12700f i7-12700k i7-12700kf i7-12700t i7-13700 i7-13700f i7-13700k i7-13700kf i7-13700t i9-12900 i9-12900f i9-12900k i9-12900kf i9-12900ks i9-12900t i9-13900 i9-13900f i9-13900k i9-13900kf i9-13900ks i9-13900t i5-14600k i7-14700k i9-14900k',
+    'i3-12100 i3-12100e i3-12100f i3-12100t i3-12100te i3-1215ul i3-12300 i3-12300t i3-13100 i3-13100e i3-13100f i3-13100t i5-12400 i5-12400f i5-12400t i5-12490f i5-12500 i5-12500t i5-12600 i5-12600k i5-12600kf i5-12600t i5-13400 i5-13400f i5-13400t i5-13500 i5-13500t i5-13600 i5-13600k i5-13600kf i5-13600t i7-12700 i7-12700f i7-12700k i7-12700kf i7-12700t i7-13700 i7-13700f i7-13700k i7-13700kf i7-13700t i9-12900 i9-12900f i9-12900k i9-12900kf i9-12900ks i9-12900t i9-13900 i9-13900f i9-13900k i9-13900kf i9-13900ks i9-13900t i5-14600k i7-14700 i7-14700f i7-14700k i9-14900k',
 
   LGA2066:
-    'i5-7640x i7-7800x i7-7820x i7-9800x i9-7900x i9-7920x i9 7940x i9 7960x i9 7980xe i9-9820x i9-9900x i9-9920x i9-9940x i9-9960x i9-9980xe i9-9990xe i9-10900x i9-10920x i9-10940x i9-10980xe',
+    'i5-7640x i7-7800x i7-7820x i7-9800x i9-7900x i9-7920x i9-7940x i9-7960x i9-7980xe i9-9820x i9-9900x i9-9920x i9-9940x i9-9960x i9-9980xe i9-9990xe i9-10900x i9-10920x i9-10940x i9-10980xe w-2223 w-2225 w-2235 w-2245 w-2255 w-2265 w-2275 w-2295',
 
   LGA1366: 'i7-920 i7-930 i7-940 i7-950 i7-960 i7-965 i7-975 i7-970 i7-980 i7-980x i7-990x',
 
@@ -1440,6 +1440,18 @@ const socketTypesByName = {
   TR4: '1900x 1920x 1950x 2920x 2950x 2970wx 2990wx'
 };
 
+// whole tokens only; a digit-leading token must not follow '-' (AMD '5500u' vs Intel 'i7-5500u')
+const matchesModelToken = (str: string, token: string) => {
+  for (let i = str.indexOf(token); i >= 0; i = str.indexOf(token, i + 1)) {
+    const before = str[i - 1] || '';
+    const after = str[i + token.length] || '';
+    if (!/[a-z0-9]/.test(before) && !/[a-z0-9]/.test(after) && !(before === '-' && /\d/.test(token[0] || ''))) {
+      return true;
+    }
+  }
+  return false;
+};
+
 export const getSocketTypesByName = (str: string) => {
   str = str.toLowerCase();
   let result = '';
@@ -1447,7 +1459,7 @@ export const getSocketTypesByName = (str: string) => {
   for (key in socketTypesByName) {
     const names = socketTypesByName[key].split(' ');
     names.forEach((element: string) => {
-      if (element && str.indexOf(element) >= 0) {
+      if (element && matchesModelToken(str, element)) {
         result = key;
       }
     });

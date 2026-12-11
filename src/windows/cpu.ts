@@ -72,9 +72,8 @@ export const cpu = async () => {
       if (socketTypes[socketId]) {
         result.socket = socketTypes[socketId];
       }
-      const socketByName = getSocketTypesByName(name);
-      if (socketByName) {
-        result.socket = socketByName;
+      if (!result.socket || result.socket === 'Other' || result.socket === 'Unknown') {
+        result.socket = getSocketTypesByName(name) || result.socket;
       }
 
       // # threads / # cores
