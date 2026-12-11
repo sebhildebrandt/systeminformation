@@ -1,6 +1,6 @@
 {
   "name": "systeminformation",
-  "version": "6.0.0-rc.8",
+  "version": "6.0.0-rc.9",
   "description": "Lightweight system and OS information library for Node.js, Bun and Deno: 70+ functions, zero dependencies, TypeScript",
   "license": "MIT",
   "author": "Sebastian Hildebrandt <hildebrandt@plus-innovations.com> (https://plus-innovations.com)",
