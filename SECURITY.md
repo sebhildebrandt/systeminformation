@@ -7,6 +7,11 @@ Thank you for improving the security of systeminformation. We appreciate your ef
 responsible disclosure and will make every effort to acknowledge your
 contributions.
 
+Please report vulnerabilities privately, not via public issues:
+
+  * GitHub: [Report a vulnerability](https://github.com/sebhildebrandt/systeminformation/security/advisories/new)
+  * Email: security@plus-innovations.com
+
 To ensure the timely response to your report, please ensure that the entirety
 of the report is contained, when reporting a security issue.
 

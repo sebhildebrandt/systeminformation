@@ -1,0 +1,6 @@
+Contact: https://github.com/sebhildebrandt/systeminformation/security/advisories/new
+Contact: mailto:security@plus-innovations.com
+Expires: 2027-12-31T23:00:00.000Z
+Preferred-Languages: en, de
+Policy: https://github.com/sebhildebrandt/systeminformation/blob/master/SECURITY.md
+Canonical: https://systeminformation.io/.well-known/security.txt
