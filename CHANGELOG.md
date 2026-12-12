@@ -171,6 +171,7 @@ For major (breaking) changes - **version 6, 5, 4, 3 and 2** - see end of page.
 
 | Version | Date       | Comment                                                                                             |
 | ------- | ---------- | --------------------------------------------------------------------------------------------------- |
+| 6.0.0      | 2026-12-12 | official release of version 6                                                             |
 | 6.0.0-rc.9 | 2026-12-11 | `cpu()` fixed socket detection, `audio()` fixed default/in/out detection (windows)            |
 | 5.33.32 | 2026-12-05 | `osInfo()` extended distribution detection (linux)                                                  |
 | 5.33.31 | 2026-11-30 | `osInfo()` improved logofile detection (linux), `networkInterfaceDefault()` no stderr (bsd)         |

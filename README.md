@@ -1,6 +1,6 @@
 <p align="center">
   <a href="https://systeminformation.io/">
-    <img src="https://systeminformation.io/v6/assets/logo-light.svg" alt="systeminformation logo" width="96" height="96">
+    <img src="https://systeminformation.io/assets/logo-light.svg" alt="systeminformation logo" width="96" height="96">
   </a>
 </p>
 
@@ -121,10 +121,10 @@ npm install systeminformation
 
 #### Still need Version 5?
 
-If you need version 4 (for compatibility reasons), you can install version 4 (latest release) like this
+If you need version 5 (for compatibility reasons, e.g. Node.js < 20), you can install version 5 (latest release) like this. Docs: [systeminformation.io/v5](https://systeminformation.io/v5/)
 
 ```bash
-npm install systeminformation@5 —save
+npm install systeminformation@5 --save
 ```
 
 or simpler
