@@ -56,6 +56,7 @@
     {
       title: 'Project',
       items: [
+        ['sponsor', 'Sponsor', 'fa-solid fa-mug-hot'],
         ['security', 'Security Advisories', 'fa-solid fa-shield-halved'],
         ['changes', 'Version 6 Changes', 'fa-solid fa-code-compare'],
         ['migration', 'Migrating from v5', 'fa-solid fa-right-left'],
@@ -118,6 +119,7 @@
           <button class="search-trigger" type="button" aria-haspopup="dialog" aria-label="Search functions and pages">
             <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><span>Search docs…</span><kbd>${isMac ? '⌘' : 'Ctrl'} K</kbd>
           </button>
+          <a class="icon-btn coffee-btn" href="sponsor.html" aria-label="Support systeminformation: buy me a coffee"><i class="fa-solid fa-mug-hot" aria-hidden="true"></i><span>Sponsor</span></a>
           <button class="icon-btn theme-btn" type="button" aria-label="Toggle dark mode"><i class="fa-solid fa-moon" aria-hidden="true"></i></button>
           <a class="icon-btn" href="${GITHUB}" aria-label="systeminformation on GitHub"><i class="fa-brands fa-github" aria-hidden="true"></i></a>
         </div>`;
@@ -138,15 +140,16 @@
             <li><a href="index.html#reference">Function reference</a></li>
             <li><a href="general.html">General</a></li>
             <li><a href="statsfunctions.html">Observers / Stats</a></li>
-            <li><a href="v5/index.html">Version 5 docs</a></li>
-          </ul></div>
-          <div><h2>Project</h2><ul>
-            <li><a href="security.html">Security Advisories</a></li>
             <li><a href="changes.html">Version 6 Changes</a></li>
             <li><a href="migration.html">Migrating from v5</a></li>
+          </ul></div>
+          <div><h2>Project</h2><ul>
+            <li><a href="sponsor.html">Sponsor</a></li>
+            <li><a href="security.html">Security Advisories</a></li>
             <li><a href="history.html">Version History</a></li>
             <li><a href="issues.html">Known Issues</a></li>
             <li><a href="tests.html">Testing</a></li>
+            <li><a href="v5/index.html">Version 5 docs</a></li>
           </ul></div>
           <div><h2>About</h2><ul>
             <li><a href="${GITHUB}">GitHub</a></li>
@@ -154,7 +157,6 @@
             <li><a href="contributors.html">Contributors</a></li>
             <li><a href="copyright.html">Copyright &amp; License</a></li>
             <li><a href="trademarks.html">Trademarks</a></li>
-            <li><a href="https://www.buymeacoffee.com/systeminfo">Buy me a coffee</a></li>
           </ul></div>
         </div>`;
     }

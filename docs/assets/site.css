@@ -558,6 +558,16 @@ h3 .badge-new {
 .menu-btn {
   display: none;
 }
+.coffee-btn {
+  display: inline-flex;
+  gap: 0.5rem;
+  width: auto;
+  padding: 0 0.8rem;
+  border-color: var(--border);
+  color: var(--accent);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
 
 /* ---------- shell layout ---------- */
 .shell {
@@ -1857,8 +1867,15 @@ dialog::backdrop {
   .search-trigger kbd {
     display: none;
   }
-  .version-badge {
+  .version-badge,
+  .coffee-btn span {
     display: none;
+  }
+  .coffee-btn {
+    width: 40px;
+    padding: 0;
+    justify-content: center;
+    border-color: transparent;
   }
   .doc {
     padding-top: 1.5rem;
@@ -1990,6 +2007,7 @@ body[data-page='history'] .table-wrap td:nth-child(-n + 2) {
   --border: rgb(172 201 227 / 0.25);
   --border-strong: rgb(172 201 227 / 0.4);
   --accent-soft: rgb(172 201 227 / 0.16);
+  --accent: #8cc0e3;
   --accent-strong: #acc9e3;
   transition: background-color var(--dur-2), border-color var(--dur-2);
 }
