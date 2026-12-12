@@ -163,7 +163,7 @@ This keeps bundles small: unused operating-system implementations can be tree-sh
 
 #### Test Full Version 6 Functionality
 
-If you want to see all function results on your machine, please head over to (Testing section)[https://systeminformation.io/tests.html].
+If you want to see all function results on your machine, please head over to [Testing section](https://systeminformation.io/tests.html).
 
 For major (breaking) changes - **version 6, 5, 4, 3 and 2** - see end of page.
 
