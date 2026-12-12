@@ -26,16 +26,6 @@ h4 {
   color: rgb(156, 1, 1);
 }
 
-.inline {
-  display: inline-block;
-}
-.inline .fal {
-  margin-left: 8px;
-}
-.inline .fab {
-  margin-left: 8px;
-}
-
 .container-fluid {
   background-color: rgb(255, 255, 255);
   padding-bottom: 30px;
@@ -48,11 +38,6 @@ h4 {
   background-size: cover;
   -o-background-size: cover;
   height: 100svh;
-  opacity: 0.95;
-  display: flex;
-  justify-content: center;
-  text-align: center;
-  flex-direction: column;
 }
 @media only screen and (min-height: 1100px) {
   .bg-image-full {
@@ -63,6 +48,13 @@ h4 {
   .bg-image-full {
     max-height: 1260px;
   }
+}
+.bg-image-full {
+  opacity: 0.95;
+  display: flex;
+  justify-content: center;
+  text-align: center;
+  flex-direction: column;
 }
 .bg-image-full .container {
   text-align: center;

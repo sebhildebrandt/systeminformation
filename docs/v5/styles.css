@@ -1,6 +1,6 @@
 body {
   font-family: "Roboto", "HelveticaNeue-Light", "Helvetica Neue Light", "Helvetica Neue", Helvetica, Arial, sans-serif;
-  background-color: rgb(30, 90, 18);
+  background-color: rgb(14, 24, 46);
   font-weight: 300;
   min-height: 100%;
 }
@@ -22,9 +22,22 @@ h4 {
   font-weight: 500;
 }
 
+.banner {
+  background-color: rgb(242, 244, 246) !important;
+  padding: 10px 20px;
+  margin-bottom: 10px;
+  text-align: center;
+  font-size: 1.2rem;
+}
+
 .warning {
   font-weight: 500;
   color: rgb(156, 1, 1);
+}
+
+.success {
+  font-weight: 500;
+  color: rgb(1, 156, 1);
 }
 
 .larger {
@@ -40,16 +53,6 @@ h4 {
   color: rgb(61, 92, 179);
 }
 
-.inline {
-  display: inline-block;
-}
-.inline .fal {
-  margin-left: 8px;
-}
-.inline .fab {
-  margin-left: 8px;
-}
-
 .container-fluid {
   background-color: rgb(255, 255, 255);
   padding-bottom: 30px;
@@ -57,7 +60,8 @@ h4 {
 
 .bg-image-full {
   background-color: #1a1f30; /* For browsers that do not support gradients */
-  background-image: linear-gradient(210deg, #1e4514, #102806); /* Standard syntax (must be last) */
+  background-image: linear-gradient(210deg, #2a2d66, #060520); /* Standard syntax (must be last) */
+  background-image: url("assets/cpu.jpg");
   background-position: center;
   background-repeat: no-repeat;
   background-size: cover;
@@ -65,12 +69,6 @@ h4 {
   -moz-background-size: cover;
   -o-background-size: cover;
   height: 100svh;
-  opacity: 0.95;
-  display: flex;
-  justify-content: center;
-  text-align: center;
-  width: 100% !important;
-  flex-direction: column;
 }
 @media only screen and (min-height: 1100px) {
   .bg-image-full {
@@ -81,6 +79,14 @@ h4 {
   .bg-image-full {
     max-height: 1260px;
   }
+}
+.bg-image-full {
+  opacity: 0.95;
+  display: flex;
+  justify-content: center;
+  text-align: center;
+  width: 100% !important;
+  flex-direction: column;
 }
 .bg-image-full .top-container {
   text-align: center;
@@ -313,8 +319,8 @@ h4 {
 
 .nav {
   background: no-repeat center center scroll;
-  background-color: #183417; /* For browsers that do not support gradients */
-  background-image: linear-gradient(210deg, #255121, #082005); /* Standard syntax (must be last) */
+  background-color: #1a1f30; /* For browsers that do not support gradients */
+  background-image: linear-gradient(210deg, #2a2d66, #060520); /* Standard syntax (must be last) */
   background-size: cover;
   -o-background-size: cover;
   height: 65px;
@@ -693,9 +699,4 @@ pre {
 .footer .badge {
   color: #fff;
   font-size: 0.9rem;
-}
-
-.larger {
-  margin-top: 10px;
-  font-size: 1.5rem !important;
 }/*# sourceMappingURL=styles.css.map */

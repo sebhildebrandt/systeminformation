@@ -6,38 +6,27 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
 
     <!-- CSS -->
-    <link
-      rel="stylesheet"
-      href="https://stackpath.bootstrapcdn.com/bootstrap/4.1.3/css/bootstrap.min.css"
-      integrity="sha384-MCw98/SFnGE8fJT3GXwEOngsV7Zt27NXFoaoApmYm81iuXoPkFOJwJ8ERdknLPMO"
-      crossorigin="anonymous"
-    />
-    <link
-      rel="stylesheet"
-      href="https://pro.fontawesome.com/releases/v5.15.1/css/all.css"
-      integrity="sha384-9ZfPnbegQSumzaE7mks2IYgHoayLtuto3AS6ieArECeaR8nCfliJVuLh/GaQ1gyM"
-      crossorigin="anonymous"
-    />
-    <link rel="stylesheet" href="../roboto/css/roboto.css" />
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.1.3/css/bootstrap.min.css" integrity="sha384-MCw98/SFnGE8fJT3GXwEOngsV7Zt27NXFoaoApmYm81iuXoPkFOJwJ8ERdknLPMO" crossorigin="anonymous" />
+    <link rel="stylesheet" href="https://pro.fontawesome.com/releases/v5.15.1/css/all.css" integrity="sha384-9ZfPnbegQSumzaE7mks2IYgHoayLtuto3AS6ieArECeaR8nCfliJVuLh/GaQ1gyM" crossorigin="anonymous" />
+    <link rel="stylesheet" href="roboto/css/roboto.css" />
     <link rel="stylesheet" href="styles.css" />
-    <script src="main.js"></script>
+    <script src="main.js?921839"></script>
 
     <!-- Favicon -->
-    <link rel="icon" type="image/png" sizes="192x192" href="../assets/android-icon-192x192.png" />
-    <link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32x32.png" />
-    <link rel="icon" type="image/png" sizes="96x96" href="../assets/favicon-96x96.png" />
-    <link rel="icon" type="image/png" sizes="16x16" href="../assets/favicon-16x16.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="assets/android-icon-192x192.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="96x96" href="assets/favicon-96x96.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16x16.png" />
 
     <title>systeminformation</title>
-  
-</head>
+  </head>
 
   <body>
     <nav class="nav">
       <div class="container">
         <a href="."
-          ><img class="logo float-left" src="../assets/logo.png" alt="logo" />
-          <div class="title float-left">systeminformation - Version 5</div>
+          ><img class="logo float-left" src="assets/logo.png" alt="logo" />
+          <div class="title float-left">systeminformation</div>
         </a>
         <div class="text float-right github">
           <a href="https://github.com/sebhildebrandt/systeminformation">View on Github <i class="fab fa-github"></i></a>
@@ -58,7 +47,8 @@
                   <h3>Major and Breaking Changes</h3>
                   <p>
                     To see detaild information on major und breaking changes for version 5.x, refer to the <a href="changes.html">Version 5 - Changes</a> page.<br />Be aware version 5 is
-                    <strong>NOT fully backward compatible</strong> to version 4.x ...
+                    <strong>NOT fully backward compatible</strong>
+                    to version 4.x ...
                   </p>
 
                   <h3>Full version history</h3>
@@ -71,6 +61,186 @@
                       </tr>
                     </thead>
                     <tbody>
+                      <tr>
+                        <th scope="row">5.33.34</th>
+                        <td>2026-12-11</td>
+                        <td><span class="code">cpu()</span> fixed socket detection (windows)</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">5.33.33</th>
+                        <td>2026-12-09</td>
+                        <td><span class="code">powerShell</span> support ConstrainedLanguage (windows), <span class="code">osInfo()</span> detect Omarchy (linux)</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">5.33.32</th>
+                        <td>2026-12-05</td>
+                        <td><span class="code">osInfo()</span> extended distribution detection (linux)</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">5.33.31</th>
+                        <td>2026-11-30</td>
+                        <td><span class="code">osInfo()</span> improved distribution / logofile detection (linux), <span class="code">networkInterfaceDefault()</span> no stderr output (bsd, sunos)</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">5.33.30</th>
+                        <td>2026-11-29</td>
+                        <td><span class="code">system()</span> fixed VM detection on bare metal KVM hosts (linux)</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">5.33.29</th>
+                        <td>2026-11-29</td>
+                        <td><span class="code">dockerContainers()</span>, <span class="code">dockerImages()</span>, <span class="code">dockerContainerStats()</span> skip failed inspect / stats calls, fixed netIO (all networks), <span class="code">docs</span> V6 release candidate 6.0.0-rc.2</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">5.33.28</th>
+                        <td>2026-11-28</td>
+                        <td><span class="code">docs</span> V6 release candidate 6.0.0-rc.1</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">5.33.27</th>
+                        <td>2026-11-28</td>
+                        <td><span class="code">docs</span> V6 release candidate</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">5.33.26</th>
+                        <td>2026-11-24</td>
+                        <td><span class="code">processes()</span>, <span class="code">services()</span>, <span class="code">processLoad()</span> fixed crash (E2BIG) on many processes (linux)</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">5.33.25</th>
+                        <td>2026-11-24</td>
+                        <td><span class="code">cpu()</span> fixed AMD base frequency matching, added new AMD CPUs, fixed exec options (pkg)</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">5.33.24</th>
+                        <td>2026-11-23</td>
+                        <td><span class="code">networkStats()</span> fixed uncaught TypeError on NUL byte in interface name (macOS, bsd)</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">5.33.23</th>
+                        <td>2026-11-15</td>
+                        <td>fixed command search path hijacking via current working directory (windows)</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">5.33.22</th>
+                        <td>2026-11-13</td>
+                        <td><span class="code">osInfo()</span>, <span class="code">uuid()</span> fixed env variable command injection, <span class="code">services()</span> hardening (windows)</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">5.33.21</th>
+                        <td>2026-11-13</td>
+                        <td><span class="code">disksIO()</span> fixed double counting of ZFS zvols, <span class="code">fsStats()</span> include ZFS disks (linux)</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">5.33.20</th>
+                        <td>2026-11-12</td>
+                        <td><span class="code">networkInterfaces()</span> fixed unsanitized ip path (linux, bsd)</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">5.33.19</th>
+                        <td>2026-10-30</td>
+                        <td><span class="code">get()</span> fixed uncaught TypeError on params for callback-only functions</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">5.33.18</th>
+                        <td>2026-10-28</td>
+                        <td><span class="code">fsSize()</span> fixed uncaught TypeError on non-string drive (linux, macOS, bsd)</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">5.33.17</th>
+                        <td>2026-10-28</td>
+                        <td><span class="code">inetChecksite()</span> fixed unhandled rejection on invalid URLs</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">5.33.16</th>
+                        <td>2026-10-19</td>
+                        <td><span class="code">utils()</span> extended sanitizeShellString (windows)</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">5.33.15</th>
+                        <td>2026-09-28</td>
+                        <td><span class="code">system()</span> updated Mac 2026 model numbers (macOS)</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">5.33.14</th>
+                        <td>2026-09-28</td>
+                        <td><span class="code">networkStats()</span> prevent path traversal via interface name (linux)</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">5.33.13</th>
+                        <td>2026-09-20</td>
+                        <td><span class="code">networkStats()</span> fix prototype pollution<span class="code">memLayout()</span> fix clockspeed reading</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">5.33.12</th>
+                        <td>2026-09-18</td>
+                        <td><span class="code">fsSize()</span> strict drive letter whitelist (windows)</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">5.33.11</th>
+                        <td>2026-09-16</td>
+                        <td><span class="code">battery()</span> <span class="code">uuid()</span> <span class="code">blockDevices()</span> fix macOS 27 compatibility</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">5.33.10</th>
+                        <td>2026-09-08</td>
+                        <td><span class="code">fsSize()</span> zfs usage and macOS file system type</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">5.33.9</th>
+                        <td>2026-09-07</td>
+                        <td><span class="code">processes()</span> fix parsing cpu values, updated docs</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">5.33.8</th>
+                        <td>2026-09-02</td>
+                        <td><span class="code">codebase</span> refactoring, hardening</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">5.33.7</th>
+                        <td>2026-09-01</td>
+                        <td><span class="code">audio()</span> fix - onboard sound cards, e.g. Raspberry Pi (linux)</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">5.33.6</th>
+                        <td>2026-07-29</td>
+                        <td><span class="code">audio()</span> falls back to ALSA (`/proc/asound`) (linux)</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">5.33.5</th>
+                        <td>2026-07-27</td>
+                        <td><span class="code">osInfo()</span> updated macOS detection - Golden Gate (macOS)</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">5.33.4</th>
+                        <td>2026-07-26</td>
+                        <td><span class="code">diskLayout()</span> serial number fix (windows)</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">5.33.3</th>
+                        <td>2026-07-25</td>
+                        <td><span class="code">version 6 beta</span> announcement</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">5.33.2</th>
+                        <td>2026-07-24</td>
+                        <td><span class="code">powerShellStart()</span> fix - deadlock (windows)</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">5.33.1</th>
+                        <td>2026-07-23</td>
+                        <td><span class="code">networkStats()</span> fix - changed underlying command (windows)</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">5.33.0</th>
+                        <td>2026-07-20</td>
+                        <td><span class="code">dockerContainers()</span> added status</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">5.32.0</th>
+                        <td>2026-07-17</td>
+                        <td><span class="code">graphics()</span> temperature (macOs) <span class="code">dockerContainers()</span> added labels</td>
+                      </tr>
                       <tr>
                         <th scope="row">5.31.17</th>
                         <td>2026-07-13</td>
@@ -669,7 +839,7 @@
                       <tr>
                         <th scope="row">5.22.1</th>
                         <td>2024-03-12</td>
-                        <td><span class="code">wifiConnections()</span> patch for mac OS Sonoma 14.4 (macOS)</td>
+                        <td><span class="code">wifiConnections()</span> patch for macOS Sonoma 14.4 (macOS)</td>
                       </tr>
                       <tr>
                         <th scope="row">5.22.0</th>
@@ -1629,9 +1799,7 @@
                       <tr>
                         <th scope="row">5.6.13</th>
                         <td>2021-05-04</td>
-                        <td>
-                          <span class="code">dockerImagesInspect()</span> <span class="code">dockerContainerInspect()</span> <span class="code">dockerContainerProcesses()</span> parameter sanitation
-                        </td>
+                        <td><span class="code">dockerImagesInspect()</span> <span class="code">dockerContainerInspect()</span> <span class="code">dockerContainerProcesses()</span> parameter sanitation</td>
                       </tr>
                       <tr>
                         <th scope="row">5.6.12</th>
@@ -1731,10 +1899,7 @@
                       <tr>
                         <th scope="row">5.3.1</th>
                         <td>2021-02-14</td>
-                        <td>
-                          <span class="code">inetLatency()</span> <span class="code">inetChecksite()</span> <span class="code">services()</span> <span class="code">processLoad()</span> fix possible
-                          security issue
-                        </td>
+                        <td><span class="code">inetLatency()</span> <span class="code">inetChecksite()</span> <span class="code">services()</span> <span class="code">processLoad()</span> fix possible security issue</td>
                       </tr>
                       <tr>
                         <th scope="row">5.3.0</th>
@@ -2550,8 +2715,10 @@
                         <th scope="row">4.12.1</th>
                         <td>2019-06-24</td>
                         <td>
-                          <span class="code">networkInterface()</span> virtual interfaces macOS<br />
-                          <span class="code">networkInterfaceDefault()</span> optimization windows
+                          <span class="code">networkInterface()</span>
+                          virtual interfaces macOS<br />
+                          <span class="code">networkInterfaceDefault()</span>
+                          optimization windows
                         </td>
                       </tr>
                       <tr>
@@ -3192,7 +3359,7 @@
                       <tr>
                         <th scope="row">3.37.8</th>
                         <td>2018-03-25</td>
-                        <td>optimized <span class="code">networkDefaultInterface()</span> detection, fixed network <span class="code">operstate</span>> MacOS</td>
+                        <td>optimized <span class="code">networkDefaultInterface()</span> detection, fixed network <span class="code">operstate</span>> macOS</td>
                       </tr>
                       <tr>
                         <th scope="row">3.37.7</th>
@@ -3257,7 +3424,7 @@
                       <tr>
                         <th scope="row">3.33.15</th>
                         <td>2018-01-21</td>
-                        <td>optimized OSX battery</td>
+                        <td>optimized macOS battery</td>
                       </tr>
                       <tr>
                         <th scope="row">3.33.14</th>
@@ -3292,7 +3459,7 @@
                       <tr>
                         <th scope="row">3.33.8</th>
                         <td>2017-12-02</td>
-                        <td>bugfix diskLayout().size (OSX)</td>
+                        <td>bugfix diskLayout().size (macOS)</td>
                       </tr>
                       <tr>
                         <th scope="row">3.33.7</th>
@@ -3417,15 +3584,12 @@
                       <tr>
                         <th scope="row">3.30.0</th>
                         <td>2017-09-21</td>
-                        <td>
-                          extended <span class="code">versions()</span> (added <span class="code">yarn</span>, <span class="code">gulp</span>, <span class="code">grunt</span>,
-                          <span class="code">tsc</span>, <span class="code">git</span>)
-                        </td>
+                        <td>extended <span class="code">versions()</span> (added <span class="code">yarn</span>, <span class="code">gulp</span>, <span class="code">grunt</span>,<span class="code">tsc</span>, <span class="code">git</span>)</td>
                       </tr>
                       <tr>
                         <th scope="row">3.29.0</th>
                         <td>2017-09-15</td>
-                        <td>extended windows support <span class="code">services()</span>, optimized <span class="code">diskLayout()</span> (OSX), bugfixes</td>
+                        <td>extended windows support <span class="code">services()</span>, optimized <span class="code">diskLayout()</span> (macOS), bugfixes</td>
                       </tr>
                       <tr>
                         <th scope="row">3.28.0</th>
@@ -3535,7 +3699,7 @@
                       <tr>
                         <th scope="row">3.19.0</th>
                         <td>2017-06-12</td>
-                        <td>OSX temperature now an optional dependency</td>
+                        <td>macOS temperature now an optional dependency</td>
                       </tr>
                       <tr>
                         <th scope="row">3.18.0</th>
@@ -3570,12 +3734,12 @@
                       <tr>
                         <th scope="row">3.15.1</th>
                         <td>2017-01-17</td>
-                        <td>minor cpuTemperature fix (OSX)</td>
+                        <td>minor cpuTemperature fix (macOS)</td>
                       </tr>
                       <tr>
                         <th scope="row">3.15.0</th>
                         <td>2017-01-15</td>
-                        <td>added cpuTemperature also for OSX</td>
+                        <td>added cpuTemperature also for macOS</td>
                       </tr>
                       <tr>
                         <th scope="row">3.14.0</th>
@@ -3605,12 +3769,12 @@
                       <tr>
                         <th scope="row">3.11.0</th>
                         <td>2016-11-15</td>
-                        <td>blockDevices for OSX and extended blockDevices</td>
+                        <td>blockDevices for macOS and extended blockDevices</td>
                       </tr>
                       <tr>
                         <th scope="row">3.10.2</th>
                         <td>2016-11-14</td>
-                        <td>bug fix fsSize on OSX</td>
+                        <td>bug fix fsSize on macOS</td>
                       </tr>
                       <tr>
                         <th scope="row">3.10.1</th>
@@ -3670,7 +3834,7 @@
                       <tr>
                         <th scope="row">3.4.3</th>
                         <td>2016-09-02</td>
-                        <td>tiny bug fix fsStats, disksIO OSX</td>
+                        <td>tiny bug fix fsStats, disksIO macOS</td>
                       </tr>
                       <tr>
                         <th scope="row">3.4.2</th>
@@ -3862,7 +4026,7 @@
     </footer>
 
     <script>
-      window.onload = function (e) {
+      window.onload = (e) => {
         createMenu();
       };
     </script>

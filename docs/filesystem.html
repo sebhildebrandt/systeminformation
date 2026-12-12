@@ -1,271 +1,243 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <!-- Required meta tags -->
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
-
-    <!-- CSS -->
-    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.1.3/css/bootstrap.min.css" integrity="sha384-MCw98/SFnGE8fJT3GXwEOngsV7Zt27NXFoaoApmYm81iuXoPkFOJwJ8ERdknLPMO" crossorigin="anonymous" />
-    <link rel="stylesheet" href="https://pro.fontawesome.com/releases/v5.15.1/css/all.css" integrity="sha384-9ZfPnbegQSumzaE7mks2IYgHoayLtuto3AS6ieArECeaR8nCfliJVuLh/GaQ1gyM" crossorigin="anonymous" />
-    <link rel="stylesheet" href="roboto/css/roboto.css" />
-    <link rel="stylesheet" href="styles.css" />
-    <script src="main.js"></script>
-
-    <!-- Favicon -->
-    <link rel="icon" type="image/png" sizes="192x192" href="/assets/android-icon-192x192.png" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png" />
-    <link rel="icon" type="image/png" sizes="96x96" href="/assets/favicon-96x96.png" />
-    <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16x16.png" />
-
-    <link rel="stylesheet" href="//cdnjs.cloudflare.com/ajax/libs/highlight.js/9.13.1/styles/default.min.css" />
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.13.1/highlight.min.js" integrity="sha512-XJ+kBRoBFQps17m1/oCbbESEJtXMrCKq6Ls2a9MKSwoQsSrUk8i+qOd/7YXfl3BsAlfjUyQ4EPd0b0JB24Bgwg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-    <script>
-      hljs.initHighlightingOnLoad();
-    </script>
-
-    <title>systeminformation</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Disks and File System · systeminformation v6</title>
+    <meta name="description" content="In this section you will learn how to get disks information, file system information, disk I/O stats and file system stats:" />
+    <link rel="icon" href="favicon.ico" sizes="any" />
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+    <link rel="preload" href="assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css"
+      integrity="sha384-qrALq7+6jBOZIQsNnT6xGkMDru64qD6uTlDra39xrt2SoXl4pO3FX6Roz/RpR/BS"
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    />
+    <link rel="stylesheet" href="assets/site.css" />
+    <script src="assets/theme-init.js"></script>
+    <script
+      src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"
+      integrity="sha384-RH2xi4eIQ/gjtbs9fUXM68sLSi99C7ZWBRX1vDrVv6GQXRibxXLbwO2NGZB74MbU"
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+      defer
+    ></script>
+    <script src="assets/search-index.js" defer></script>
+    <script src="assets/site.js" defer></script>
   </head>
+  <body data-page="filesystem">
+    <header class="topbar" id="topbar"></header>
+    <div class="shell">
+      <nav class="sidebar" id="sidebar" aria-label="Documentation"></nav>
+      <main class="doc" id="main">
+        <h1>Disks and File System</h1>
+        <p>In this section you will learn how to get disks information, file system information, disk I/O stats and file system stats:</p>
+        <p>For function reference and examples we assume, that we imported <code>systeminformation</code> as follows:</p>
+        <pre><code class="language-js">import si from 'systeminformation';</code></pre>
+        <h2>Disk Layout, Block Devices and Disks IO</h2>
+        <p>All functions in this section return a promise.</p>
 
-  <body>
-    <nav class="nav">
-      <div class="container">
-        <a href="."
-          ><img class="logo float-left" src="assets/logo.png" alt="logo" />
-          <div class="title float-left">systeminformation</div>
-        </a>
-        <div class="text float-right github">
-          <a href="https://github.com/sebhildebrandt/systeminformation">View on Github <i class="fab fa-github"></i></a>
-        </div>
-        <div class="text float-right todocs"><a href="./#docs">Docs Overview</a></div>
-      </div>
-    </nav>
-
-    <div class="container-fluid">
-      <section class="container">
-        <div class="row">
-          <div class="col-12 col-md-4 col-lg-3 col-xl-2 menu" id="menu"></div>
-          <div class="col-12 col-md-8 col-lg-9 col-xl-10 content">
-            <div class="row">
-              <div class="col-12 sectionheader">
-                <div class="title">Disks and File System</div>
-                <div class="text">
-                  <p>In this section you will learn how to get disks information, file system information, disk I/O stats and file system stats:</p>
-                  <p>For function reference and examples we assume, that we imported <span class="code">systeminformation</span> as follows:</p>
-                  <pre><code class="js">const si = require('systeminformation');</code></pre>
-                  <h2>Disk Layout, Block Devices and Disks IO</h2>
-                  <p>All functions in this section return a promise or can be called with a callback function (parameter <span class="code">cb</span> in the function reference)</p>
-                  <table class="table table-sm table-bordered table-striped">
-                    <thead>
-                      <tr>
-                        <th>Function</th>
-                        <th>Result object</th>
-                        <th>Linux</th>
-                        <th>BSD</th>
-                        <th>Mac</th>
-                        <th>Win</th>
-                        <th>Sun</th>
-                        <th>Comments</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr>
-                        <td>si.diskLayout(cb)</td>
-                        <td>[ { ...}]</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>physical disk layout (array)</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].device</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td></td>
-                        <td></td>
-                        <td>e.g. /dev/sda</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].type</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>HD, SSD, NVMe</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].name</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>disk name</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].vendor</td>
-                        <td>X</td>
-                        <td></td>
-                        <td></td>
-                        <td>X</td>
-                        <td></td>
-                        <td>vendor/producer</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].size</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>size in bytes</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].totalCylinders</td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td>X</td>
-                        <td></td>
-                        <td>total cylinders</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].totalHeads</td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td>X</td>
-                        <td></td>
-                        <td>total heads</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].totalTracks</td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td>X</td>
-                        <td></td>
-                        <td>total tracks</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].totalSectors</td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td>X</td>
-                        <td></td>
-                        <td>total sectors</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].tracksPerCylinder</td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td>X</td>
-                        <td></td>
-                        <td>tracks per cylinder</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].sectorsPerTrack</td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td>X</td>
-                        <td></td>
-                        <td>sectors per track</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].bytesPerSector</td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td>X</td>
-                        <td></td>
-                        <td>bytes per sector</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].firmwareRevision</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>firmware revision</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].serialNum</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>serial number</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].interfaceType</td>
-                        <td>X</td>
-                        <td></td>
-                        <td></td>
-                        <td>X</td>
-                        <td></td>
-                        <td>SATA, PCIe, ...</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].smartStatus</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>S.M.A.R.T Status (see Known Issues)</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].temperature</td>
-                        <td>X</td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td>S.M.A.R.T temperature (if available)</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].smartData</td>
-                        <td>X</td>
-                        <td></td>
-                        <td></td>
-                        <td>X</td>
-                        <td></td>
-                        <td>full S.M.A.R.T data from smartctl<br />requires at least smartmontools 7.0<br />(see Known Issues)</td>
-                      </tr>
-                      <tr class="example">
-                        <td></td>
-                        <td colspan="7">
-                          <h5>Example</h5>
-                          <pre><code class="js">const si = require('systeminformation');
-si.diskLayout().then(data => console.log(data));</code></pre>
-                          <pre class="example">
+        <section class="fn" id="diskLayout">
+          <h3><code>si.diskLayout()</code></h3>
+          <p class="fn-desc">physical disk layout (array)</p>
+          <div class="fn-meta">
+            <span class="fn-returns">Returns <code>Promise&lt;object[]&gt;</code></span>
+            <ul class="os-list" aria-label="Supported platforms">
+              <li>Linux</li>
+              <li>macOS</li>
+              <li>Windows</li>
+            </ul>
+          </div>
+          <div class="table-wrap">
+            <table class="fields">
+              <thead>
+                <tr>
+                  <th scope="col">Field</th>
+                  <th scope="col" class="os-cell"><abbr title="Linux">L</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="BSD">B</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="macOS">M</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="Windows">W</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="SunOS">S</abbr></th>
+                  <th scope="col">Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>[0].device</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W"></td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>e.g. /dev/sda</td>
+                </tr>
+                <tr>
+                  <td>[0].type</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>HD, SSD, NVMe</td>
+                </tr>
+                <tr>
+                  <td>[0].name</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>disk name</td>
+                </tr>
+                <tr>
+                  <td>[0].vendor</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>vendor/producer</td>
+                </tr>
+                <tr>
+                  <td>[0].size</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>size in bytes</td>
+                </tr>
+                <tr>
+                  <td>[0].totalCylinders</td>
+                  <td class="os-cell" data-os="L"></td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>total cylinders</td>
+                </tr>
+                <tr>
+                  <td>[0].totalHeads</td>
+                  <td class="os-cell" data-os="L"></td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>total heads</td>
+                </tr>
+                <tr>
+                  <td>[0].totalTracks</td>
+                  <td class="os-cell" data-os="L"></td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>total tracks</td>
+                </tr>
+                <tr>
+                  <td>[0].totalSectors</td>
+                  <td class="os-cell" data-os="L"></td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>total sectors</td>
+                </tr>
+                <tr>
+                  <td>[0].tracksPerCylinder</td>
+                  <td class="os-cell" data-os="L"></td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>tracks per cylinder</td>
+                </tr>
+                <tr>
+                  <td>[0].sectorsPerTrack</td>
+                  <td class="os-cell" data-os="L"></td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>sectors per track</td>
+                </tr>
+                <tr>
+                  <td>[0].bytesPerSector</td>
+                  <td class="os-cell" data-os="L"></td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>bytes per sector</td>
+                </tr>
+                <tr>
+                  <td>[0].firmwareRevision</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>firmware revision</td>
+                </tr>
+                <tr>
+                  <td>[0].serialNum</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>serial number</td>
+                </tr>
+                <tr>
+                  <td>[0].interfaceType</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>SATA, PCIe, ...</td>
+                </tr>
+                <tr>
+                  <td>[0].smartStatus</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>S.M.A.R.T Status (see Known Issues)</td>
+                </tr>
+                <tr>
+                  <td>[0].temperature</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W"></td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>S.M.A.R.T temperature (if available)</td>
+                </tr>
+                <tr>
+                  <td>[0].smartData</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>full S.M.A.R.T data from smartctl<br />requires at least smartmontools 7.0<br />(see Known Issues)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <details class="example">
+            <summary>Example</summary>
+            <div class="example-body">
+              <pre><code class="language-js">import si from 'systeminformation';
+const data = await si.diskLayout();
+console.log(data);</code></pre>
+              <pre class="output">
 [
   {
     device: '/dev/nvme0n1',
@@ -297,225 +269,225 @@ si.diskLayout().then(data => console.log(data));</code></pre>
     ...
   }
 ]</pre>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td>si.blockDevices(cb)</td>
-                        <td>[ { ...}]</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>returns array of disks, partitions,<br />raids, pools and roms</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].name</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>name</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].type</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>type</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].fsType</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>file system type (e.g. ext4)</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].mount</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>mount point</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].size</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>size in bytes</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].physical</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>physical type (HDD, SSD, CD/DVD)</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].uuid</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>UUID</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].guid</td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td>X</td>
-                        <td></td>
-                        <td>volume GUID path (windows only, see notes)</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].label</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>label</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].model</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td></td>
-                        <td></td>
-                        <td>model</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].serial</td>
-                        <td>X</td>
-                        <td></td>
-                        <td></td>
-                        <td>X</td>
-                        <td></td>
-                        <td>serial</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].removable</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>serial</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].protocol</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td></td>
-                        <td></td>
-                        <td>protocol (SATA, PCI-Express, ...)</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].group</td>
-                        <td>X</td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td>raid / pool member (e.g. md1, ZFS pool, btrfs label)</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[1].device</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>Physical device mapped to (e.g. /dev/sda)</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].partUuid</td>
-                        <td>X</td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td>partition UUID (PARTUUID)</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].partLabel</td>
-                        <td>X</td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td>partition label (GPT name)</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].partType</td>
-                        <td>X</td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td>partition type (MBR id e.g. 0x83, 0x5 = extended, or GPT type GUID)</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].partFlags</td>
-                        <td>X</td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td>partition flags (e.g. 0x80 = bootable)</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].partStart</td>
-                        <td>X</td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td>start offset of partition in bytes (null if not a partition)</td>
-                      </tr>
-                      <tr class="example">
-                        <td></td>
-                        <td colspan="7">
-                          <h5>Example</h5>
-                          <pre><code class="js">const si = require('systeminformation');
-si.blockDevices().then(data => console.log(data));</code></pre>
-                          <pre class="example">
+            </div>
+          </details>
+        </section>
+
+        <section class="fn" id="blockDevices">
+          <h3><code>si.blockDevices()</code></h3>
+          <p class="fn-desc">returns array of disks, partitions, raids, pools and roms</p>
+          <div class="fn-meta">
+            <span class="fn-returns">Returns <code>Promise&lt;object[]&gt;</code></span>
+            <ul class="os-list" aria-label="Supported platforms">
+              <li>Linux</li>
+              <li>macOS</li>
+              <li>Windows</li>
+            </ul>
+          </div>
+          <div class="table-wrap">
+            <table class="fields">
+              <thead>
+                <tr>
+                  <th scope="col">Field</th>
+                  <th scope="col" class="os-cell"><abbr title="Linux">L</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="BSD">B</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="macOS">M</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="Windows">W</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="SunOS">S</abbr></th>
+                  <th scope="col">Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>[0].name</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>name</td>
+                </tr>
+                <tr>
+                  <td>[0].type</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>type</td>
+                </tr>
+                <tr>
+                  <td>[0].fsType</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>file system type (e.g. ext4)</td>
+                </tr>
+                <tr>
+                  <td>[0].mount</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>mount point</td>
+                </tr>
+                <tr>
+                  <td>[0].size</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>size in bytes</td>
+                </tr>
+                <tr>
+                  <td>[0].physical</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>physical type (HDD, SSD, CD/DVD)</td>
+                </tr>
+                <tr>
+                  <td>[0].uuid</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>UUID</td>
+                </tr>
+                <tr>
+                  <td>[0].guid</td>
+                  <td class="os-cell" data-os="L"></td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>volume GUID path (windows only, see notes)</td>
+                </tr>
+                <tr>
+                  <td>[0].label</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>label</td>
+                </tr>
+                <tr>
+                  <td>[0].model</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W"></td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>model</td>
+                </tr>
+                <tr>
+                  <td>[0].serial</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>serial</td>
+                </tr>
+                <tr>
+                  <td>[0].removable</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>serial</td>
+                </tr>
+                <tr>
+                  <td>[0].protocol</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W"></td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>protocol (SATA, PCI-Express, ...)</td>
+                </tr>
+                <tr>
+                  <td>[0].group</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W"></td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>raid / pool member (e.g. md1, ZFS pool, btrfs label)</td>
+                </tr>
+                <tr>
+                  <td>[1].device</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>Physical device mapped to (e.g. /dev/sda)</td>
+                </tr>
+                <tr>
+                  <td>[0].partUuid</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W"></td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>partition UUID (PARTUUID)</td>
+                </tr>
+                <tr>
+                  <td>[0].partLabel</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W"></td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>partition label (GPT name)</td>
+                </tr>
+                <tr>
+                  <td>[0].partType</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W"></td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>partition type (MBR id e.g. 0x83, 0x5 = extended, or GPT type GUID)</td>
+                </tr>
+                <tr>
+                  <td>[0].partFlags</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W"></td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>partition flags (e.g. 0x80 = bootable)</td>
+                </tr>
+                <tr>
+                  <td>[0].partStart</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W"></td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>start offset of partition in bytes (null if not a partition)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <details class="example">
+            <summary>Example</summary>
+            <div class="example-body">
+              <pre><code class="language-js">import si from 'systeminformation';
+const data = await si.blockDevices();
+console.log(data);</code></pre>
+              <pre class="output">
 [
   {
     name: 'nvme0n1',
@@ -556,179 +528,190 @@ si.blockDevices().then(data => console.log(data));</code></pre>
     ...
   }
 ]</pre>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td>si.disksIO(cb)</td>
-                        <td>{ ...}</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>current transfer stats</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>rIO</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>read IOs on all mounted drives</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>wIO</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>write IOs on all mounted drives</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>tIO</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>write IOs on all mounted drives</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>rIO_sec</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>read IO operations per sec, not bytes (* see notes)</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>wIO_sec</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>write IO operations per sec, not bytes (* see notes)</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>tIO_sec</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>total IO operations per sec, not bytes (* see notes)</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>rWaitTime</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td></td>
-                        <td>read IO request time in ms during the interval, null on the first call</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>wWaitTime</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td></td>
-                        <td>write IO request time in ms during the interval, null on the first call</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>tWaitTime</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td></td>
-                        <td>total IO request time in ms during the interval, null on the first call</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>rWaitPercent</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td></td>
-                        <td>read IO request time percent</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>wWaitPercent</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td></td>
-                        <td>write IO request time percent</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>tWaitPercent</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td></td>
-                        <td>total IO request time percent</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>busyPercent</td>
-                        <td>X</td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td>percent of time disks were busy during interval, avg. over all disks (null on first call)</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>idlePercent</td>
-                        <td>X</td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td>percent of time disks were idle during interval, avg. over all disks (null on first call)</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>ms</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>interval length (for per second values)</td>
-                      </tr>
-                      <tr class="example">
-                        <td></td>
-                        <td colspan="7">
-                          <h5>Example</h5>
-                          <pre><code class="js">const si = require('systeminformation');
-setInterval(function() {
-  si.disksIO().then(data => {
-    console.log(data);
-  })
-}, 1000)</code></pre>
-                          <pre class="example">
+            </div>
+          </details>
+        </section>
+
+        <div class="callout callout-warn">
+          <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+          <p>
+            <strong>Changed in version 6:</strong> <code>rWaitTime</code>, <code>wWaitTime</code> and <code>tWaitTime</code> report the wait time of the last interval in ms instead of the total since boot, and are <code>null</code> on the first call.
+            <a href="migration.html#6-changed-results">Migration guide</a>
+          </p>
+        </div>
+        <section class="fn" id="disksIO">
+          <h3><code>si.disksIO()</code></h3>
+          <p class="fn-desc">current transfer stats</p>
+          <div class="fn-meta">
+            <span class="fn-returns">Returns <code>Promise&lt;object&gt;</code></span>
+            <ul class="os-list" aria-label="Supported platforms">
+              <li>Linux</li>
+              <li>BSD</li>
+              <li>macOS</li>
+              <li>Windows</li>
+            </ul>
+          </div>
+          <div class="table-wrap">
+            <table class="fields">
+              <thead>
+                <tr>
+                  <th scope="col">Field</th>
+                  <th scope="col" class="os-cell"><abbr title="Linux">L</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="BSD">B</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="macOS">M</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="Windows">W</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="SunOS">S</abbr></th>
+                  <th scope="col">Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>rIO</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>read IOs on all mounted drives</td>
+                </tr>
+                <tr>
+                  <td>wIO</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>write IOs on all mounted drives</td>
+                </tr>
+                <tr>
+                  <td>tIO</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>write IOs on all mounted drives</td>
+                </tr>
+                <tr>
+                  <td>rIO_sec</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>read IO operations per sec, not bytes (* see notes)</td>
+                </tr>
+                <tr>
+                  <td>wIO_sec</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>write IO operations per sec, not bytes (* see notes)</td>
+                </tr>
+                <tr>
+                  <td>tIO_sec</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>total IO operations per sec, not bytes (* see notes)</td>
+                </tr>
+                <tr>
+                  <td>rWaitTime</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>read IO request time in ms during the interval, null on the first call</td>
+                </tr>
+                <tr>
+                  <td>wWaitTime</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>write IO request time in ms during the interval, null on the first call</td>
+                </tr>
+                <tr>
+                  <td>tWaitTime</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>total IO request time in ms during the interval, null on the first call</td>
+                </tr>
+                <tr>
+                  <td>rWaitPercent</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>read IO request time percent</td>
+                </tr>
+                <tr>
+                  <td>wWaitPercent</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>write IO request time percent</td>
+                </tr>
+                <tr>
+                  <td>tWaitPercent</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>total IO request time percent</td>
+                </tr>
+                <tr>
+                  <td>busyPercent</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W"></td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>percent of time disks were busy during interval, avg. over all disks (null on first call)</td>
+                </tr>
+                <tr>
+                  <td>idlePercent</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W"></td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>percent of time disks were idle during interval, avg. over all disks (null on first call)</td>
+                </tr>
+                <tr>
+                  <td>ms</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>interval length (for per second values)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <details class="example">
+            <summary>Example</summary>
+            <div class="example-body">
+              <pre><code class="language-js">import si from 'systeminformation';
+setInterval(async () => {
+  const data = await si.disksIO();
+  console.log(data);
+}, 1000);</code></pre>
+              <pre class="output">
 {                           // first call
   rIO: 899825,
   wIO: 932331,
@@ -747,85 +730,104 @@ setInterval(function() {
   tIO_sec: 38.5395537525355,
   ms: 986
 }...</pre>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td>si.diskSpeed(path, sizeMB)</td>
-                        <td>{ ...}</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>disk speed test: sequential write / read throughput. Writes a temporary test file (default 1 GB, max. 10 s per phase) into <span class="code">path</span> (default: temp directory) and deletes it afterwards</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>path</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>tested directory</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>fs</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>file system / device holding the directory</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>sizeMB</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>tested size in MB (less than requested if the time budget was used up)</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>writeSpeed</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>write throughput in MB/s (incl. fsync)</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>readSpeed</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>read throughput in MB/s, bypassing the file cache - null if not possible (Linux: needs GNU dd, macOS: needs optional macos-smc package, Apple Silicon only)</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>ms</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>total duration of the test in ms</td>
-                      </tr>
-                      <tr class="example">
-                        <td></td>
-                        <td colspan="7">
-                          <h5>Example</h5>
-                          <pre><code class="js">const si = require('systeminformation');
-si.diskSpeed('/data', 1024).then(data => console.log(data));</code></pre>
-                          <pre class="example">
+            </div>
+          </details>
+        </section>
+
+        <section class="fn" id="diskSpeed">
+          <h3><code>si.diskSpeed(path, sizeMB)</code> <span class="badge badge-new">New in v6</span></h3>
+          <p class="fn-desc">
+            disk speed test: sequential write / read throughput. Writes a temporary test file (default 1 GB, max. 10 s per phase) into <code>path</code> (default: temp directory) and deletes it
+            afterwards. Returns <code>null</code> if there is not enough free space, for RAM based file systems (tmpfs / ramfs, e.g. <code>/tmp</code> on many Linux distributions - pass a
+            <code>path</code> on a real disk), for UNC paths on Windows and if the test does not finish within 60 s
+          </p>
+          <div class="fn-meta">
+            <span class="fn-returns">Returns <code>Promise&lt;object&gt;</code></span>
+            <ul class="os-list" aria-label="Supported platforms">
+              <li>Linux</li>
+              <li>BSD</li>
+              <li>macOS</li>
+              <li>Windows</li>
+            </ul>
+          </div>
+          <div class="table-wrap">
+            <table class="fields">
+              <thead>
+                <tr>
+                  <th scope="col">Field</th>
+                  <th scope="col" class="os-cell"><abbr title="Linux">L</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="BSD">B</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="macOS">M</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="Windows">W</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="SunOS">S</abbr></th>
+                  <th scope="col">Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>path</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>tested directory</td>
+                </tr>
+                <tr>
+                  <td>fs</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>file system / device holding the directory</td>
+                </tr>
+                <tr>
+                  <td>sizeMB</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>tested size in MB (less than requested if the time budget was used up)</td>
+                </tr>
+                <tr>
+                  <td>writeSpeed</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>write throughput in MB/s (incl. fsync)</td>
+                </tr>
+                <tr>
+                  <td>readSpeed</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>read throughput in MB/s, bypassing the file cache - null if not possible (Linux: needs GNU dd, macOS: needs optional macos-smc package, Apple Silicon only)</td>
+                </tr>
+                <tr>
+                  <td>ms</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>total duration of the test in ms</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <details class="example">
+            <summary>Example</summary>
+            <div class="example-body">
+              <pre><code class="language-js">import si from 'systeminformation';
+const data = await si.diskSpeed('/data', 1024);
+console.log(data);</code></pre>
+              <pre class="output">
 {
   path: '/data',
   fs: '/dev/nvme0n1p2',
@@ -834,123 +836,123 @@ si.diskSpeed('/data', 1024).then(data => console.log(data));</code></pre>
   readSpeed: 12833.1,
   ms: 189
 }</pre>
-                          <p>The test writes real data - do not run it periodically on SSDs. Sizes from 16 MB to 4096 MB, at least 1 GB of free space is kept. Not part of <span class="code">get()</span> / <span class="code">getAllData()</span>.</p>
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
-                  <h2>File System and File System Stats</h2>
-                  <table class="table table-sm table-bordered table-striped">
-                    <thead>
-                      <tr>
-                        <th>Function</th>
-                        <th>Result object</th>
-                        <th>Linux</th>
-                        <th>BSD</th>
-                        <th>Mac</th>
-                        <th>Win</th>
-                        <th>Sun</th>
-                        <th>Comments</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr>
-                        <td>si.fsSize(drive, cb)</td>
-                        <td>[ { ...}]</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>returns array of mounted file systems<br />drive parameter is optional</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].fs</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>name of file system</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].type</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>type of file system</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].size</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>sizes in bytes</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].used</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>used in bytes</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].available</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>available in bytes</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].use</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>used in %</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].mount</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>mount point</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>[0].rw</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>Read/Write (false if read only)</td>
-                      </tr>
-                      <tr class="example">
-                        <td></td>
-                        <td colspan="7">
-                          <h5>Example</h5>
-                          <pre><code class="js">const si = require('systeminformation');
-si.fsSize().then(data => console.log(data));</code></pre>
-                          <pre class="example">
+              <p>
+                The test writes real data - do not run it periodically on SSDs. Sizes from 16 MB to 4096 MB, at least 1 GB of free space is kept. Not part of <code>get()</code> /
+                <code>getAllData()</code>.
+              </p>
+            </div>
+          </details>
+        </section>
+        <h2>File System and File System Stats</h2>
+
+        <section class="fn" id="fsSize">
+          <h3><code>si.fsSize(drive)</code></h3>
+          <p class="fn-desc">returns array of mounted file systems. The drive parameter is optional (string or array), pass '*' for all file systems</p>
+          <div class="fn-meta">
+            <span class="fn-returns">Returns <code>Promise&lt;object[]&gt;</code></span>
+            <ul class="os-list" aria-label="Supported platforms">
+              <li>Linux</li>
+              <li>BSD</li>
+              <li>macOS</li>
+              <li>Windows</li>
+            </ul>
+          </div>
+          <div class="table-wrap">
+            <table class="fields">
+              <thead>
+                <tr>
+                  <th scope="col">Field</th>
+                  <th scope="col" class="os-cell"><abbr title="Linux">L</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="BSD">B</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="macOS">M</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="Windows">W</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="SunOS">S</abbr></th>
+                  <th scope="col">Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>[0].fs</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>name of file system</td>
+                </tr>
+                <tr>
+                  <td>[0].type</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>type of file system</td>
+                </tr>
+                <tr>
+                  <td>[0].size</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>sizes in bytes</td>
+                </tr>
+                <tr>
+                  <td>[0].used</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>used in bytes</td>
+                </tr>
+                <tr>
+                  <td>[0].available</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>available in bytes</td>
+                </tr>
+                <tr>
+                  <td>[0].use</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>used in %</td>
+                </tr>
+                <tr>
+                  <td>[0].mount</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>mount point</td>
+                </tr>
+                <tr>
+                  <td>[0].rw</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>Read/Write (false if read only)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <details class="example">
+            <summary>Example</summary>
+            <div class="example-body">
+              <pre><code class="language-js">import si from 'systeminformation';
+const data = await si.fsSize();
+console.log(data);</code></pre>
+              <pre class="output">
 [
   {
     fs: '/dev/md2',
@@ -966,153 +968,182 @@ si.fsSize().then(data => console.log(data));</code></pre>
     ...
   }
 ]</pre>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td>si.fsOpenFiles(cb)</td>
-                        <td>{ ...}</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>count max/allocated file descriptors</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>max</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td></td>
-                        <td>count max</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>allocated</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>count allocated</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>available</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td></td>
-                        <td>count available</td>
-                      </tr>
-                      <tr class="example">
-                        <td></td>
-                        <td colspan="7">
-                          <h5>Example</h5>
-                          <pre><code class="js">const si = require('systeminformation');
-si.fsOpenFiles().then(data => console.log(data));</code></pre>
-                          <pre class="example">
+            </div>
+          </details>
+        </section>
+
+        <section class="fn" id="fsOpenFiles">
+          <h3><code>si.fsOpenFiles()</code></h3>
+          <p class="fn-desc">count max/allocated file descriptors</p>
+          <div class="fn-meta">
+            <span class="fn-returns">Returns <code>Promise&lt;object&gt;</code></span>
+            <ul class="os-list" aria-label="Supported platforms">
+              <li>Linux</li>
+              <li>BSD</li>
+              <li>macOS</li>
+              <li>Windows</li>
+            </ul>
+          </div>
+          <div class="table-wrap">
+            <table class="fields">
+              <thead>
+                <tr>
+                  <th scope="col">Field</th>
+                  <th scope="col" class="os-cell"><abbr title="Linux">L</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="BSD">B</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="macOS">M</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="Windows">W</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="SunOS">S</abbr></th>
+                  <th scope="col">Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>max</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W"></td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>count max</td>
+                </tr>
+                <tr>
+                  <td>allocated</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>count allocated</td>
+                </tr>
+                <tr>
+                  <td>available</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W"></td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>count available</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <details class="example">
+            <summary>Example</summary>
+            <div class="example-body">
+              <pre><code class="language-js">import si from 'systeminformation';
+const data = await si.fsOpenFiles();
+console.log(data);</code></pre>
+              <pre class="output">
 {
   max: 6566555,
   allocated: 1856,
   available: 0
 }</pre>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td>si.fsStats(cb)</td>
-                        <td>{ ...}</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>current transfer stats</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>rx</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>bytes read since startup</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>wx</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>bytes written since startup</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>tx</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>total bytes read + written since startup</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>rx_sec</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>bytes read / second (* see notes)</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>wx_sec</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>bytes written / second (* see notes)</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>tx_sec</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>total bytes reads + written / second</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>ms</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>X</td>
-                        <td>X</td>
-                        <td></td>
-                        <td>interval length (for per second values)</td>
-                      </tr>
-                      <tr class="example">
-                        <td></td>
-                        <td colspan="7">
-                          <h5>Example</h5>
-                          <pre><code class="js">const si = require('systeminformation');
-setInterval(function() {
-  si.fsStats().then(data => {
-    console.log(data);
-  })
-}, 1000)</code></pre>
-                          <pre class="example">
+            </div>
+          </details>
+        </section>
+
+        <section class="fn" id="fsStats">
+          <h3><code>si.fsStats()</code></h3>
+          <p class="fn-desc">current transfer stats</p>
+          <div class="fn-meta">
+            <span class="fn-returns">Returns <code>Promise&lt;object&gt;</code></span>
+            <ul class="os-list" aria-label="Supported platforms">
+              <li>Linux</li>
+              <li>macOS</li>
+              <li>Windows</li>
+            </ul>
+          </div>
+          <div class="table-wrap">
+            <table class="fields">
+              <thead>
+                <tr>
+                  <th scope="col">Field</th>
+                  <th scope="col" class="os-cell"><abbr title="Linux">L</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="BSD">B</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="macOS">M</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="Windows">W</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="SunOS">S</abbr></th>
+                  <th scope="col">Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>rx</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>bytes read since startup</td>
+                </tr>
+                <tr>
+                  <td>wx</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>bytes written since startup</td>
+                </tr>
+                <tr>
+                  <td>tx</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>total bytes read + written since startup</td>
+                </tr>
+                <tr>
+                  <td>rx_sec</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>bytes read / second (* see notes)</td>
+                </tr>
+                <tr>
+                  <td>wx_sec</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>bytes written / second (* see notes)</td>
+                </tr>
+                <tr>
+                  <td>tx_sec</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>total bytes reads + written / second</td>
+                </tr>
+                <tr>
+                  <td>ms</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>interval length (for per second values)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <details class="example">
+            <summary>Example</summary>
+            <div class="example-body">
+              <pre><code class="language-js">import si from 'systeminformation';
+setInterval(async () => {
+  const data = await si.fsStats();
+  console.log(data);
+}, 1000);</code></pre>
+              <pre class="output">
 {                             // first call
   rx: 14015849472,
   wx: 15316003328,
@@ -1131,100 +1162,49 @@ setInterval(function() {
   tx_sec: 4083.748753738784,
   ms: 1003
 }...</pre>
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
-                  <h4>Volume GUID (Windows)</h4>
-
-                  <p>
-                    On Windows, <span class="code">blockDevices()</span> also returns the volume GUID path of a drive in <span class="code">guid</span>, e.g. <span class="code">\\?\Volume{a6b89b02-753b-4f4b-91e6-5b3b6e290017}\</span>. This is the stable name of a volume - independent of its drive
-                    letter - and it is what tools like
-                    <span class="code">mountvol</span>
-                    expect when a volume is mounted or unmounted. It is read from
-                    <span class="code">Win32_Volume</span>
-                    and matched to the drive by its letter.
-                  </p>
-                  <p>
-                    The field stays empty when no volume entry belongs to the drive (e.g. network drives) and on all other platforms. Note that <span class="code">uuid</span> is a different value: it keeps the file system serial number (<span class="code">VolumeSerialNumber</span>) and is unchanged.
-                    Volumes without a drive letter (EFI, recovery partitions) are not part of the result, as they are not reported as logical disks.
-                  </p>
-
-                  <h4>Getting correct stats values</h4>
-
-                  <p>
-                    In <span class="code">disksIO()</span> and <span class="code">fsStats()</span> the results / sec. values (rx_sec, IOPS, ...) are calculated correctly beginning with the <strong>second</strong> call of the function. It is determined by calculating the difference of transferred
-                    bytes / IOs divided by the time between two calls of the function.
-                  </p>
-
-                  <p>The first time you are calling one of this functions, you will get <span class="code">-1</span> for transfer rates. The second time, you should then get statistics based on the time between the two calls ...</p>
-
-                  <p>So basically, if you e.g. need a values for filesystem stats stats every second, your code should look like this:</p>
-
-                  <pre><code class="js">const si = require('systeminformation');
-
-setInterval(function() {
-    si.fsStats().then(data => {
-        console.log(data);
-    })
-}, 1000)</code></pre>
-                  <p>Beginning with the second call, you get file system transfer values per second.</p>
-                </div>
-              </div>
             </div>
-          </div>
-        </div>
-      </section>
-    </div>
-    <footer class="container-fluid footer">
-      <div class="container">
-        <div class="row">
-          <div class="col-lg-4 col-12">
-            <ul class="list-unstyled">
-              <li><a href="." class="medium home">Home</a></li>
-              <li>&nbsp;</li>
-              <li>
-                <a href="security.html">Security Advisories&nbsp;&nbsp;<i class="fas fa-shield-check"></i></a>
-              </li>
-              <li>
-                <a href="https://github.com/sebhildebrandt/systeminformation">Github <i class="fab fa-github"></i></a>
-              </li>
-              <li>&nbsp;</li>
-              <li>
-                <a href="https://buymeacoff.ee/systeminfo" class="medium badge bg-primary"><i class="fas fa-coffee"></i>&nbsp;&nbsp;Buy me a coffee</a>
-              </li>
-            </ul>
-          </div>
-          <div class="col-lg-4 col-12">
-            <ul class="list-unstyled">
-              <li><a href="gettingstarted.html">Quick Start</a></li>
-              <li><a href="changes.html">Version 6 Changes</a></li>
-              <li><a href="history.html">Full Version History</a></li>
-              <li><a href="tests.html">Testing</a></li>
-              <li><a href="issues.html">Known Issues</a></li>
-              <li><a href="statsfunctions.html">Stats Functions</a></li>
-            </ul>
-          </div>
-          <div class="col-lg-4 col-12">
-            <ul class="list-unstyled">
-              <li><a href="contributors.html">Contributors</a></li>
-              <li><a href="trademarks.html">Trademarks</a></li>
-              <li>&nbsp;</li>
-              <li>
-                <a href="copyright.html">Copyright &amp; License&nbsp;&nbsp;<img src="https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square" alt="MIT license" /></a>
-              </li>
-              <li><a href="https://www.plus-innovations.com">&copy; 2026 Sebastian Hildebrandt</a></li>
-              <li><a href="https://www.plus-innovations.com">+innovations GmbH</a></li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </footer>
+          </details>
+        </section>
+        <h3>Volume GUID (Windows)</h3>
 
-    <script>
-      window.onload = (e) => {
-        createMenu();
-      };
-    </script>
+        <p>
+          On Windows, <code>blockDevices()</code> also returns the volume GUID path of a drive in <code>guid</code>, e.g. <code>\\?\Volume{a6b89b02-753b-4f4b-91e6-5b3b6e290017}\</code>. This is the
+          stable name of a volume - independent of its drive letter - and it is what tools like
+          <code>mountvol</code>
+          expect when a volume is mounted or unmounted. It is read from
+          <code>Win32_Volume</code>
+          and matched to the drive by its letter.
+        </p>
+        <p>
+          The field stays empty when no volume entry belongs to the drive (e.g. network drives) and on all other platforms. Note that <code>uuid</code> is a different value: it keeps the file system
+          serial number (<code>VolumeSerialNumber</code>) and is unchanged. Volumes without a drive letter (EFI, recovery partitions) are not part of the result, as they are not reported as logical
+          disks.
+        </p>
+
+        <h3>Getting correct stats values</h3>
+
+        <p>
+          In <code>disksIO()</code> and <code>fsStats()</code> the results / sec. values (rx_sec, IOPS, ...) are calculated correctly beginning with the <strong>second</strong> call of the function.
+          It is determined by calculating the difference of transferred bytes / IOs divided by the time between two calls of the function.
+        </p>
+
+        <p>
+          The first time you are calling one of this functions, you will get <code>-1</code> for transfer rates. The second time, you should then get statistics based on the time between the two calls
+          ...
+        </p>
+
+        <p>So basically, if you e.g. need a values for filesystem stats stats every second, your code should look like this:</p>
+
+        <pre><code class="language-js">import si from 'systeminformation';
+
+setInterval(async () => {
+  const data = await si.fsStats();
+  console.log(data);
+}, 1000);</code></pre>
+        <p>Beginning with the second call, you get file system transfer values per second.</p>
+      </main>
+      <aside class="toc" id="toc" aria-label="On this page"></aside>
+    </div>
+    <footer class="footer" id="footer"></footer>
   </body>
 </html>

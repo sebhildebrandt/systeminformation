@@ -1,6 +1,6 @@
 body {
   font-family: "Roboto", "HelveticaNeue-Light", "Helvetica Neue Light", "Helvetica Neue", Helvetica, Arial, sans-serif;
-  background-color: rgb(30, 90, 18);
+  background-color: rgb(14, 24, 46);
   font-weight: 300;
   min-height: 100%;
 }
@@ -18,9 +18,21 @@ h4 {
 .bold {
   font-weight: 500;
 }
+.banner {
+  background-color: rgb(242, 244, 246) !important;
+  padding: 10px 20px;
+  margin-bottom: 10px;
+  text-align: center;
+  font-size: 1.2rem;
+}
+
 .warning {
   font-weight: 500;
   color: rgb(156, 1, 1);
+}
+.success {
+  font-weight: 500;
+  color: rgb(1, 156, 1);
 }
 .larger {
   margin-top: 10px;
@@ -32,15 +44,6 @@ h4 {
 .blue {
   color: rgb(61, 92, 179);
 }
-.inline {
-  display: inline-block;
-  .fal {
-    margin-left: 8px;
-  }
-  .fab {
-    margin-left: 8px;
-  }
-}
 
 .container-fluid {
   background-color: rgb(255, 255, 255);
@@ -48,8 +51,8 @@ h4 {
 }
 .bg-image-full {
   background-color: #1a1f30; /* For browsers that do not support gradients */
-  background-image: linear-gradient(210deg, #1e4514, #102806); /* Standard syntax (must be last) */
-
+  background-image: linear-gradient(210deg, #2a2d66, #060520); /* Standard syntax (must be last) */
+  background-image: url("assets/cpu.jpg");
   background-position: center;
   background-repeat: no-repeat;
   background-size: cover;
@@ -245,8 +248,8 @@ h4 {
 
 .nav {
   background: no-repeat center center scroll;
-  background-color: #183417; /* For browsers that do not support gradients */
-  background-image: linear-gradient(210deg, #255121, #082005); /* Standard syntax (must be last) */
+  background-color: #1a1f30; /* For browsers that do not support gradients */
+  background-image: linear-gradient(210deg, #2a2d66, #060520); /* Standard syntax (must be last) */
   -webkit-background-size: cover;
   -moz-background-size: cover;
   background-size: cover;
@@ -576,8 +579,4 @@ pre {
     color: #fff;
     font-size: 0.9rem;
   }
-}
-.larger {
-  margin-top: 10px;
-  font-size: 1.5rem !important;
 }

@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Migrating from Version 5 · systeminformation v6</title>
+    <meta
+      name="description"
+      content="Version 6 is a complete rewrite in TypeScript, but the API stayed as close as possible to version 5 - most code keeps working after the update. This guide walks"
+    />
+    <link rel="icon" href="favicon.ico" sizes="any" />
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+    <link rel="preload" href="assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css"
+      integrity="sha384-qrALq7+6jBOZIQsNnT6xGkMDru64qD6uTlDra39xrt2SoXl4pO3FX6Roz/RpR/BS"
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    />
+    <link rel="stylesheet" href="assets/site.css" />
+    <script src="assets/theme-init.js"></script>
+    <script
+      src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"
+      integrity="sha384-RH2xi4eIQ/gjtbs9fUXM68sLSi99C7ZWBRX1vDrVv6GQXRibxXLbwO2NGZB74MbU"
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+      defer
+    ></script>
+    <script src="assets/search-index.js" defer></script>
+    <script src="assets/site.js" defer></script>
+  </head>
+  <body data-page="migration">
+    <header class="topbar" id="topbar"></header>
+    <div class="shell">
+      <nav class="sidebar" id="sidebar" aria-label="Documentation"></nav>
+      <main class="doc" id="main">
+        <h1>Migrating from Version 5</h1>
+        <p>
+          Version 6 is a complete rewrite in TypeScript, but the API stayed as close as possible to version 5 - most code keeps working after the update. This guide walks through everything you may
+          need to change. For the full list of changes see
+          <a href="changes.html">Version 6 Changes</a>.
+        </p>
+
+        <h2>Checklist</h2>
+        <ul>
+          <li>Node.js <strong>&gt;= 20.0</strong></li>
+          <li>no callbacks - use <code>async / await</code> or promises</li>
+          <li><code>await</code> also <code>si.time()</code> and <code>si.version()</code></li>
+          <li><code>graphics()</code> &rarr; <code>gpu()</code> and <code>displays()</code></li>
+          <li><code>battery()</code> returns an array - no <code>hasBattery</code>, no <code>additionalBatteries</code></li>
+          <li>renamed functions: <code>cpuCurrentLoad()</code>, <code>cpuFullLoad()</code>, <code>inetCheckSite()</code></li>
+          <li>checks for <code>null</code> on unsupported platforms</li>
+          <li>imports: no deep <code>dist/...</code> paths, TypeScript types</li>
+          <li>macOS (Apple Silicon): <code>macos-smc</code> instead of <code>macos-temperature-sensor</code></li>
+        </ul>
+
+        <h2>1. Installation and Node.js</h2>
+        <p>Version 6 requires <strong>Node.js 20.0 or newer</strong>. Bun and Deno are supported as well. Install version 6:</p>
+        <pre>$ npm install systeminformation</pre>
+        <p>If you need to stay on version 5 (e.g. older Node.js versions), pin the major version:</p>
+        <pre>$ npm install systeminformation@5</pre>
+
+        <h2>2. Callbacks are removed</h2>
+        <p>In version 5 every function optionally accepted a callback. In version 6 all functions only return a promise.</p>
+        <p class="bold">Version 5</p>
+        <pre><code class="language-js">si.cpu(data =&gt; {
+  console.log(data.brand);
+});</code></pre>
+        <p class="bold">Version 6</p>
+        <pre><code class="language-js">const data = await si.cpu();
+console.log(data.brand);
+
+// or with promises
+si.cpu().then(data =&gt; console.log(data.brand));</code></pre>
+        <p>
+          A callback passed in version 6 is never called. Search your code for function calls with a function argument, e.g. <code>si.mem(</code>... <code>=&gt;</code> or <code>function (data)</code>.
+        </p>
+        <p>The only exception is <code>si.observe(valueObject, interval, callback)</code> - its callback is still called on every change, exactly as in version 5.</p>
+
+        <h2>3. time() and version() are asynchronous</h2>
+        <p><code>time()</code> and <code>version()</code> were synchronous in version 5. Now <strong>all</strong> functions are async:</p>
+        <p class="bold">Version 5</p>
+        <pre><code class="language-js">const t = si.time();
+console.log(si.version(), t.uptime);</code></pre>
+        <p class="bold">Version 6</p>
+        <pre><code class="language-js">const t = await si.time();
+console.log(await si.version(), t.uptime);</code></pre>
+        <p>Without <code>await</code> you get a pending promise instead of the value - e.g. <code>t.uptime</code> is <code>undefined</code>.</p>
+
+        <h2>4. graphics() is split into gpu() and displays()</h2>
+        <p><code>graphics()</code> returned one object with two arrays. Version 6 has two functions, each returning a plain array:</p>
+        <p class="bold">Version 5</p>
+        <pre><code class="language-js">const { controllers, displays } = await si.graphics();</code></pre>
+        <p class="bold">Version 6</p>
+        <pre><code class="language-js">const controllers = await si.gpu();
+const displays = await si.displays();</code></pre>
+        <p>
+          <code>graphics()</code> is still available as deprecated wrapper and returns the version 5 result <code>{ controllers, displays }</code>, so existing code keeps working - also in
+          <code>si.get({ graphics: '...' })</code>. It will be removed in a future major version.
+        </p>
+
+        <h2>5. Renamed functions</h2>
+        <p>
+          Some functions were renamed for naming consistency. The old names still work as deprecated aliases (marked <code>@deprecated</code> in the type declarations) but will be removed in a future
+          major version:
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Version 5</th>
+                <th>Version 6</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>currentLoad()</code></td>
+                <td><code>cpuCurrentLoad()</code></td>
+              </tr>
+              <tr>
+                <td><code>fullLoad()</code></td>
+                <td><code>cpuFullLoad()</code></td>
+              </tr>
+              <tr>
+                <td><code>inetChecksite()</code></td>
+                <td><code>inetCheckSite()</code></td>
+              </tr>
+              <tr>
+                <td><code>graphics()</code></td>
+                <td><code>gpu()</code>, <code>displays()</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>6. Changed results</h2>
+        <h3>Unsupported platforms: empty results instead of null</h3>
+        <p>
+          If a function is not supported on the current platform, version 6 returns <code>[]</code> for array results, the default object (all fields present) for object results and
+          <code>''</code> for string results instead of <code>null</code>. Checks like <code>if (data === null)</code> no longer match:
+        </p>
+        <pre><code class="language-js">// version 5
+if (usbDevices === null) { ... }
+
+// version 6
+if (!usbDevices.length) { ... }</code></pre>
+        <p>
+          <code>inetLatency()</code>, <code>diskSpeed()</code>, <code>inetSpeed()</code> and <code>processFocused()</code> still return <code>null</code> when there is no result.
+          <code>dockerInfo()</code> returns the default object instead of <code>{}</code> when Docker is not available.
+        </p>
+
+        <h3>battery() returns an array</h3>
+        <p>
+          Version 5 returned one object with <code>hasBattery</code> and, on Windows, further batteries in <code>additionalBatteries</code>. Version 6 returns one entry per battery and an empty
+          array if there is none:
+        </p>
+        <pre><code class="language-js">// version 5
+const battery = await si.battery();
+if (battery.hasBattery) console.log(battery.percent);
+
+// version 6
+const batteries = await si.battery();
+if (batteries.length) console.log(batteries[0].percent);</code></pre>
+
+        <h3>Changed values</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Function</th>
+                <th>Change</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>disksIO()</code></td>
+                <td>
+                  <code>rWaitTime</code>, <code>wWaitTime</code>, <code>tWaitTime</code> are the wait time of the last interval in ms (instead of the total since boot) and <code>null</code> on the
+                  first call - same convention as
+                  <code>rIO_sec</code>
+                </td>
+              </tr>
+              <tr>
+                <td><code>cpuCurrentLoad()</code></td>
+                <td>Linux: iowait is now part of the total - <code>currentLoadIdle</code> is lower by the iowait share, all categories add up to 100%</td>
+              </tr>
+              <tr>
+                <td><code>osInfo()</code></td>
+                <td>
+                  <code>distro</code> reports flavors and derivatives, e.g. <code>Kubuntu</code> instead of <code>Ubuntu</code>, <code>Raspberry Pi OS</code> instead of <code>Debian GNU/Linux</code> -
+                  adapt checks like
+                  <code>distro === 'Ubuntu'</code>
+                </td>
+              </tr>
+              <tr>
+                <td><code>dockerContainerProcesses()</code></td>
+                <td>
+                  <code>pidHost</code>, <code>ppid</code>, <code>pgid</code>, <code>nice</code>, <code>rss</code>, <code>vsz</code> are numbers (<code>null</code> if not available) instead of strings
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>7. Imports and TypeScript</h2>
+        <h3>Entry points</h3>
+        <p>
+          <code>require('systeminformation')</code> works as before. Deep imports like <code>require('systeminformation/lib/cpu')</code> or <code>.../dist/...</code> are no longer possible - only the
+          documented entry points of the <code>exports</code> map are importable:
+        </p>
+        <pre><code class="language-js">require('systeminformation');            // whole library
+require('systeminformation/cpu');        // single function
+require('systeminformation/linux');      // single operating system
+require('systeminformation/linux/cpu');  // single function of a single operating system</code></pre>
+
+        <h3>TypeScript types</h3>
+        <p>
+          Version 5 shipped one hand written declaration file with the namespace <code>Systeminformation</code> (e.g. <code>Systeminformation.CpuData</code>). Version 6 generates the declarations from
+          the source - the return types are inferred automatically, the type names can be imported directly:
+        </p>
+        <pre><code class="language-js">// version 5
+import { Systeminformation } from 'systeminformation';
+let data: Systeminformation.CpuData;
+
+// version 6
+import type { CpuData } from 'systeminformation/common/types';
+let data: CpuData;</code></pre>
+        <p>
+          This requires <code>"moduleResolution"</code> <code>node16</code>, <code>nodenext</code> or <code>bundler</code> in your <code>tsconfig.json</code> - the legacy <code>node</code> resolution
+          ignores the <code>exports</code> map.
+        </p>
+
+        <h3>Bundlers</h3>
+        <p>Single executable tools that do not support dynamic <code>import()</code> (e.g. <code>pkg</code>) are not supported by version 6 - see <a href="issues.html">Known Issues</a>.</p>
+
+        <h2>8. macOS temperature (Apple Silicon)</h2>
+        <p>The optional package <code>macos-temperature-sensor</code> is no longer used. Install <code>macos-smc</code> instead:</p>
+        <pre>$ npm install macos-smc</pre>
+        <p>
+          It provides <code>cpuTemperature()</code>, <code>temperatureGpu</code> in <code>gpu()</code>, <code>fans()</code> and the real current frequency in <code>cpuCurrentSpeed()</code>.
+          <code>cpuTemperature().main</code> is now the average of the CPU sensors (<code>max</code> the hottest one), <code>chipset</code> is <code>null</code>. Values are read from the SMC, so they
+          may differ slightly from version 5.
+        </p>
+
+        <h2>Need Help?</h2>
+        <p>
+          If something does not work as expected after the migration, please check the <a href="issues.html">Known Issues</a> and feel free to open an issue on
+          <a href="https://github.com/sebhildebrandt/systeminformation/issues">github</a>.
+        </p>
+      </main>
+      <aside class="toc" id="toc" aria-label="On this page"></aside>
+    </div>
+    <footer class="footer" id="footer"></footer>
+  </body>
+</html>
