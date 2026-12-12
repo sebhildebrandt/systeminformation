@@ -19,6 +19,9 @@
   "files": [
     "lib/"
   ],
+  "publishConfig": {
+    "tag": "v5"
+  },
   "keywords": [
     "system information",
     "sysinfo",
