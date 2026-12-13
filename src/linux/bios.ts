@@ -3,16 +3,29 @@ import { cloneObj, getValue, nextTick } from '../common';
 import { initBios } from '../common/defaults';
 import { parseDateTime } from '../common/datetime';
 import { execSave } from '../common/exec';
-import { DMI_PATH, readFileLines, readSysfsMany } from '../common/files';
+import { DMI_PATH, readSysfsMany } from '../common/files';
 import { execOptsLinux } from '../common/const';
+import { isRaspberry } from '../common/raspberry';
+
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+
+export const parseRpiFirmware = (stdout: string) => {
+  const [firmware = '', bootloader = ''] = stdout.split('---');
+  const hash = (text: string) => (text.match(/^version\s+([0-9a-f]+)/m)?.[1] || '').slice(0, 12);
+  const date = firmware.match(/^([A-Za-z]{3})\s+(\d{1,2})\s+(\d{4})/m);
+  const month = date ? MONTHS.indexOf(date[1].toLowerCase()) + 1 : 0;
+  return {
+    vendor: 'Raspberry Pi',
+    version: hash(firmware),
+    releaseDate: date && month ? `${date[3]}-${`0${month}`.slice(-2)}-${`0${date[2]}`.slice(-2)}` : '',
+    revision: hash(bootloader)
+  };
+};
 
 export const bios = async () => {
   await nextTick();
   const result: BiosData = cloneObj(initBios);
-  let lines =
-    process.arch === 'arm'
-      ? (await readFileLines('/proc/cpuinfo')).filter((line) => line.indexOf('Serial') >= 0)
-      : (await execSave('export LC_ALL=C; dmidecode -t bios 2>/dev/null; unset LC_ALL', execOptsLinux)).stdout.split('\n');
+  let lines = (await execSave('export LC_ALL=C; dmidecode -t bios 2>/dev/null; unset LC_ALL', execOptsLinux)).stdout.split('\n');
   result.vendor = getValue(lines, 'Vendor');
   result.version = getValue(lines, 'Version');
   let datetime = getValue(lines, 'Release Date');
@@ -41,5 +54,12 @@ export const bios = async () => {
     datetime = getValue(lines, 'bios_date');
     result.releaseDate = !result.releaseDate ? parseDateTime(datetime).date : result.releaseDate;
   } catch {}
+  if (!result.vendor && (await isRaspberry())) {
+    const { stdout } = await execSave("vcgencmd version 2>/dev/null; echo '---'; vcgencmd bootloader_version 2>/dev/null", execOptsLinux);
+    const rpi = parseRpiFirmware(stdout);
+    if (rpi.version) {
+      Object.assign(result, rpi);
+    }
+  }
   return result;
 };
