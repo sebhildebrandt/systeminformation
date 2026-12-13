@@ -111,8 +111,8 @@
         <div class="topbar-inner">
           <button class="icon-btn menu-btn" type="button" aria-label="Open navigation" aria-haspopup="dialog"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
           <a class="brand" href="index.html" aria-label="systeminformation home">
-            <img class="logo-light" src="assets/logo-light.svg" alt="" width="32" height="32" />
-            <img class="logo-dark" src="assets/logo-dark.svg" alt="" width="32" height="32" />
+            <img class="logo-light" src="assets/logo-light.svg?v=2" alt="" width="32" height="32" />
+            <img class="logo-dark" src="assets/logo-dark.svg?v=2" alt="" width="32" height="32" />
             <span>systeminformation</span>
           </a>
           <span class="badge version-badge" title="Current release">v${VERSION}</span>
@@ -131,7 +131,7 @@
       foot.innerHTML = `
         <div class="footer-inner">
           <div>
-            <a class="brand" href="index.html"><img class="logo-light" src="assets/logo-light.svg" alt="" width="28" height="28" /><img class="logo-dark" src="assets/logo-dark.svg" alt="" width="28" height="28" /><span>systeminformation</span></a>
+            <a class="brand" href="index.html"><img class="logo-light" src="assets/logo-light.svg?v=2" alt="" width="28" height="28" /><img class="logo-dark" src="assets/logo-dark.svg?v=2" alt="" width="28" height="28" /><span>systeminformation</span></a>
             <p class="footer-note">System and OS information library for Node.js. MIT licensed, zero dependencies.</p>
             <p class="footer-note">&copy; 2026 <a href="https://www.plus-innovations.com">Sebastian Hildebrandt, +innovations</a></p>
           </div>
@@ -204,7 +204,7 @@
     const dlg = document.createElement('dialog');
     dlg.className = 'drawer';
     dlg.setAttribute('aria-label', 'Navigation');
-    dlg.innerHTML = `<div class="drawer-head"><a class="brand" href="index.html"><img class="logo-light" src="assets/logo-light.svg" alt="" width="28" height="28" /><img class="logo-dark" src="assets/logo-dark.svg" alt="" width="28" height="28" /><span>systeminformation</span></a>
+    dlg.innerHTML = `<div class="drawer-head"><a class="brand" href="index.html"><img class="logo-light" src="assets/logo-light.svg?v=2" alt="" width="28" height="28" /><img class="logo-dark" src="assets/logo-dark.svg?v=2" alt="" width="28" height="28" /><span>systeminformation</span></a>
       <button class="icon-btn" type="button" aria-label="Close navigation"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div><nav aria-label="Documentation">${navHtml()}</nav>`;
     document.body.appendChild(dlg);
     btn.addEventListener('click', () => {
