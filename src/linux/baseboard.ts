@@ -4,17 +4,14 @@ import { cloneObj, getValue, nextTick, toInt } from '../common';
 import { execOptsLinux } from '../common/const';
 import { initBaseboard } from '../common/defaults';
 import { execSave } from '../common/exec';
-import { DMI_PATH, readFileLines, readSysfsMany } from '../common/files';
+import { DMI_PATH, readSysfsMany } from '../common/files';
 import { cleanDefaults } from '../common/parse';
-import { decodePiCpuinfo } from '../common/raspberry';
+import { decodePiCpuinfo, isRaspberry } from '../common/raspberry';
 
 export const baseboard = async () => {
   await nextTick();
   const defaults = cloneObj(initBaseboard);
-  const boardTask =
-    process.arch === 'arm'
-      ? readFileLines('/proc/cpuinfo').then((cpuinfo) => cpuinfo.filter((line) => line.indexOf('Serial') >= 0))
-      : execSave('export LC_ALL=C; dmidecode -t 2 2>/dev/null; unset LC_ALL', execOptsLinux).then((res) => res.stdout.split('\n'));
+  const boardTask = execSave('export LC_ALL=C; dmidecode -t 2 2>/dev/null; unset LC_ALL', execOptsLinux).then((res) => res.stdout.split('\n'));
   const memTask = execSave('export LC_ALL=C; dmidecode -t memory 2>/dev/null', execOptsLinux).then((res) => res.stdout.split('\n'));
   const [boardLines, memLines] = await Promise.all([boardTask, memTask]);
   let lines = boardLines;
@@ -48,14 +45,13 @@ export const baseboard = async () => {
   try {
     linesRpi = (await readFile('/proc/cpuinfo')).toString().split('\n');
   } catch {}
-  const hardware = getValue(linesRpi, 'hardware');
-  if (hardware.startsWith('BCM')) {
+  if (linesRpi.length && (await isRaspberry(linesRpi))) {
     const rpi = decodePiCpuinfo(linesRpi);
     manufacturer = rpi.manufacturer;
     model = 'Raspberry Pi';
     serial = rpi.serial;
     version = rpi.type + ' - ' + rpi.revision;
-    memMax = totalmem();
+    memMax = rpi.memory ? rpi.memory * 1024 * 1024 : totalmem();
     memSlots = 0;
   }
 
