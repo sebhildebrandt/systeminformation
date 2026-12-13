@@ -36,6 +36,9 @@ export const system = async () => {
   result.serial = cleanDefaults(result.serial);
   result.uuid = cleanDefaults(result.uuid);
   result.sku = cleanDefaults(result.sku);
+  result.model = result.model || 'Computer';
+  result.serial = result.serial || '-';
+  result.sku = result.sku || '-';
 
   // detect virtual (1)
   if (
@@ -168,7 +171,11 @@ export const system = async () => {
 
   if (result.manufacturer === '' && result.model === 'Computer' && result.version === '') {
     // Check Raspberry Pi
-    stdout = (await readFile('/proc/cpuinfo')).toString();
+    try {
+      stdout = (await readFile('/proc/cpuinfo')).toString();
+    } catch {
+      stdout = '';
+    }
     if (stdout) {
       const lines = stdout.split('\n');
       result.model = getValue(lines, 'hardware', ':', true).toUpperCase();
@@ -176,7 +183,7 @@ export const system = async () => {
       result.serial = getValue(lines, 'serial', ':', true);
       // reference values: https://elinux.org/RPi_HardwareHistory
       // https://www.raspberrypi.org/documentation/hardware/raspberrypi/revision-codes/README.md
-      if (await isRaspberry()) {
+      if (await isRaspberry(lines)) {
         const rPIRevision = decodePiCpuinfo(lines);
         result.model = rPIRevision.model;
         result.version = rPIRevision.revisionCode;
