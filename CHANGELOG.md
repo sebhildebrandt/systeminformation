@@ -171,6 +171,7 @@ For major (breaking) changes - **version 6, 5, 4, 3 and 2** - see end of page.
 
 | Version | Date       | Comment                                                                                             |
 | ------- | ---------- | --------------------------------------------------------------------------------------------------- |
+| 6.0.2      | 2026-12-13 | `baseboard()` fixed Raspberry Pi detection on 64-bit OS, `memMax` from revision code (linux) |
 | 6.0.1      | 2026-12-13 | `system()` fixed Raspberry Pi detection, restored model/serial/sku defaults (linux) |
 | 6.0.0      | 2026-12-12 | official release of version 6                                                             |
 | 6.0.0-rc.9 | 2026-12-11 | `cpu()` fixed socket detection, `audio()` fixed default/in/out detection (windows)            |
