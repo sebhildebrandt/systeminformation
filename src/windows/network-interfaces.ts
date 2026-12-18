@@ -58,7 +58,7 @@ const parseLinesWindowsNics = (sections: any[], nconfigsections: any[]) => {
 };
 
 const getWindowsNics = async () => {
-  let cmd = 'Get-CimInstance Win32_NetworkAdapter | fl *' + "; echo '#-#-#-#';";
+  let cmd = 'Get-CimInstance Win32_NetworkAdapter | fl Name,NetConnectionID,NetEnabled,NetConnectionStatus,AdapterTypeID,Speed,MACAddress,Manufacturer,ProductName,Description' + "; echo '#-#-#-#';";
   cmd += 'Get-CimInstance Win32_NetworkAdapterConfiguration | fl DHCPEnabled, DefaultIPGateway' + '';
   try {
     const stdout = String((await ps.exec(cmd)) || '');

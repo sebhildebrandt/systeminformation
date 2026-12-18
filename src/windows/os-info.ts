@@ -7,7 +7,7 @@ import { initOsInfo } from '../common/defaults';
 import { getLogoFile, getWindowsRelease } from '../common/mappings';
 import { ps, psStatic, REG_EXE } from '../common/windows';
 
-const windowsIsUefi = async () => {
+const readUefi = async () => {
   try {
     const logFile = `${WINDIR}\\Panther\\setupact.log`;
     // skip huge logs
@@ -24,6 +24,34 @@ const windowsIsUefi = async () => {
     }
   } catch {}
   return (process.env.firmware_type || '').toLowerCase().includes('efi');
+};
+
+// Get-HotFix is slow (WMI): cached, but refreshed hourly so long running processes see new updates
+const HOTFIX_TTL_MS = 60 * 60 * 1000;
+let _hotFix: { time: number; result: Promise<string> } | null = null;
+const lastHotFix = () => {
+  if (!_hotFix || Date.now() - _hotFix.time > HOTFIX_TTL_MS) {
+    const result = ps
+      .exec(
+        "Get-HotFix | Where-Object { $_.Description -match 'Update' } | Sort-Object InstalledOn -Descending | Select-Object -First 1 -ExpandProperty InstalledOn | ForEach-Object { $_.ToString('yyyy-MM-ddTHH:mm:ss') }"
+      )
+      .then((value: string) => {
+        if (!value) _hotFix = null;
+        return value;
+      });
+    result.catch(() => {
+      _hotFix = null;
+    });
+    _hotFix = { time: Date.now(), result };
+  }
+  return _hotFix.result;
+};
+
+// boot mode cannot change at runtime - parsing setupact.log is expensive
+let _uefi: Promise<boolean> | null = null;
+const windowsIsUefi = () => {
+  if (!_uefi) _uefi = readUefi();
+  return _uefi;
 };
 
 const parseRegValues = (stdout: string) => {
@@ -46,11 +74,7 @@ export const osInfo = async () => {
     workload.push(psStatic('(Get-CimInstance Win32_ComputerSystem).HypervisorPresent'));
     workload.push(ps.exec('[bool](Get-Process dwm -ErrorAction SilentlyContinue)'));
     // latest installed OS update (date only, QFE has no time part)
-    workload.push(
-      ps.exec(
-        "Get-HotFix | Where-Object { $_.Description -match 'Update' } | Sort-Object InstalledOn -Descending | Select-Object -First 1 -ExpandProperty InstalledOn | ForEach-Object { $_.ToString('yyyy-MM-ddTHH:mm:ss') }"
-      )
-    );
+    workload.push(lastHotFix());
 
     const data = await Promise.allSettled(workload).then((results) => results.map((result) => (result.status === 'fulfilled' ? result.value : null)));
     const reg = parseRegValues(data[0] || '');
