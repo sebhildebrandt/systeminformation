@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Security Advisories · systeminformation v6</title>
-    <meta name="description" content="Affected versions: &lt; 5.33.26 (version 6 not affected) Date: 2026-11-24 CVSS Score: 5.5 (Medium)" />
+    <meta name="description" content="Affected versions: &gt;= 3.17.0 and &lt; 5.33.35, version 6 &lt; 6.0.3 Date: 2026-12-18 CVSS Score: 3.3 (Low)" />
     <link rel="icon" href="favicon.ico" sizes="any" />
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32" />
@@ -35,6 +35,26 @@
       <nav class="sidebar" id="sidebar" aria-label="Documentation"></nav>
       <main class="doc" id="main">
         <h1>Security Advisories</h1>
+        <h2>processLoad(), services() CPU Usage Hidden by Process Name containing ")"</h2>
+        <p>
+          <strong>Affected versions:</strong> &gt;= 3.17.0 and &lt; 5.33.35, version 6 &lt; 6.0.3<br />
+          <strong>Date:</strong> 2026-12-18<br />
+          <strong>CVSS Score:</strong> 3.3 (Low)
+        </p>
+
+        <h3>Impact</h3>
+        <p>
+          On Linux the parser for <code>/proc/&lt;pid&gt;/stat</code> split each line at the first <code>)</code>. The process name (<code>comm</code>) is written there unescaped and can be set by any
+          process to a value containing <code>)</code> (file name, <code>prctl(PR_SET_NAME)</code> or <code>/proc/self/comm</code>). Such a process was dropped from the CPU accounting:
+          <code>processLoad()</code> and <code>services()</code> reported 0% CPU, <code>processes()</code> showed a not normalized CPU value (version 6 also an empty name). Any unprivileged local user
+          could hide the CPU usage of a process from monitoring. No code execution, no confidentiality impact. Only Linux is affected.
+        </p>
+
+        <h3>Patch</h3>
+        <p>
+          Problem was fixed by reading the process name up to the last <code>)</code> (like <code>procps</code>). Please upgrade to version >= 6.0.3 (version 5: >= 5.33.35).
+        </p>
+        <hr />
         <h2>processes(), services(), processLoad() Crash on Many Processes (Denial of Service)</h2>
         <p>
           <strong>Affected versions:</strong> &lt; 5.33.26 (version 6 not affected)<br />

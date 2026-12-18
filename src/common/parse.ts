@@ -34,11 +34,13 @@ export const clampCpuPair = (cpuu: number, cpus: number) => {
 };
 
 export const calcProcStatLinux = (line: string, all: number, _cpu_old: ProcessCpuStatData): ProcStatData => {
-  const statparts = line.replace(/ +/g, ' ').split(')');
-  if (statparts.length >= 2) {
-    const parts = statparts[1].split(' ');
+  // comm may contain ')' and is written unescaped: it ends at the LAST ')' (as in procps)
+  const open = line.indexOf('(');
+  const close = line.lastIndexOf(')');
+  if (open > 0 && close > open) {
+    const parts = line.substring(close + 1).replace(/ +/g, ' ').split(' ');
     if (parts.length >= 16) {
-      const pid = toInt(statparts[0].split(' ')[0]);
+      const pid = toInt(line.substring(0, open));
       const utime = toInt(parts[12]);
       const stime = toInt(parts[13]);
       // calc - child times (cutime/cstime) are deliberately left out: reaping a child adds its

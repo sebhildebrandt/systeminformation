@@ -27,7 +27,8 @@ const getName = (command: string) => {
   }
   if (!result.startsWith('[')) {
     const parts = result.split('/');
-    if (isNaN(toInt(parts[parts.length - 1]))) {
+    // not toInt(): it maps NaN to 0
+    if (isNaN(parseInt(parts[parts.length - 1] || '', 10))) {
       result = parts[parts.length - 1];
     } else {
       result = parts[0];
@@ -138,7 +139,7 @@ const parseLine = async (line: string): Promise<ProcessesProcessData | null> => 
     const p2 = fullcommand.indexOf(')');
     const p3 = fullcommand.indexOf('/');
     const p4 = fullcommand.indexOf(':');
-    if (p1 < p2 && p1 < p3 && p3 < p2) {
+    if (p1 >= 0 && p1 < p2 && p1 < p3 && p3 < p2) {
       command = fullcommand.split(' ')[0];
       command = command.replace(/:/g, '');
     } else {
