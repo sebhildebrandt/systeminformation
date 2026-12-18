@@ -5,14 +5,14 @@ import { initCpuResult } from '../common/defaults';
 import { cpuBrandManufacturer, getAMDSpeed, getSocketTypesByName, socketTypes } from '../common/mappings';
 import { psArray, psStatic } from '../common/windows';
 import { parseWinCache } from './cpu-cache';
-import { registryCpuFlags } from './cpu-flags';
+import { cpuFlags } from './cpu-flags';
 
 setCpuSpeed(0);
 
 export const cpu = async () => {
   await nextTick();
   const result = cloneObj(initCpuResult);
-  const flags = await registryCpuFlags();
+  const flags = await cpuFlags();
   result.flags = flags;
   result.virtualization = flags.indexOf('vmx') > -1 || flags.indexOf('svm') > -1;
   try {

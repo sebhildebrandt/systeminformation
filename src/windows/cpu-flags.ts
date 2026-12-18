@@ -3,8 +3,8 @@ import { execOptsWin } from '../common/const';
 import { exec } from '../common/exec';
 import { psStatic } from '../common/windows';
 
-// registry FeatureSet only - fast, used by cpu()
-export const registryCpuFlags = async () => {
+// registry FeatureSet only
+const registryCpuFlags = async () => {
   await nextTick();
   let result = '';
   try {
