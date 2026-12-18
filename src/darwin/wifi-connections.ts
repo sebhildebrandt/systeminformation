@@ -8,11 +8,10 @@ export const wifiConnections = async () => {
   await nextTick();
 
   const result: WifiConnectionData[] = [];
-  const { stdout } = await exec('system_profiler SPNetworkDataType SPAirPortDataType -xml 2>/dev/null; echo "######" ; ioreg -n AppleBCMWLANSkywalkInterface -r 2>/dev/null');
+  const { stdout } = await exec('system_profiler SPNetworkDataType SPAirPortDataType -xml 2>/dev/null');
 
   try {
-    const parts = stdout.toString().split('######');
-    const profilerObj = plistParser(parts[0], false);
+    const profilerObj = plistParser(stdout.toString(), false);
     const networkObj = profilerObj[0]._SPCommandLineArguments.includes('SPNetworkDataType') ? profilerObj[0]._items : profilerObj[1]._items;
     const airportObj = profilerObj[0]._SPCommandLineArguments.includes('SPAirPortDataType')
       ? profilerObj[0]._items[0].spairport_airport_interfaces
@@ -34,9 +33,9 @@ export const wifiConnections = async () => {
       security = 'WPA2';
     } else if (sm.startsWith('spairport_security_mode_wpa2_enterprise')) {
       security = 'WPA2 EAP';
-    } else if (sm.startsWith('pairport_security_mode_wpa3_transition')) {
+    } else if (sm.startsWith('spairport_security_mode_wpa3_transition')) {
       security = 'WPA2/WPA3';
-    } else if (sm.startsWith('pairport_security_mode_wpa3')) {
+    } else if (sm.startsWith('spairport_security_mode_wpa3')) {
       security = 'WPA3';
     }
 

@@ -145,6 +145,10 @@
         <ul>
           <li><code>disksIO()</code>, <code>fsStats()</code>, <code>fsOpenFiles()</code> and <code>thunderbolt()</code> are now also available on Windows</li>
           <li>
+            performance: pool of persistent PowerShell processes (starts with one, grows up to 4 when calls run in parallel), static hardware data (<code>cpu()</code>, <code>system()</code>,
+            <code>bios()</code>, <code>baseboard()</code>, <code>chassis()</code>, <code>uuid()</code>, <code>memLayout()</code>, <code>npu()</code>) is queried only once per process and then cached
+          </li>
+          <li>
             <code>audio()</code> <code>default</code>, <code>in</code> and <code>out</code> are now detected on Windows (previously macOS only) - <code>Win32_SoundDevice</code> has neither flag, so
             the audio endpoints in the MMDevices registry are evaluated: an active playback / recording endpoint gives <code>out</code> / <code>in</code>, and the highest ranked one per direction is
             the

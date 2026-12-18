@@ -65,6 +65,7 @@ Version 6 is a complete rewrite of the library in **TypeScript**, shipping typed
 #### Extended Windows Support
 
 - `disksIO()`, `fsStats()`, `fsOpenFiles()` and `thunderbolt()` are now also available on Windows
+- performance: pool of persistent PowerShell processes (starts with one, grows up to 4 when calls run in parallel), static hardware data (`cpu()`, `system()`, `bios()`, `baseboard()`, `chassis()`, `uuid()`, `memLayout()`, `npu()`) is queried only once per process and then cached
 - `audio()`: `default`, `in` and `out` are now detected on Windows (previously macOS only)
 - `audio()` added `channel` on Windows (USB, Bluetooth, Onboard, PCIe, HDMI - derived from the PNP device id and the device name)
 - `blockDevices()` added `guid` (volume GUID path, e.g. `\\?\Volume{...}\` - needed to mount a volume, #856)
@@ -171,6 +172,7 @@ For major (breaking) changes - **version 6, 5, 4, 3 and 2** - see end of page.
 
 | Version | Date       | Comment                                                                                             |
 | ------- | ---------- | --------------------------------------------------------------------------------------------------- |
+| 6.0.4      | 2026-12-18 | `cpu()`, `system()`, `bios()`, `baseboard()`, `chassis()`, `uuid()`, `memLayout()`, `npu()` static data cached, `osInfo()` faster, PowerShell pool grows on demand (windows), `wifiConnections()` fixed WPA3 detection (macOS) |
 | 6.0.3      | 2026-12-18 | `processLoad()`, `services()`, `processes()` fixed parsing of process names containing `)` (linux), `versions()` fixed hang on `systemOpenssl`, added command timeouts |
 | 6.0.2      | 2026-12-13 | `baseboard()` fixed Raspberry Pi detection on 64-bit OS, `bios()` added Raspberry Pi firmware version (linux) |
 | 6.0.1      | 2026-12-13 | `system()` fixed Raspberry Pi detection, restored model/serial/sku defaults (linux) |
