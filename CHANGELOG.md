@@ -91,7 +91,7 @@ For major (breaking) changes - **version 4, 3 and 2** - see end of page.
 
 | Version | Date       | Comment                                                                                             |
 | ------- | ---------- | --------------------------------------------------------------------------------------------------- |
-| 5.33.35 | 2026-12-18 | `processLoad()`, `services()`, `processes()` fixed parsing of process names containing `)` (linux) |
+| 5.33.35 | 2026-12-18 | `processLoad()`, `services()`, `processes()` fixed parsing of process names containing `)` (linux), `versions()` fixed hang on `systemOpenssl` |
 | 5.33.34 | 2026-12-11 | `cpu()` fixed socket detection (windows)                                                            |
 | 5.33.33 | 2026-12-09 | `powerShell` support ConstrainedLanguage (windows), `osInfo()` detect Omarchy (linux)               |
 | 5.33.32 | 2026-12-05 | `osInfo()` extended distribution detection (linux)                                                  |
