@@ -233,6 +233,10 @@ Write-Output $__end;
     job.__timer.unref?.();
   }
 
+  load() {
+    return this.queue.length + (this.busy ? 1 : 0);
+  }
+
   _writeRaw(text: string) {
     if (!this.child?.stdin?.writable) {
       throw new Error('PowerShell stdin not writable');
@@ -286,7 +290,6 @@ class PowerShellPool {
   exe: string;
   env: NodeJS.ProcessEnv;
   workers: PowerShellWorker[];
-  _rr: number;
   _started: Promise<void> | null;
   _generation: number;
 
@@ -294,7 +297,6 @@ class PowerShellPool {
     this.size = Math.max(1, Math.trunc(size));
     this.env = env;
     this.workers = [];
-    this._rr = 0;
     this.exe = '';
     this._started = null;
     this._generation = 0;
@@ -309,11 +311,7 @@ class PowerShellPool {
         const exe = await pickPowerShellExecutable();
         if (generation !== this._generation) return;
         this.exe = exe;
-        for (let i = 0; i < this.size; i++) {
-          const w = new PowerShellWorker({ exe: this.exe, env: this.env });
-          w.start();
-          this.workers.push(w);
-        }
+        this._spawn();
       })().catch((err) => {
         if (generation === this._generation) this._started = null;
         throw err;
@@ -327,14 +325,18 @@ class PowerShellPool {
     // released while this call waited for the start - start again
     if (!this.workers.length) await this.start();
     if (!this.workers.length) throw new Error('PowerShell pool not available');
-    const idx = this._rr++ % this.workers.length;
-    let w = this.workers[idx];
-    if (w.dead) {
-      w = new PowerShellWorker({ exe: this.exe, env: this.env });
-      w.start();
-      this.workers[idx] = w;
-    }
+    this.workers = this.workers.filter((w) => !w.dead);
+    let w = this.workers.reduce<PowerShellWorker | undefined>((best, cur) => (!best || cur.load() < best.load() ? cur : best), undefined);
+    // grow on demand only: spawning all workers at once is expensive on slow machines
+    if (!w || (w.load() > 0 && this.workers.length < this.size)) w = this._spawn();
     return w.exec(script);
+  }
+
+  _spawn() {
+    const w = new PowerShellWorker({ exe: this.exe, env: this.env });
+    w.start();
+    this.workers.push(w);
+    return w;
   }
 
   async stop() {
@@ -345,9 +347,32 @@ class PowerShellPool {
   }
 }
 
+// Sysnative: 64-bit reg.exe from a 32-bit node process
+export const REG_EXE = `${WINDIR}\\${process.arch === 'ia32' && Object.prototype.hasOwnProperty.call(process.env, 'PROCESSOR_ARCHITEW6432') ? 'Sysnative' : 'System32'}\\reg.exe`;
+
 export const psArray = (value: any): any[] => (Array.isArray(value) ? value : value == null || value === '' ? [] : [value]);
 
 export const ps = new PowerShellPool({ size: 4 });
+
+// static hardware/OS data: queried once per process and shared, failed or empty results are retried
+const _psStatic = new Map<string, Promise<any>>();
+export const psStatic = (script: string): Promise<any> => {
+  let result = _psStatic.get(script);
+  if (!result) {
+    result = ps.exec(script).then(
+      (value) => {
+        if (value == null || value === '') _psStatic.delete(script);
+        return value;
+      },
+      (err) => {
+        _psStatic.delete(script);
+        throw err;
+      }
+    );
+    _psStatic.set(script, result);
+  }
+  return result;
+};
 
 if (WINDOWS) {
   process.on('exit', () => ps.stop());

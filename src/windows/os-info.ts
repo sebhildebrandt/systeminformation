@@ -1,10 +1,11 @@
 import { readFile, stat } from 'node:fs/promises';
-import { getValue, nextTick } from '../common';
+import { nextTick } from '../common';
 import { getCodepage } from '../common/codepage';
-import { WINDIR } from '../common/const';
+import { execOptsWin, WINDIR } from '../common/const';
+import { execFile } from '../common/exec';
 import { initOsInfo } from '../common/defaults';
 import { getLogoFile, getWindowsRelease } from '../common/mappings';
-import { ps } from '../common/windows';
+import { ps, psStatic, REG_EXE } from '../common/windows';
 
 const windowsIsUefi = async () => {
   try {
@@ -25,6 +26,15 @@ const windowsIsUefi = async () => {
   return (process.env.firmware_type || '').toLowerCase().includes('efi');
 };
 
+const parseRegValues = (stdout: string) => {
+  const values: Record<string, string> = {};
+  for (const line of stdout.split(/\r?\n/)) {
+    const match = line.match(/^\s+(\S+)\s+REG_\w+\s+(.*)$/);
+    if (match) values[match[1]] = match[2].trim();
+  }
+  return values;
+};
+
 export const osInfo = async () => {
   await nextTick();
   const result = await initOsInfo();
@@ -32,11 +42,8 @@ export const osInfo = async () => {
     result.logofile = getLogoFile();
     result.release = result.kernel;
     const workload = [];
-    workload.push(ps.exec('Get-CimInstance Win32_OperatingSystem | select Caption,SerialNumber,BuildNumber,ServicePackMajorVersion,ServicePackMinorVersion | fl'));
-    workload.push(ps.exec('(Get-CimInstance Win32_ComputerSystem).HypervisorPresent'));
-    workload.push(ps.exec('Add-Type -AssemblyName System.Windows.Forms; [System.Windows.Forms.SystemInformation]::TerminalServerSession'));
-    workload.push(ps.exec('reg query "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion" /v DisplayVersion'));
-    workload.push(ps.exec("(Get-CimInstance Win32_OperatingSystem).InstallDate.ToString('yyyy-MM-ddTHH:mm:ss')"));
+    workload.push(execFile(REG_EXE, ['query', 'HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion'], execOptsWin).then(({ stdout }) => stdout.toString()));
+    workload.push(psStatic('(Get-CimInstance Win32_ComputerSystem).HypervisorPresent'));
     workload.push(ps.exec('[bool](Get-Process dwm -ErrorAction SilentlyContinue)'));
     // latest installed OS update (date only, QFE has no time part)
     workload.push(
@@ -46,35 +53,31 @@ export const osInfo = async () => {
     );
 
     const data = await Promise.allSettled(workload).then((results) => results.map((result) => (result.status === 'fulfilled' ? result.value : null)));
-    const lines = data[0] ? data[0].toString().split('\r\n') : [''];
-    result.distro = getValue(lines, 'Caption', ':').trim();
-    result.serial = getValue(lines, 'SerialNumber', ':').trim();
-    result.build = getValue(lines, 'BuildNumber', ':').trim();
-    result.servicepack = `${getValue(lines, 'ServicePackMajorVersion', ':').trim()}.${getValue(lines, 'ServicePackMinorVersion', ':').trim()}`;
+    const reg = parseRegValues(data[0] || '');
+    result.build = reg.CurrentBuildNumber || reg.CurrentBuild || '';
+    const buildNum = parseInt(result.build, 10);
+    // ProductName still reads "Windows 10" on Windows 11
+    const productName = buildNum >= 22000 ? (reg.ProductName || '').replace(/^Windows 10\b/, 'Windows 11') : reg.ProductName || '';
+    result.distro = productName ? `Microsoft ${productName}` : '';
+    result.serial = reg.ProductId || '';
+    const servicePack = (reg.CSDVersion || '').match(/\d+/);
+    result.servicepack = `${servicePack ? servicePack[0] : '0'}.0`;
     result.codepage = getCodepage();
-    const hyperv = data[1] ? data[1].toString().toLowerCase() : '';
-    result.hypervisor = hyperv.indexOf('true') !== -1;
-    const term = data[2] ? data[2].toString() : '';
-    if (data[3]) {
-      const codenameParts = data[3].split('REG_SZ');
-      result.codename = codenameParts.length > 1 ? codenameParts[1].trim() : '';
-    }
+    result.hypervisor = String(data[1] || '').toLowerCase().indexOf('true') !== -1;
+    result.codename = reg.DisplayVersion || '';
     if (!result.codename) {
-      const buildNum = parseInt(result.build, 10);
-      result.codename = getWindowsRelease(buildNum);
+    result.codename = getWindowsRelease(buildNum);
     }
 
-    result.remoteSession = term.toString().toLowerCase().indexOf('true') >= 0;
+    result.remoteSession = (process.env.SESSIONNAME || '').toUpperCase().startsWith('RDP-');
     const uefi = await windowsIsUefi();
     result.uefi = uefi;
-    if (data[4]) {
-      const installDate = new Date(data[4].toString().trim());
-      result.installDate = Number.isNaN(installDate.getTime()) ? null : installDate;
-    }
+    const installDate = parseInt(reg.InstallDate || '', 16);
+    result.installDate = installDate ? new Date(installDate * 1000) : null;
     // dwm.exe running = Desktop Window Manager active, '' = headless (e.g. server core)
-    result.displayServer = data[5] && data[5].toString().toLowerCase().indexOf('true') >= 0 ? 'dwm' : '';
-    if (data[6]) {
-      const lastUpdate = new Date(data[6].toString().trim());
+    result.displayServer = data[2] && data[2].toString().toLowerCase().indexOf('true') >= 0 ? 'dwm' : '';
+    if (data[3]) {
+      const lastUpdate = new Date(data[3].toString().trim());
       result.lastUpdate = Number.isNaN(lastUpdate.getTime()) ? null : lastUpdate;
     }
   } catch {}

@@ -3,7 +3,7 @@ import { cloneObj, nextTick } from '../common';
 import { setCpuSpeed } from '../common/cpu';
 import { initCpuResult } from '../common/defaults';
 import { cpuBrandManufacturer, getAMDSpeed, getSocketTypesByName, socketTypes } from '../common/mappings';
-import { ps, psArray } from '../common/windows';
+import { psArray, psStatic } from '../common/windows';
 import { parseWinCache } from './cpu-cache';
 import { cpuFlags } from './cpu-flags';
 
@@ -18,12 +18,12 @@ export const cpu = async () => {
   try {
     const workload = [];
     workload.push(
-      ps.exec(
+      psStatic(
         'Get-CimInstance Win32_Processor | select Name, Revision, L2CacheSize, L3CacheSize, Manufacturer, MaxClockSpeed, Description, UpgradeMethod, Caption, NumberOfLogicalProcessors, NumberOfCores | ConvertTo-Json'
       )
     );
-    workload.push(ps.exec('Get-CimInstance Win32_CacheMemory | select CacheType,InstalledSize,Level | ConvertTo-Json'));
-    workload.push(ps.exec('(Get-CimInstance Win32_ComputerSystem).HypervisorPresent'));
+    workload.push(psStatic('Get-CimInstance Win32_CacheMemory | select CacheType,InstalledSize,Level | ConvertTo-Json'));
+    workload.push(psStatic('(Get-CimInstance Win32_ComputerSystem).HypervisorPresent'));
     const data = await Promise.all(workload);
     const processors = psArray(data[0]);
     const cacheParts = psArray(data[1]);

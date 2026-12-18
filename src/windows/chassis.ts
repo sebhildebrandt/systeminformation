@@ -2,13 +2,13 @@ import { cloneObj, getValue, nextTick } from '../common';
 import { initChassis } from '../common/defaults';
 import { chassisTypes } from '../common/mappings';
 import { cleanDefaults } from '../common/parse';
-import { ps } from '../common/windows';
+import { psStatic } from '../common/windows';
 
 export const chassis = async () => {
   await nextTick();
   const result = cloneObj(initChassis);
   try {
-    const stdout = await ps.exec('Get-CimInstance Win32_SystemEnclosure | select Model,Manufacturer,ChassisTypes,Version,SerialNumber,PartNumber,SKU,SMBIOSAssetTag | fl');
+    const stdout = await psStatic('Get-CimInstance Win32_SystemEnclosure | select Model,Manufacturer,ChassisTypes,Version,SerialNumber,PartNumber,SKU,SMBIOSAssetTag | fl');
     if (stdout) {
       const lines = stdout.toString().split('\r\n');
 

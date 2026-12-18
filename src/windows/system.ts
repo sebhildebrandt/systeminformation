@@ -1,12 +1,12 @@
 import { cloneObj, getValue, nextTick } from '../common';
 import { initSystem } from '../common/defaults';
-import { ps } from '../common/windows';
+import { psStatic } from '../common/windows';
 
 export const system = async () => {
   await nextTick();
   const result = cloneObj(initSystem);
   try {
-    let stdout = (await ps.exec('Get-CimInstance Win32_ComputerSystemProduct | select Name,Vendor,Version,IdentifyingNumber,UUID | fl')).toString();
+    let stdout = (await psStatic('Get-CimInstance Win32_ComputerSystemProduct | select Name,Vendor,Version,IdentifyingNumber,UUID | fl')).toString();
     if (stdout) {
       let lines = stdout.split('\r\n');
       result.manufacturer = getValue(lines, 'vendor', ':');
@@ -53,13 +53,13 @@ export const system = async () => {
           result.virtualHost = 'Parallels';
         }
       }
-      stdout = (await ps.exec('Get-CimInstance MS_Systeminformation -Namespace "root/wmi" | select systemsku | fl')).toString();
+      stdout = (await psStatic('Get-CimInstance MS_Systeminformation -Namespace "root/wmi" | select systemsku | fl')).toString();
       if (stdout) {
         lines = stdout.split('\r\n');
         result.sku = getValue(lines, 'systemsku', ':');
       }
       if (!result.virtual) {
-        stdout = (await ps.exec('Get-CimInstance Win32_bios | select Version, SerialNumber, SMBIOSBIOSVersion')).toString();
+        stdout = (await psStatic('Get-CimInstance Win32_bios | select Version, SerialNumber, SMBIOSBIOSVersion')).toString();
         if (stdout) {
           if (
             stdout.indexOf('VRTUAL') >= 0 ||

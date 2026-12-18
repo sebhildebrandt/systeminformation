@@ -2,7 +2,7 @@ import { getMemManufacturer } from '../common/mappings';
 import { splitByNumber } from '../common/parse';
 import { nextTick } from '../common';
 import type { MemLayoutData } from '../common/types';
-import { ps, psArray } from '../common/windows';
+import { psArray, psStatic } from '../common/windows';
 
 // https://www.dmtf.org/sites/default/files/standards/documents/DSP0134_3.4.0a.pdf
 const memoryTypes =
@@ -15,7 +15,7 @@ export const memLayout = async (): Promise<MemLayoutData[]> => {
   await nextTick();
   try {
     const devices = psArray(
-      await ps.exec(
+      await psStatic(
         'Get-CimInstance Win32_PhysicalMemory | select DataWidth,TotalWidth,Capacity,BankLabel,MemoryType,SMBIOSMemoryType,ConfiguredClockSpeed,Speed,FormFactor,Manufacturer,PartNumber,SerialNumber,ConfiguredVoltage,MinVoltage,MaxVoltage,Tag | ConvertTo-Json -Depth 5'
       )
     );

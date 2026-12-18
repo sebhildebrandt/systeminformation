@@ -164,7 +164,9 @@ console.log(data);</code></pre>
         <p>Keep in mind, that there is another function <code>si.versions()</code> that will return versions of other system libraries and software packages</p>
         <h2>Windows: PowerShell Processes</h2>
         <p>
-          To speed up Windows functions, a small pool of PowerShell processes is kept running in the background and reused for all calls. If you only gather data from time to time and do not want
+          To speed up Windows functions, a small pool of PowerShell processes is kept running in the background and reused for all calls. The pool starts with one process and grows (up to 4) only when calls run in parallel.
+          Static hardware data (e.g. <code>cpu()</code>, <code>system()</code>, <code>bios()</code>, <code>baseboard()</code>, <code>chassis()</code>, <code>uuid()</code>,
+          <code>memLayout()</code>) is queried only once per process and then served from a cache. If you only gather data from time to time and do not want
           these processes to stay open, release them after your calls have finished. The pool restarts automatically with the next call that needs PowerShell.
         </p>
 

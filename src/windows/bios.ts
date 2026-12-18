@@ -1,13 +1,13 @@
 import { cloneObj, getValue, nextTick } from '../common';
 import { initBios } from '../common/defaults';
 import { cleanDefaults } from '../common/parse';
-import { ps } from '../common/windows';
+import { psStatic } from '../common/windows';
 
 export const bios = async () => {
   await nextTick();
   const result = cloneObj(initBios);
   try {
-    const stdout = await ps.exec(
+    const stdout = await psStatic(
       'Get-CimInstance Win32_bios | select Description,Version,Manufacturer,@{n="ReleaseDate";e={$_.ReleaseDate.ToString("yyyy-MM-dd")}},BuildNumber,SerialNumber,SMBIOSBIOSVersion | fl'
     );
     if (stdout) {

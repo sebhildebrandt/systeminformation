@@ -1,6 +1,6 @@
 import { cloneObj, nextTick, toInt } from '../common';
 import { initCpuCacheResult } from '../common/defaults';
-import { ps, psArray } from '../common/windows';
+import { psArray, psStatic } from '../common/windows';
 
 export const parseWinCache = (processorObj: any, cacheParts: any[]) => {
   const result = cloneObj(initCpuCacheResult);
@@ -53,8 +53,8 @@ export const cpuCache = async () => {
 
   try {
     const workload = [];
-    workload.push(ps.exec('Get-CimInstance Win32_Processor | select L2CacheSize, L3CacheSize | ConvertTo-Json'));
-    workload.push(ps.exec('Get-CimInstance Win32_CacheMemory | select CacheType,InstalledSize,Level | ConvertTo-Json'));
+    workload.push(psStatic('Get-CimInstance Win32_Processor | select L2CacheSize, L3CacheSize | ConvertTo-Json'));
+    workload.push(psStatic('Get-CimInstance Win32_CacheMemory | select CacheType,InstalledSize,Level | ConvertTo-Json'));
     const data = await Promise.all(workload);
     const processors = psArray(data[0]);
 
