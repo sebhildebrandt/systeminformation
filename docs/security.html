@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Security Advisories · systeminformation v6</title>
-    <meta name="description" content="Affected versions: &gt;= 3.17.0 and &lt; 5.33.35, version 6 &lt; 6.0.3 Date: 2026-12-18 CVSS Score: 3.3 (Low)" />
+    <meta name="description" content="Affected versions: &gt;= 4.23.0 and &lt; 5.33.35, version 6 &lt; 6.0.3 Date: 2026-12-18 CVSS Score: 3.7 (Low)" />
     <link rel="icon" href="favicon.ico" sizes="any" />
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32" />
@@ -35,6 +35,25 @@
       <nav class="sidebar" id="sidebar" aria-label="Documentation"></nav>
       <main class="doc" id="main">
         <h1>Security Advisories</h1>
+        <h2>versions(), get() Promise never settles for systemOpenssl (Denial of Service)</h2>
+        <p>
+          <strong>Affected versions:</strong> &gt;= 4.23.0 and &lt; 5.33.35, version 6 &lt; 6.0.3<br />
+          <strong>Date:</strong> 2026-12-18<br />
+          <strong>CVSS Score:</strong> 3.7 (Low)
+        </p>
+
+        <h3>Impact</h3>
+        <p>
+          <code>versions(apps)</code> counted <code>systemOpenssl</code> and <code>systemOpensslLib</code> as separate lookups, but these values are filled by the <code>openssl</code> handler. Unless
+          <code>openssl</code> came first in the list, the counter never reached 0 and the promise never resolved. The same applied to <code>get()</code> with such a parameter. Applications passing user
+          controlled input to <code>versions()</code> or <code>get()</code> could be made to never answer a request. No memory leak, no confidentiality or integrity impact. All platforms are affected.
+        </p>
+
+        <h3>Patch</h3>
+        <p>
+          Problem was fixed by treating <code>systemOpenssl</code> and <code>systemOpensslLib</code> as a request for <code>openssl</code>. Please upgrade to version >= 6.0.3 (version 5: >= 5.33.35).
+        </p>
+        <hr />
         <h2>processLoad(), services() CPU Usage Hidden by Process Name containing ")"</h2>
         <p>
           <strong>Affected versions:</strong> &gt;= 3.17.0 and &lt; 5.33.35, version 6 &lt; 6.0.3<br />

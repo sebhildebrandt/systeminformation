@@ -44,6 +44,24 @@
               <div class="col-12 sectionheader">
                 <div class="title">Security Advisories</div>
                 <div class="text">
+                  <h2>versions(), get() Promise never settles for systemOpenssl (Denial of Service)</h2>
+                  <p>
+                    <span class="bold">Affected versions:</span> &gt;= 4.23.0 and &lt; 5.33.35, version 6 &lt; 6.0.3<br />
+                    <span class="bold">Date:</span> 2026-12-18<br />
+                    <span class="bold">CVSS Score:</span> 3.7 (Low)
+                  </p>
+
+                  <h4>Impact</h4>
+                  <p>
+                    <span class="code">versions(apps)</span> counted <span class="code">systemOpenssl</span> and <span class="code">systemOpensslLib</span> as separate lookups, but these values are filled by the <span class="code">openssl</span> handler. Unless
+                    <span class="code">openssl</span> came first in the list, the counter never reached 0 and the promise never resolved. The same applied to <span class="code">get()</span> with such a parameter. Applications passing user controlled input to
+                    <span class="code">versions()</span> or <span class="code">get()</span> could be made to never answer a request. No memory leak, no confidentiality or integrity impact. All platforms are affected.
+                  </p>
+
+                  <h4>Patch</h4>
+                  <p>Problem was fixed by treating <span class="code">systemOpenssl</span> and <span class="code">systemOpensslLib</span> as a request for <span class="code">openssl</span>. If you are using version 5, please upgrade to version >= 5.33.35.</p>
+                  <hr />
+                  <br />
                   <h2>processLoad(), services() CPU Usage Hidden by Process Name containing ")"</h2>
                   <p>
                     <span class="bold">Affected versions:</span> &gt;= 3.17.0 and &lt; 5.33.35, version 6 &lt; 6.0.3<br />

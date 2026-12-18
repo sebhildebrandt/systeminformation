@@ -84,9 +84,11 @@ export const versions = async (apps?: string | string[]): Promise<VersionData> =
     };
     apps.forEach((el) => {
       if (el && typeof el === 'string') {
+        // systemOpenssl* have no handler of their own, the openssl handler fills them
+        const name = ['systemopenssl', 'systemopenssllib'].includes(el.toLowerCase()) ? 'openssl' : el.toLowerCase();
         for (const key in versionObject) {
           if (Object.keys(versionObject).includes(key)) {
-            if (key.toLowerCase() === el.toLowerCase() && !Object.keys(result.versions).includes(key)) {
+            if (key.toLowerCase() === name && !Object.keys(result.versions).includes(key)) {
               result.versions[key] = versionObject[key];
               if (key === 'openssl') {
                 result.versions.systemOpenssl = '';
@@ -1088,8 +1090,8 @@ export const versions = async (apps?: string | string[]): Promise<VersionData> =
               functionProcessed();
             });
         }
-      } catch (e) {
-        return appsObj.versions;
+      } catch {
+        resolve(appsObj.versions);
       }
     });
   });

@@ -171,7 +171,7 @@ For major (breaking) changes - **version 6, 5, 4, 3 and 2** - see end of page.
 
 | Version | Date       | Comment                                                                                             |
 | ------- | ---------- | --------------------------------------------------------------------------------------------------- |
-| 6.0.3      | 2026-12-18 | `processLoad()`, `services()`, `processes()` fixed parsing of process names containing `)` (linux) |
+| 6.0.3      | 2026-12-18 | `processLoad()`, `services()`, `processes()` fixed parsing of process names containing `)` (linux), `versions()` fixed hang on `systemOpenssl` |
 | 6.0.2      | 2026-12-13 | `baseboard()` fixed Raspberry Pi detection on 64-bit OS, `bios()` added Raspberry Pi firmware version (linux) |
 | 6.0.1      | 2026-12-13 | `system()` fixed Raspberry Pi detection, restored model/serial/sku defaults (linux) |
 | 6.0.0      | 2026-12-12 | official release of version 6                                                             |
