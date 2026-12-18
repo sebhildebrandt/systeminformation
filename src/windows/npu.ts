@@ -1,7 +1,7 @@
 import { cloneObj, nextTick } from '../common';
 import { NpuData } from '../common/types';
 import { initNpuData } from '../common/defaults';
-import { ps, psArray } from '../common/windows';
+import { psArray, psStatic } from '../common/windows';
 
 // vendor product names for NPUs: Intel "AI Boost", AMD "IPU Device"/XDNA, Qualcomm "Hexagon NPU"
 const NPU_MATCH = /neural|\bnpu\b|ai boost|xdna|hexagon|ai accelerator|compute accelerator|ipu device/i;
@@ -13,7 +13,7 @@ const matchId = (deviceId: string, key: string): string => {
 
 export const npu = async (): Promise<NpuData[]> => {
   await nextTick();
-  const devices = psArray(await ps.exec('@(Get-CimInstance Win32_PnPEntity | Select-Object Name,DeviceID,Manufacturer,Service) | ConvertTo-Json -Depth 3'));
+  const devices = psArray(await psStatic('@(Get-CimInstance Win32_PnPEntity | Select-Object Name,DeviceID,Manufacturer,Service) | ConvertTo-Json -Depth 3'));
   return devices
     .filter((data: any) => NPU_MATCH.test(data.Name || ''))
     .map((data: any) => {

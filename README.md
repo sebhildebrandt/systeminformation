@@ -1141,7 +1141,7 @@ I now reimplemented all windows functions to avoid encoding problems (special ch
 
 #### Windows - PowerShell Processes
 
-To speed up Windows functions, a small pool of PowerShell processes (up to 4) is kept running in the background and reused for all calls. The pool starts with one process and only grows when calls run in parallel. Static hardware data (e.g. `cpu()`, `system()`, `bios()`, `baseboard()`, `chassis()`, `uuid()`, `memLayout()`) is queried only once per process and then served from a cache. `osInfo().lastUpdate` is refreshed at most once per hour. If you only gather data from time to time and do not want these processes to stay open, call `await si.powerShellRelease()` after your calls have finished. The pool restarts automatically with the next call that needs PowerShell.
+To speed up Windows functions, a small pool of PowerShell processes (up to 4) is kept running in the background and reused for all calls. The pool starts with one process and only grows when calls run in parallel. Static hardware data (e.g. `cpu()`, `system()`, `bios()`, `baseboard()`, `chassis()`, `uuid()`, `memLayout()`, `npu()`) is queried only once per process and then served from a cache. `osInfo().lastUpdate` is refreshed at most once per hour. If you only gather data from time to time and do not want these processes to stay open, call `await si.powerShellRelease()` after your calls have finished. The pool restarts automatically with the next call that needs PowerShell.
 
 ## *: Additional Notes
 
