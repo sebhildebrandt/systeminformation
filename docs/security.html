@@ -44,6 +44,24 @@
               <div class="col-12 sectionheader">
                 <div class="title">Security Advisories</div>
                 <div class="text">
+                  <h2>processLoad(), services() CPU Usage Hidden by Process Name containing ")"</h2>
+                  <p>
+                    <span class="bold">Affected versions:</span> &gt;= 3.17.0 and &lt; 5.33.35, version 6 &lt; 6.0.3<br />
+                    <span class="bold">Date:</span> 2026-12-18<br />
+                    <span class="bold">CVSS Score:</span> 3.3 (Low)
+                  </p>
+
+                  <h4>Impact</h4>
+                  <p>
+                    On Linux the parser for <span class="code">/proc/&lt;pid&gt;/stat</span> split each line at the first <span class="code">)</span>. The process name (<span class="code">comm</span>) is written there unescaped and can be set by any process to a value
+                    containing <span class="code">)</span> (file name, <span class="code">prctl(PR_SET_NAME)</span> or <span class="code">/proc/self/comm</span>). Such a process was dropped from the CPU accounting: <span class="code">processLoad()</span> and
+                    <span class="code">services()</span> reported 0% CPU, <span class="code">processes()</span> showed a not normalized CPU value. Any unprivileged local user could hide the CPU usage of a process from monitoring. No code execution, no confidentiality impact. Only Linux is affected.
+                  </p>
+
+                  <h4>Patch</h4>
+                  <p>Problem was fixed by reading the process name up to the last <span class="code">)</span> (like <span class="code">procps</span>). If you are using version 5, please upgrade to version >= 5.33.35.</p>
+                  <hr />
+                  <br />
                   <h2>processes(), services(), processLoad() Crash on Many Processes (Denial of Service)</h2>
                   <p>
                     <span class="bold">Affected versions:</span> &lt; 5.33.26 (version 6 not affected)<br />
