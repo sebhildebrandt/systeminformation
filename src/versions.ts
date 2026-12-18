@@ -2,10 +2,15 @@ import { release } from 'node:os';
 import { getValue, semverCompare } from './common';
 import { DARWIN, VBOXMANAGE, WINDOWS } from './common/const';
 import { darwinXcodeExists } from './common/darwin';
-import { exec, execSave } from './common/exec';
+import { exec as execCmd, execSave as execSaveCmd } from './common/exec';
 import { fileExists } from './common/files';
 import type { VersionData } from './common/types';
 import { ps } from './common/windows';
+
+// bounded: a tool that never exits must not keep versions() pending forever
+const EXEC_TIMEOUT = 10000;
+const exec = (cmd: string) => execCmd(cmd, { encoding: 'utf8', timeout: EXEC_TIMEOUT });
+const execSave = (cmd: string) => execSaveCmd(cmd, { timeout: EXEC_TIMEOUT });
 
 export const versions = async (apps?: string | string[]): Promise<VersionData> => {
   const versionObject: { [index: string]: any } = {
