@@ -1,8 +1,10 @@
 import { nextTick } from '../common';
 import { execOptsWin } from '../common/const';
 import { exec } from '../common/exec';
+import { psStatic } from '../common/windows';
 
-export const cpuFlags = async () => {
+// registry FeatureSet only - fast, used by cpu()
+export const registryCpuFlags = async () => {
   await nextTick();
   let result = '';
   try {
@@ -57,4 +59,40 @@ export const cpuFlags = async () => {
   } catch {
     return result;
   }
+};
+
+// IsProcessorFeaturePresent ids (winnt.h) -> linux flag names
+const PF_FLAGS: Record<number, string> = {
+  6: 'sse',
+  10: 'sse2',
+  12: 'nx',
+  13: 'sse3',
+  19: 'asimd',
+  28: 'rdrand',
+  31: 'crc32',
+  34: 'atomics',
+  36: 'ssse3',
+  37: 'sse4_1',
+  38: 'sse4_2',
+  39: 'avx',
+  40: 'avx2',
+  41: 'avx512f'
+};
+
+export const parsePfFlags = (stdout: string) =>
+  stdout
+    .split(/\r?\n/)
+    .map((line) => PF_FLAGS[Number.parseInt(line, 10)])
+    .filter(Boolean);
+
+export const cpuFlags = async () => {
+  const flags = (await registryCpuFlags()).split(' ').filter(Boolean);
+  try {
+    // Add-Type compiles once per PowerShell process; blocked in ConstrainedLanguage -> registry flags only
+    const stdout = await psStatic(
+      `if (-not ('SiCpuFeatures' -as [type])) { Add-Type -TypeDefinition 'using System.Runtime.InteropServices; public static class SiCpuFeatures { [DllImport("kernel32.dll")] public static extern bool IsProcessorFeaturePresent(uint feature); }' }; @(${Object.keys(PF_FLAGS).join(',')}) | Where-Object { [SiCpuFeatures]::IsProcessorFeaturePresent($_) }`
+    );
+    flags.push(...parsePfFlags(String(stdout || '')));
+  } catch {}
+  return [...new Set(flags)].join(' ');
 };
