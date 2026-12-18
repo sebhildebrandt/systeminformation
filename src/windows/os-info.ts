@@ -34,11 +34,7 @@ const lastHotFix = () => {
     const result = ps
       .exec(
         "Get-HotFix | Where-Object { $_.Description -match 'Update' } | Sort-Object InstalledOn -Descending | Select-Object -First 1 -ExpandProperty InstalledOn | ForEach-Object { $_.ToString('yyyy-MM-ddTHH:mm:ss') }"
-      )
-      .then((value: string) => {
-        if (!value) _hotFix = null;
-        return value;
-      });
+      );
     result.catch(() => {
       _hotFix = null;
     });

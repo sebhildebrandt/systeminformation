@@ -354,21 +354,16 @@ export const psArray = (value: any): any[] => (Array.isArray(value) ? value : va
 
 export const ps = new PowerShellPool({ size: 4 });
 
-// static hardware/OS data: queried once per process and shared, failed or empty results are retried
+// static hardware/OS data: queried once per process and shared
 const _psStatic = new Map<string, Promise<any>>();
 export const psStatic = (script: string): Promise<any> => {
   let result = _psStatic.get(script);
   if (!result) {
-    result = ps.exec(script).then(
-      (value) => {
-        if (value == null || value === '') _psStatic.delete(script);
-        return value;
-      },
-      (err) => {
-        _psStatic.delete(script);
-        throw err;
-      }
-    );
+    // empty is a valid result (e.g. no Win32_CacheMemory instances) - only failures are retried
+    result = ps.exec(script).catch((err) => {
+      _psStatic.delete(script);
+      throw err;
+    });
     _psStatic.set(script, result);
   }
   return result;
