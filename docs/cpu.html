@@ -329,7 +329,7 @@ console.log(data);</code></pre>
 
         <section class="fn" id="cpuFlags">
           <h3><code>si.cpuFlags()</code></h3>
-          <p class="fn-desc">CPU flags as space separated string, named as on Linux (e.g. <code>avx</code>, <code>avx2</code>, <code>sse4_1</code>; Apple Silicon: ARM features like <code>asimd</code>, <code>aes</code>, <code>sha2</code>). On Windows only a subset is available (registry and <code>IsProcessorFeaturePresent</code>), e.g. <code>avx</code>, <code>avx2</code>, <code>avx512f</code>, <code>sse4_2</code></p>
+          <p class="fn-desc">CPU flags as space separated string, named as on Linux (e.g. <code>avx</code>, <code>avx2</code>, <code>sse4_1</code>; Apple Silicon: ARM features like <code>asimd</code>, <code>aes</code>, <code>sha2</code>). On Windows only a subset is available (via <code>IsProcessorFeaturePresent</code>), e.g. <code>avx</code>, <code>avx2</code>, <code>avx512f</code>, <code>sse4_2</code></p>
           <div class="fn-meta">
             <span class="fn-returns">Returns <code>Promise&lt;string&gt;</code></span>
             <ul class="os-list" aria-label="Supported platforms">
