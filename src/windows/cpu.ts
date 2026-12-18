@@ -91,6 +91,10 @@ export const cpu = async () => {
         result.cores = result.cores * countProcessors;
         result.physicalCores = result.physicalCores * countProcessors;
       }
+      // same as linux: P-cores have 2 threads, E-cores 1
+      const ht = result.cores > result.physicalCores;
+      result.performanceCores = ht ? result.cores - result.physicalCores : result.physicalCores;
+      result.efficiencyCores = ht ? result.physicalCores - result.performanceCores : 0;
       const hyperv = data[2] ? data[2].toString().toLowerCase() : '';
       result.virtualization = hyperv.indexOf('true') !== -1;
     }

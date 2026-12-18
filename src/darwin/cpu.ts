@@ -14,13 +14,15 @@ export const cpu = async () => {
   const flags = await cpuFlags();
   let stdout = '';
   try {
-    ({ stdout } = await exec('sysctl -i machdep.cpu hw.cpufrequency_max hw.cpufrequency_min hw.packages hw.physicalcpu_max hw.ncpu hw.tbfrequency hw.cpufamily hw.cpusubfamily'));
+    ({ stdout } = await exec('sysctl -i machdep.cpu hw.cpufrequency hw.cpufrequency_max hw.cpufrequency_min hw.packages hw.physicalcpu_max hw.ncpu hw.tbfrequency hw.cpufamily hw.cpusubfamily'));
   } catch {}
   const lines = stdout.split('\n');
   const modelline = getValue(lines, 'machdep.cpu.brand_string');
   const modellineParts = modelline.split('@');
   const speedStr = modellineParts[1] ? modellineParts[1].trim() : '0';
-  let speed = parseFloat(speedStr.replace(/GHz+/g, ''));
+  // Intel: configured clock - may differ from the brand string (e.g. Apple runs Core M-5Y71 "@ 1.20GHz" at 1.3 GHz)
+  const cpuFrequency = toInt(getValue(lines, 'hw.cpufrequency', ':', false, true)) / 1000000000.0;
+  let speed = cpuFrequency || parseFloat(speedStr.replace(/GHz+/g, ''));
 
   let tbFrequency = parseInt(getValue(lines, 'hw.tbfrequency'), 10) / 1000000000.0;
   tbFrequency = tbFrequency < 0.1 ? tbFrequency * 100 : tbFrequency;

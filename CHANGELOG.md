@@ -172,7 +172,7 @@ For major (breaking) changes - **version 6, 5, 4, 3 and 2** - see end of page.
 
 | Version | Date       | Comment                                                                                             |
 | ------- | ---------- | --------------------------------------------------------------------------------------------------- |
-| 6.0.5      | 2026-12-18 | `cpuFlags()` added `avx`, `avx2`, `avx512` (windows, macOS, BSD), Linux flag names on all platforms, Apple Silicon features, fixed wrong flags (windows) |
+| 6.0.5      | 2026-12-18 | `cpuFlags()` added `avx`, `avx2`, `avx512` (windows, macOS, BSD), Linux flag names on all platforms, Apple Silicon features, fixed wrong flags (windows), `cpu()` fixed speed on Intel Macs |
 | 6.0.4      | 2026-12-18 | `cpu()`, `system()`, `bios()`, `baseboard()`, `chassis()`, `uuid()`, `memLayout()`, `npu()` static data cached, `osInfo()` faster, PowerShell pool grows on demand (windows), `wifiConnections()` fixed WPA3 detection (macOS) |
 | 6.0.3      | 2026-12-18 | `processLoad()`, `services()`, `processes()` fixed parsing of process names containing `)` (linux), `versions()` fixed hang on `systemOpenssl`, added command timeouts |
 | 6.0.2      | 2026-12-13 | `baseboard()` fixed Raspberry Pi detection on 64-bit OS, `bios()` added Raspberry Pi firmware version (linux) |
