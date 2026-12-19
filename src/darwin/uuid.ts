@@ -1,8 +1,8 @@
-import { plistParser } from './../common/darwin';
-import { exec } from '../common/exec';
-import { initUUID } from '../common/defaults';
-import { UuidData } from '../common/types';
 import { nextTick } from '../common';
+import { plistParser } from './../common/darwin';
+import { initUUID } from '../common/defaults';
+import { exec } from '../common/exec';
+import type { UuidData } from '../common/types';
 import { diskLayout } from './disk-layout';
 
 export const uuid = async () => {

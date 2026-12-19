@@ -66,7 +66,7 @@ const pickResult = (data: any, value: string) => {
 export const get = async (valueObject: { [key: string]: string }): Promise<{ [key: string]: any }> => {
   await nextTick();
   const lib = functions as unknown as { [key: string]: (...args: any[]) => any };
-  const isGettable = (key: string) => Object.hasOwn(lib, key) && typeof lib[key] === 'function' && typeof (valueObject || {})[key] === 'string' && blocked.indexOf(key) < 0;
+  const isGettable = (key: string) => Object.hasOwn(lib, key) && typeof lib[key] === 'function' && typeof valueObject?.[key] === 'string' && blocked.indexOf(key) < 0;
 
   const keys = Object.keys(valueObject || {}).filter(isGettable);
   const data = await Promise.all(

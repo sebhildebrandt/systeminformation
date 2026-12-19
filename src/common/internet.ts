@@ -1,7 +1,7 @@
-import { Resolver } from 'dns';
-import http from 'http';
-import https from 'https';
-import { isIPv4, isIPv6 } from 'net';
+import { Resolver } from 'node:dns';
+import http from 'node:http';
+import https from 'node:https';
+import { isIPv4, isIPv6 } from 'node:net';
 
 export const checkWebsite = (url: string, timeout = 5000) => {
   const client = url.startsWith('https:') || url.indexOf(':443/') > 0 || url.indexOf(':8443/') > 0 ? https : http;

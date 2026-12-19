@@ -1,7 +1,7 @@
-import { plistParser } from './../common/darwin';
 import { nextTick } from '../common';
+import { plistParser } from './../common/darwin';
 import { exec } from '../common/exec';
-import { PrinterData } from '../common/types';
+import type { PrinterData } from '../common/types';
 
 const parsePrinterObject = (printerObject: any, id: number): PrinterData => {
   const uriParts = printerObject.uri ? printerObject.uri.split('/') : [];

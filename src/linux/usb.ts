@@ -1,12 +1,12 @@
-import { exec } from '../common/exec';
 import { getValue, nextTick } from '../common';
-import { UsbData } from '../common/types';
-import { usbLinuxType } from '../common/mappings';
 import { execOptsLinux } from '../common/const';
+import { exec } from '../common/exec';
+import { usbLinuxType } from '../common/mappings';
+import type { UsbData } from '../common/types';
 
 function parseUsb(stdout: string): UsbData[] {
   const result: UsbData[] = [];
-  const parts = ('\n\n' + stdout.toString()).split('\n\nBus ');
+  const parts = `\n\n${stdout.toString()}`.split('\n\nBus ');
   for (let i = 1; i < parts.length; i++) {
     const usb = parts[i];
 
@@ -41,7 +41,7 @@ function parseUsb(stdout: string): UsbData[] {
     const serialNumber = iSerialParts.join(' ');
 
     result.push({
-      id: (idVendor.startsWith('0x') ? idVendor.split(' ')[0].substring(2, 12) : '') + ':' + (idProduct.startsWith('0x') ? idProduct.split(' ')[0].substring(2, 12) : ''),
+      id: `${idVendor.startsWith('0x') ? idVendor.split(' ')[0].substring(2, 12) : ''}:${idProduct.startsWith('0x') ? idProduct.split(' ')[0].substring(2, 12) : ''}`,
       bus,
       deviceId,
       name: product,

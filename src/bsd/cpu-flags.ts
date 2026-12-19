@@ -6,7 +6,7 @@ import { exec } from '../common/exec';
 export const parseDmesgCpuFlags = (dmesg: string) => {
   const flags: string[] = [];
   for (const line of dmesg.split('\n')) {
-    const list = line.match(/features\d*=?\s*0x[0-9a-f]+\s*<([^>]*)>/i)?.[1] ?? line.match(/^cpu0: ([\w.\-]+(?:,[\w.\-]+){5,})\s*$/)?.[1];
+    const list = line.match(/features\d*=?\s*0x[0-9a-f]+\s*<([^>]*)>/i)?.[1] ?? line.match(/^cpu0: ([\w.-]+(?:,[\w.-]+){5,})\s*$/)?.[1];
     if (list) flags.push(...list.toLowerCase().split(','));
   }
   return [...new Set(flags.map((flag) => flag.replace(/^sse4\.([12])$/, 'sse4_$1')).filter(Boolean))].join(' ');
@@ -34,7 +34,7 @@ export const cpuFlags = async () => {
     });
     result = flagsArray.join(' ').trim().toLowerCase();
     return result;
-  } catch (e) {
+  } catch {
     return result;
   }
 };

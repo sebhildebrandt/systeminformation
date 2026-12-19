@@ -26,7 +26,7 @@ const parseBluetoothObjects = (bluetoothObject: any, macAddr2: string | null): B
 
 export const parseBluetooth = (outObj: any): BluetoothDeviceData[] => {
   const result: BluetoothDeviceData[] = [];
-  if (outObj.length && outObj[0] && outObj[0]['device_title'] && outObj[0]['device_title'].length) {
+  if (outObj.length && outObj[0]?.['device_title']?.length) {
     // missing: host BT Adapter macAddr ()
     let macAddr2: string | null = null;
     if (outObj[0]['local_device_title'] && outObj[0].local_device_title.general_address) {
@@ -44,7 +44,7 @@ export const parseBluetooth = (outObj: any): BluetoothDeviceData[] => {
       }
     });
   }
-  if (outObj?.length && outObj[0] && outObj[0]['device_connected'] && outObj[0]['device_connected'].length) {
+  if (outObj?.length && outObj[0]?.['device_connected']?.length) {
     const macAddr2 = outObj[0].controller_properties?.controller_address ? outObj[0].controller_properties.controller_address.toLowerCase().replace(/-/g, ':') : null;
     outObj[0]['device_connected'].forEach((element: any) => {
       const obj = element;
@@ -58,7 +58,7 @@ export const parseBluetooth = (outObj: any): BluetoothDeviceData[] => {
       }
     });
   }
-  if (outObj?.length && outObj[0] && outObj[0]['device_not_connected'] && outObj[0]['device_not_connected'].length) {
+  if (outObj?.length && outObj[0]?.['device_not_connected']?.length) {
     const macAddr2 = outObj[0].controller_properties?.controller_address ? outObj[0].controller_properties.controller_address.toLowerCase().replace(/-/g, ':') : null;
     outObj[0]['device_not_connected'].forEach((element: any) => {
       const obj = element;

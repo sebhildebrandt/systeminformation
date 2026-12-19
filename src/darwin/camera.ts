@@ -1,8 +1,8 @@
-import { CameraData } from './../common/types';
-import { plistParser, spItems, USB_DATA_TYPES } from '../common/darwin';
 import { nextTick } from '../common';
+import { plistParser, spItems, USB_DATA_TYPES } from '../common/darwin';
 import { exec } from '../common/exec';
 import { manufacturedApple, usbDarwinType } from '../common/mappings';
+import type { CameraData } from './../common/types';
 
 const parseCamera = (data: any[]): CameraData[] => {
   const result: CameraData[] = [];
@@ -28,7 +28,7 @@ const parseUsb = (data: any): CameraData[] => {
           result.push({
             name: usb._name || '',
             vendor: usb.manufacturer || '',
-            model: '' + usb.product_id,
+            model: `${usb.product_id}`,
             serial: usb.serial || '',
             connection: 'usb'
           });

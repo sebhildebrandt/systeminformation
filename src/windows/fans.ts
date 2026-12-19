@@ -39,7 +39,9 @@ const monitorFans = async (namespace: string, source: string): Promise<FanData[]
   const fans: FanData[] = [];
   try {
     const entries = psArray(
-      await ps.exec(`Get-CimInstance -Namespace "${namespace}" -ClassName Sensor | Where-Object { $_.SensorType -eq 'Fan' -or $_.SensorType -eq 'Control' } | Select-Object Identifier,Name,SensorType,Value | ConvertTo-Json -compress`)
+      await ps.exec(
+        `Get-CimInstance -Namespace "${namespace}" -ClassName Sensor | Where-Object { $_.SensorType -eq 'Fan' -or $_.SensorType -eq 'Control' } | Select-Object Identifier,Name,SensorType,Value | ConvertTo-Json -compress`
+      )
     );
     const controls: { [index: string]: number } = {};
     entries.forEach((entry: any) => {

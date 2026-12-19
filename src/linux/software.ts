@@ -1,7 +1,7 @@
-import { exec } from '../common/exec';
 import { getValue, nextTick } from '../common';
-import { SoftwareData } from '../common/types';
 import { execOptsLinux } from '../common/const';
+import { exec } from '../common/exec';
+import type { SoftwareData } from '../common/types';
 
 const run = async (cmd: string): Promise<string> => {
   try {
@@ -113,6 +113,7 @@ export const software = async (): Promise<SoftwareData[]> => {
   await nextTick();
 
   const [dpkg, rpm, pacman, snap, flatpak] = await Promise.all([
+    // biome-ignore lint/suspicious/noTemplateCurlyInString: dpkg-query format string, not a template
     run("dpkg-query -W -f='${db:Status-Abbrev}\\t${Package}\\t${Version}\\t${Architecture}\\t${binary:Summary}\\n' 2>/dev/null"),
     run("rpm -qa --qf '%{NAME}\\t%{VERSION}-%{RELEASE}\\t%{ARCH}\\t%{INSTALLTIME}\\t%{SUMMARY}\\n' 2>/dev/null"),
     run('pacman -Qi 2>/dev/null'),

@@ -12,10 +12,10 @@ const parseBaseboardObject = (platformData: string, memoryData: string) => {
   let isUpgradable = true;
   if (memoryData) {
     const memDataObject = plistParser(memoryData);
-    if (memDataObject && memDataObject[0] && memDataObject[0]._items) {
+    if (memDataObject?.[0]?._items) {
       memSlots = memDataObject[0]._items.length;
     }
-    if (memDataObject && memDataObject[0] && memDataObject[0].is_memory_upgradeable) {
+    if (memDataObject?.[0]?.is_memory_upgradeable) {
       isUpgradable = memDataObject[0].is_memory_upgradeable === 'Yes';
     }
   }

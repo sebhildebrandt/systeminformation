@@ -1,6 +1,6 @@
+import { nextTick } from '../common';
 import { execOptsLinux } from '../common/const';
 import { parseDateUnix } from '../common/datetime';
-import { nextTick } from '../common';
 import { exec } from '../common/exec';
 import type { UserData } from '../common/types';
 

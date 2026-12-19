@@ -1,7 +1,7 @@
 import { readdir, readFile, realpath } from 'node:fs/promises';
 import { nextTick } from '../common';
-import { CameraData } from '../common/types';
 import { isSafePathSegment } from '../common/security';
+import type { CameraData } from '../common/types';
 
 const V4L_PATH = '/sys/class/video4linux';
 

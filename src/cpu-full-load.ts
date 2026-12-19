@@ -14,7 +14,7 @@ export const cpuFullLoad = async (): Promise<number> => {
 
   let result = 0;
 
-  if (oscpus && oscpus.length) {
+  if (oscpus?.length) {
     for (let i = 0, len = oscpus.length; i < len; i++) {
       const cpu = oscpus[i].times;
       totalUser += cpu.user;

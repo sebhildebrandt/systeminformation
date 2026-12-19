@@ -1,5 +1,5 @@
-import { constants } from 'fs';
-import { access } from 'fs/promises';
+import { constants } from 'node:fs';
+import { access } from 'node:fs/promises';
 import { parseDateUnix } from './datetime';
 import type { UserData } from './types';
 
@@ -267,7 +267,7 @@ export const parseUsersDarwin = (data: string): UserData[] => {
 
       // who part
       if (is_whopart) {
-        const dt = l[2] + ' ' + l[3];
+        const dt = `${l[2]} ${l[3]}`;
         result_who.push({
           user: l[0],
           tty: l[1],

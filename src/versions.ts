@@ -694,7 +694,7 @@ export const versions = async (apps?: string | string[]): Promise<VersionData> =
           }
         }
         if (Object.keys(appsObj.versions).includes('virtualbox')) {
-          exec(VBOXMANAGE + ' -v 2>&1')
+          exec(`${VBOXMANAGE} -v 2>&1`)
             .then((res) => {
               if (res.stdout) {
                 const vbox = res.stdout.split('\n')[0] || '';

@@ -5,8 +5,8 @@ export { networkInterfaceDefault } from '../darwin/network-interface-default';
 export {
   dockerAll,
   dockerContainerProcesses,
-  dockerContainers,
   dockerContainerStats,
+  dockerContainers,
   dockerImages,
   dockerInfo,
   dockerVolumes
@@ -18,9 +18,9 @@ export { processes } from '../linux/processes';
 export { npm } from '../npm';
 export { shell } from '../shell';
 export { time } from '../time';
+export { vboxInfo } from '../vbox-info';
 export { version } from '../version';
 export { versions } from '../versions';
-export { vboxInfo } from '../vbox-info';
 export { inetLatency } from './inet-latency';
 export { osInfo } from './os-info';
 export { users } from './users';

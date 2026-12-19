@@ -1,7 +1,7 @@
-import { getValue, toInt } from '../common/index';
-import { CpuCacheData } from '../common/types';
-import { exec } from '../common/exec';
 import { nextTick } from '../common';
+import { exec } from '../common/exec';
+import { getValue, toInt } from '../common/index';
+import type { CpuCacheData } from '../common/types';
 
 const parseCpuCache = (data: string): CpuCacheData => {
   // const defaults = cloneObj(initCpuCacheResult);

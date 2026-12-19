@@ -37,7 +37,14 @@ export const parseTime = (t: string, pmDesignator = '') => {
       parts[1] += parts[2];
     }
     const p1 = (parts[1] || '').toLowerCase();
-    const isPM = p1.indexOf('pm') > -1 || p1.indexOf('p.m.') > -1 || p1.indexOf('p. m.') > -1 || p1.indexOf('n') > -1 || p1.indexOf('ch') > -1 || p1.indexOf('ös') > -1 || (!!pmDesignator && p1.indexOf(pmDesignator) > -1);
+    const isPM =
+      p1.indexOf('pm') > -1 ||
+      p1.indexOf('p.m.') > -1 ||
+      p1.indexOf('p. m.') > -1 ||
+      p1.indexOf('n') > -1 ||
+      p1.indexOf('ch') > -1 ||
+      p1.indexOf('ös') > -1 ||
+      (!!pmDesignator && p1.indexOf(pmDesignator) > -1);
     hour = Number.parseInt(parts[0], 10);
     min = Number.parseInt(parts[1], 10);
     hour = isPM && hour < 12 ? hour + 12 : hour;
@@ -62,14 +69,14 @@ export const parseDateTime = (dt: string, culture: any = {}) => {
       if (dtparts.length === 3) {
         if (dtparts[0].length === 4) {
           // Dateformat: yyyy/mm/dd
-          result.date = dtparts[0] + '-' + `0${dtparts[1]}`.slice(-2) + '-' + `0${dtparts[2]}`.slice(-2);
+          result.date = `${dtparts[0]}-${`0${dtparts[1]}`.slice(-2)}-${`0${dtparts[2]}`.slice(-2)}`;
         } else if (dtparts[2].length === 2) {
           if (dateFormat.indexOf('/d/') > -1 || dateFormat.indexOf('/dd/') > -1) {
             // Dateformat: mm/dd/yy
-            result.date = '20' + dtparts[2] + '-' + ('0' + dtparts[0]).slice(-2) + '-' + ('0' + dtparts[1]).slice(-2);
+            result.date = `20${dtparts[2]}-${(`0${dtparts[0]}`).slice(-2)}-${(`0${dtparts[1]}`).slice(-2)}`;
           } else {
             // Dateformat: dd/mm/yy
-            result.date = '20' + dtparts[2] + '-' + ('0' + dtparts[1]).slice(-2) + '-' + ('0' + dtparts[0]).slice(-2);
+            result.date = `20${dtparts[2]}-${(`0${dtparts[1]}`).slice(-2)}-${(`0${dtparts[0]}`).slice(-2)}`;
           }
         } else {
           // Dateformat: mm/dd/yyyy or dd/mm/yyyy
@@ -82,10 +89,10 @@ export const parseDateTime = (dt: string, culture: any = {}) => {
             dt.toLowerCase().indexOf('a. m.') > -1;
           if ((isEN || dateFormat.indexOf('/d/') > -1 || dateFormat.indexOf('/dd/') > -1) && dateFormat.indexOf('dd/') !== 0) {
             // Dateformat: mm/dd/yyyy
-            result.date = dtparts[2] + '-' + ('0' + dtparts[0]).slice(-2) + '-' + ('0' + dtparts[1]).slice(-2);
+            result.date = `${dtparts[2]}-${(`0${dtparts[0]}`).slice(-2)}-${(`0${dtparts[1]}`).slice(-2)}`;
           } else {
             // Dateformat: dd/mm/yyyy
-            result.date = dtparts[2] + '-' + ('0' + dtparts[1]).slice(-2) + '-' + ('0' + dtparts[0]).slice(-2);
+            result.date = `${dtparts[2]}-${(`0${dtparts[1]}`).slice(-2)}-${(`0${dtparts[0]}`).slice(-2)}`;
           }
         }
       }
@@ -95,10 +102,10 @@ export const parseDateTime = (dt: string, culture: any = {}) => {
       if (dtparts.length === 3) {
         if (dateFormat.indexOf('.d.') > -1 || dateFormat.indexOf('.dd.') > -1) {
           // Dateformat: mm.dd.yyyy
-          result.date = dtparts[2] + '-' + ('0' + dtparts[0]).slice(-2) + '-' + ('0' + dtparts[1]).slice(-2);
+          result.date = `${dtparts[2]}-${(`0${dtparts[0]}`).slice(-2)}-${(`0${dtparts[1]}`).slice(-2)}`;
         } else {
           // Dateformat: dd.mm.yyyy
-          result.date = dtparts[2] + '-' + ('0' + dtparts[1]).slice(-2) + '-' + ('0' + dtparts[0]).slice(-2);
+          result.date = `${dtparts[2]}-${(`0${dtparts[1]}`).slice(-2)}-${(`0${dtparts[0]}`).slice(-2)}`;
         }
       }
     }
@@ -106,7 +113,7 @@ export const parseDateTime = (dt: string, culture: any = {}) => {
       // Dateformat: yyyy-mm-dd
       const dtparts = parts[0].split('-');
       if (dtparts.length === 3) {
-        result.date = dtparts[0] + '-' + ('0' + dtparts[1]).slice(-2) + '-' + ('0' + dtparts[2]).slice(-2);
+        result.date = `${dtparts[0]}-${(`0${dtparts[1]}`).slice(-2)}-${(`0${dtparts[2]}`).slice(-2)}`;
       }
     }
   }
@@ -122,7 +129,7 @@ export const parseTimeUnix = (time: string) => {
   let result = time;
   const parts = time.replace(/ +/g, ' ').split(' ');
   if (parts.length === 5) {
-    result = parts[4] + '-' + ('0' + ('JANFEBMARAPRMAYJUNJULAUGSEPOCTNOVDEC'.indexOf(parts[1].toUpperCase()) / 3 + 1)).slice(-2) + '-' + ('0' + parts[2]).slice(-2) + ' ' + parts[3];
+    result = `${parts[4]}-${(`0${'JANFEBMARAPRMAYJUNJULAUGSEPOCTNOVDEC'.indexOf(parts[1].toUpperCase()) / 3 + 1}`).slice(-2)}-${(`0${parts[2]}`).slice(-2)} ${parts[3]}`;
   }
   return result;
 };
@@ -133,9 +140,9 @@ export const parseDateUnix = (dtStr: string) => {
   const dtDay = parts.length > 1 ? parts[1] : '1';
   let dt = new Date().toISOString().slice(0, 10);
   try {
-    dt = '' + new Date().getFullYear() + '-' + ('0' + ('JANFEBMARAPRMAYJUNJULAUGSEPOCTNOVDEC'.indexOf(dtMon.toUpperCase()) / 3 + 1)).slice(-2) + '-' + ('0' + dtDay).slice(-2);
+    dt = `${new Date().getFullYear()}-${(`0${'JANFEBMARAPRMAYJUNJULAUGSEPOCTNOVDEC'.indexOf(dtMon.toUpperCase()) / 3 + 1}`).slice(-2)}-${(`0${dtDay}`).slice(-2)}`;
     if (new Date(dt) > new Date()) {
-      dt = '' + (new Date().getFullYear() - 1) + '-' + ('0' + ('JANFEBMARAPRMAYJUNJULAUGSEPOCTNOVDEC'.indexOf(dtMon.toUpperCase()) / 3 + 1)).slice(-2) + '-' + ('0' + dtDay).slice(-2);
+      dt = `${new Date().getFullYear() - 1}-${(`0${'JANFEBMARAPRMAYJUNJULAUGSEPOCTNOVDEC'.indexOf(dtMon.toUpperCase()) / 3 + 1}`).slice(-2)}-${(`0${dtDay}`).slice(-2)}`;
     }
   } catch {}
   return dt;
@@ -157,10 +164,10 @@ export const parseElapsedTime = (etime: string) => {
   const ms = (((days * 24 + hours) * 60 + mins) * 60 + secs) * 1000;
 
   let res = new Date(current.getTime());
-  let result = res.toISOString().substring(0, 10) + ' ' + res.toISOString().substring(11, 19);
+  let result = `${res.toISOString().substring(0, 10)} ${res.toISOString().substring(11, 19)}`;
   try {
     res = new Date(current.getTime() - ms);
-    result = res.toISOString().substring(0, 10) + ' ' + res.toISOString().substring(11, 19);
+    result = `${res.toISOString().substring(0, 10)} ${res.toISOString().substring(11, 19)}`;
   } catch {}
   return result;
 };

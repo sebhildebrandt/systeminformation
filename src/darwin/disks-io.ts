@@ -1,14 +1,14 @@
-import { initDiskIo } from '../common/defaults';
-import { cloneObj } from '../common/index';
-import { exec } from '../common/exec';
-import { DisksIOData } from '../common/types';
 import { nextTick, toInt } from '../common';
-import { calcDiskIO, _disk_io } from '../common/filesys';
 import { MAX_BUFFER_SIZE } from '../common/const';
+import { initDiskIo } from '../common/defaults';
+import { exec } from '../common/exec';
+import { _disk_io, calcDiskIO } from '../common/filesys';
+import { cloneObj } from '../common/index';
+import type { DisksIOData } from '../common/types';
 
 export const disksIO = async (): Promise<DisksIOData> => {
   await nextTick();
-  if ((_disk_io && !_disk_io.ms) || (_disk_io && _disk_io.ms && Date.now() - _disk_io.ms >= 500)) {
+  if ((_disk_io && !_disk_io.ms) || (_disk_io?.ms && Date.now() - _disk_io.ms >= 500)) {
     const defaults = cloneObj(initDiskIo);
     let rIO = 0;
     let wIO = 0;
@@ -21,7 +21,7 @@ export const disksIO = async (): Promise<DisksIOData> => {
         maxBuffer: MAX_BUFFER_SIZE
       });
       const lines = stdout.toString().split('\n');
-      lines.forEach(function (line) {
+      lines.forEach((line) => {
         line = line.trim();
         if (line !== '') {
           const lineParts = line.split(',');

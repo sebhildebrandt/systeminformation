@@ -38,7 +38,10 @@ export const calcProcStatLinux = (line: string, all: number, _cpu_old: ProcessCp
   const open = line.indexOf('(');
   const close = line.lastIndexOf(')');
   if (open > 0 && close > open) {
-    const parts = line.substring(close + 1).replace(/ +/g, ' ').split(' ');
+    const parts = line
+      .substring(close + 1)
+      .replace(/ +/g, ' ')
+      .split(' ');
     if (parts.length >= 16) {
       const pid = toInt(line.substring(0, open));
       const utime = toInt(parts[12]);
@@ -82,7 +85,7 @@ export const parseJsonArray = (data: string): any[] => {
   try {
     const jsonData = JSON.parse(data);
     return Array.isArray(jsonData) ? jsonData : [jsonData];
-  } catch (e) {
+  } catch {
     return [];
   }
 };

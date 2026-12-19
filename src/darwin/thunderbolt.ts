@@ -1,7 +1,7 @@
-import { plistParser } from '../common/darwin';
 import { nextTick, toInt } from '../common';
+import { plistParser } from '../common/darwin';
 import { exec } from '../common/exec';
-import { ThunderboltData } from '../common/types';
+import type { ThunderboltData } from '../common/types';
 
 const niceThunderboltName = (name: string): string => {
   name = name.replace('thunderbolt', 'Thunderbolt ');

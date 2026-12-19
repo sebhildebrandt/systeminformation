@@ -27,9 +27,7 @@ export const processLoad = async (processNames: string): Promise<ProcessLoadData
       // freeze the baseline before awaiting - see #1007
       const cpuBaseline = { ..._process_cpu };
       try {
-        const processArray: any[] = psArray(
-          await ps.exec('Get-CimInstance Win32_Process | select ProcessId,Caption,UserModeTime,KernelModeTime,WorkingSetSize | ConvertTo-Json -compress')
-        );
+        const processArray: any[] = psArray(await ps.exec('Get-CimInstance Win32_Process | select ProcessId,Caption,UserModeTime,KernelModeTime,WorkingSetSize | ConvertTo-Json -compress'));
         const procStats: ProcStatData[] = [];
         const list_new: any = {};
         // see processes() - never lower the total when a process exits (#559)

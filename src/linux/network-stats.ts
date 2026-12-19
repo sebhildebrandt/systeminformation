@@ -12,12 +12,12 @@ const networkStatsSingle = async (iface: string): Promise<NetworkStatsData> => {
   await nextTick();
   // keep the queried interface name in cached and empty results (#779)
   const defaults = { ...initNetworkSpeed, iface };
-  if (!_network[iface] || (_network[iface] && !_network[iface].ms) || (_network[iface] && _network[iface].ms && Date.now() - _network[iface].ms >= 500)) {
-    const dir = '/sys/class/net/' + iface;
+  if (!_network[iface] || (_network[iface] && !_network[iface].ms) || (_network[iface]?.ms && Date.now() - _network[iface].ms >= 500)) {
+    const dir = `/sys/class/net/${iface}`;
     if (isSafePathSegment(iface) && (await fileExists(dir))) {
       const [operstate, rx_bytes, tx_bytes, rx_packets, tx_packets, rx_dropped, rx_errors, tx_dropped, tx_errors] = await Promise.all([
-        readSysfs(dir + '/operstate'),
-        ...['rx_bytes', 'tx_bytes', 'rx_packets', 'tx_packets', 'rx_dropped', 'rx_errors', 'tx_dropped', 'tx_errors'].map(async (f) => toInt(await readSysfs(dir + '/statistics/' + f)))
+        readSysfs(`${dir}/operstate`),
+        ...['rx_bytes', 'tx_bytes', 'rx_packets', 'tx_packets', 'rx_dropped', 'rx_errors', 'tx_dropped', 'tx_errors'].map(async (f) => toInt(await readSysfs(`${dir}/statistics/${f}`)))
       ]);
       return calcNetworkSpeed({ iface, rx_bytes, tx_bytes, rx_packets, tx_packets, rx_dropped, rx_errors, tx_dropped, tx_errors, operstate }, _network);
     }

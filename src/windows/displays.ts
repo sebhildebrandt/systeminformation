@@ -1,7 +1,7 @@
 import { getValue, nextTick, toInt } from '../common';
+import { shareInflight } from '../common/exec';
 import { graphicsVideoTypes } from '../common/mappings';
 import type { DisplayData } from '../common/types';
-import { shareInflight } from '../common/exec';
 import { matchPnpLocation, ps, windowsPciBusAddresses } from '../common/windows';
 
 type WinMonitor = { instanceName: string; sizeX: string; sizeY: string; active: boolean };
@@ -127,11 +127,11 @@ const parseLinesWindowsDisplaysPowershell = (
       const isection = instanceName ? isections.find((element: any) => element.instanceId.toLowerCase().startsWith(instanceName)) : undefined;
       const dsection = instanceName ? desktopMonitors.find((element: any) => element.deviceId && instanceName.startsWith(element.deviceId)) : undefined;
       displays.push({
-        vendor: (isection && isection.vendor) || (dsection ? dsection.vendor : ''),
+        vendor: isection?.vendor || (dsection ? dsection.vendor : ''),
         vendorId: null,
-        model: (isection && isection.model) || (dsection ? dsection.model : ''),
+        model: isection?.model || (dsection ? dsection.model : ''),
         productionYear: isection ? isection.productionYear : null,
-        serial: (isection && isection.serial) || null,
+        serial: isection?.serial || null,
         deviceName,
         displayId: instanceName || null,
         main: hasOwnScreen ? primary.toLowerCase() === 'true' : false,
@@ -152,7 +152,7 @@ const parseLinesWindowsDisplaysPowershell = (
         workAreaResolutionY: workAreaHeight ? Math.round(toInt(workAreaHeight) * dpiScale) : null,
         workAreaPositionX: workAreaWidth ? Math.round(posX + (toInt(getValue(workArea, 'X', ':')) - boundsX) * dpiScale) : null,
         workAreaPositionY: workAreaHeight ? Math.round(posY + (toInt(getValue(workArea, 'Y', ':')) - boundsY) * dpiScale) : null,
-        currentRefreshRate: (mode && mode.refreshRate) || null,
+        currentRefreshRate: mode?.refreshRate || null,
         scale: mode && boundsWidth ? Math.round((mode.width / boundsWidth) * 100) / 100 : null,
         powerState: dsection ? dsection.powerState : '',
         gpu: adapters.get(deviceName.toLowerCase())?.gpu || '',

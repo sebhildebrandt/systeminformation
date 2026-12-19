@@ -1,11 +1,11 @@
-import { BiosData } from './../common/types';
 import { cloneObj, getValue, nextTick } from '../common';
-import { initBios } from '../common/defaults';
+import { execOptsLinux } from '../common/const';
 import { parseDateTime } from '../common/datetime';
+import { initBios } from '../common/defaults';
 import { execSave } from '../common/exec';
 import { DMI_PATH, readSysfsMany } from '../common/files';
-import { execOptsLinux } from '../common/const';
 import { isRaspberry } from '../common/raspberry';
+import type { BiosData } from './../common/types';
 
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 

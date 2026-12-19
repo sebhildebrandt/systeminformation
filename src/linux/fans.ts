@@ -1,8 +1,8 @@
-import { readdir } from 'fs/promises';
+import { readdir } from 'node:fs/promises';
 import { nextTick } from '../common';
 import { readSysfs } from '../common/files';
-import type { FanData } from '../common/types';
 import { isSafePathSegment } from '../common/security';
+import type { FanData } from '../common/types';
 
 const toNumber = (value: string) => {
   const result = Number.parseFloat(value);

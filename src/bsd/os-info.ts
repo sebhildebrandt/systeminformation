@@ -1,8 +1,8 @@
-import { execSave } from '../common/exec';
-import { initOsInfo } from '../common/defaults';
-import { getLogoFile } from '../common/mappings';
 import { getValue, nextTick } from '../common';
 import { getCodepage } from '../common/codepage';
+import { initOsInfo } from '../common/defaults';
+import { execSave } from '../common/exec';
+import { getLogoFile } from '../common/mappings';
 
 // newest package manager activity = last time the system was updated
 const getLastUpdate = async (): Promise<Date | null> => {
@@ -44,5 +44,4 @@ export const osInfo = async () => {
     lastUpdate: await getLastUpdate(),
     displayServer: getDisplayServer()
   };
-  return defaults;
 };

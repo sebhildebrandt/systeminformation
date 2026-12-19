@@ -14,7 +14,7 @@ const _network: any = Object.create(null);
 const networkStatsSingle = async (iface: string): Promise<NetworkStatsData> => {
   // keep the queried interface name in cached and empty results (#779)
   const defaults = { ...initNetworkSpeed, iface };
-  if (!_network[iface] || (_network[iface] && !_network[iface].ms) || (_network[iface] && _network[iface].ms && Date.now() - _network[iface].ms >= 500)) {
+  if (!_network[iface] || (_network[iface] && !_network[iface].ms) || (_network[iface]?.ms && Date.now() - _network[iface].ms >= 500)) {
     let operstate = 'unknown';
     let rx_bytes = 0;
     let tx_bytes = 0;
@@ -30,7 +30,7 @@ const networkStatsSingle = async (iface: string): Promise<NetworkStatsData> => {
       const lines = stdout.split('\n');
       for (let i = 1; i < lines.length; i++) {
         const line = lines[i].replace(/ +/g, ' ').split(' ');
-        if (line && line[0] && line[7] && line[10]) {
+        if (line?.[0] && line[7] && line[10]) {
           rx_bytes = rx_bytes + toInt(line[7]);
           // Ipkts / Opkts sit right before Ierrs / Oerrs
           rx_packets = rx_packets + toInt(line[4]);

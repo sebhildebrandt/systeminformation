@@ -15,7 +15,7 @@ export const cpuTemperature = async () => {
     if (result.max) {
       result.max = Math.round(result.max * 100) / 100;
     }
-    if (result.cores && result.cores.length) {
+    if (result.cores?.length) {
       for (let i = 0; i < result.cores.length; i++) {
         result.cores[i] = Math.round(result.cores[i] * 100) / 100;
       }

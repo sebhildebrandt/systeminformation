@@ -1,12 +1,12 @@
 import { nextTick } from '../common';
+import { plistParser } from './../common/darwin';
 import { exec } from '../common/exec';
 import { audioDarwinChannelLabel, audioTypeLabel } from '../common/mappings';
 import type { AudioData, DarwinAudioData } from '../common/types';
-import { plistParser } from './../common/darwin';
 
 const parseAudioObject = (audioObject: DarwinAudioData, id: string): AudioData => {
   const name = audioObject._name;
-  const channelStr = ((audioObject.coreaudio_device_transport || '') + ' ' + (audioObject._name || '')).toLowerCase();
+  const channelStr = `${audioObject.coreaudio_device_transport || ''} ${audioObject._name || ''}`.toLowerCase();
   return {
     id,
     name,
@@ -25,7 +25,7 @@ const parseAudioObject = (audioObject: DarwinAudioData, id: string): AudioData =
 const parseAudio = (data: string) => {
   const result: AudioData[] = [];
   const outObj = plistParser(data.toString());
-  if (outObj?.length && outObj[0] && outObj[0]._items && outObj[0]._items.length) {
+  if (outObj?.length && outObj[0]?._items?.length) {
     for (let i = 0; i < outObj[0]._items.length; i++) {
       const audio = parseAudioObject(outObj[0]._items[i], String(i));
       result.push(audio);

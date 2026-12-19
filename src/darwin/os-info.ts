@@ -123,7 +123,7 @@ export const osInfo = async () => {
     const { stdout } = await exec('sw_vers; sysctl -i kern.ostype kern.osrelease kern.osrevision kern.uuid');
     const lines = stdout.toString().split('\n');
     const distro = getValue(lines, 'ProductName');
-    const release = (getValue(lines, 'ProductVersion', ':', true, true) + ' ' + getValue(lines, 'ProductVersionExtra', ':', true, true)).trim();
+    const release = `${getValue(lines, 'ProductVersion', ':', true, true)} ${getValue(lines, 'ProductVersionExtra', ':', true, true)}`.trim();
     return {
       ...defaults,
       serial: getValue(lines, 'kern.uuid'),

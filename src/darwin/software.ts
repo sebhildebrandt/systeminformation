@@ -1,7 +1,7 @@
-import { plistParser } from '../common/darwin';
 import { nextTick } from '../common';
+import { plistParser } from '../common/darwin';
 import { exec } from '../common/exec';
-import { SoftwareData } from '../common/types';
+import type { SoftwareData } from '../common/types';
 
 const parseSoftware = (data: string): SoftwareData[] => {
   const result: SoftwareData[] = [];

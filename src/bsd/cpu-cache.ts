@@ -1,6 +1,6 @@
-import { exec } from '../common/exec';
 import { cloneObj, getValue, nextTick } from '../common';
 import { initCpuCacheResult } from '../common/defaults';
+import { exec } from '../common/exec';
 
 export const cpuCache = async () => {
   await nextTick();

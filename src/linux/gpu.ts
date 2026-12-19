@@ -1,12 +1,12 @@
-import { readdir, readlink } from 'fs/promises';
+import { readdir, readlink } from 'node:fs/promises';
 import { getValue, nextTick, toInt } from '../common';
 import { execOptsLinux } from '../common/const';
 import { exec, execSave } from '../common/exec';
 import { readSysfs } from '../common/files';
 import { mergeControllerNvidia, nvidiaDevices } from '../common/nvidia';
 import { getRpiGpu, isRaspberry } from '../common/raspberry';
-import { GpuData } from '../common/types';
 import { isSafePathSegment } from '../common/security';
+import type { GpuData } from '../common/types';
 
 type DrmMetrics = {
   busAddress: string;
@@ -269,9 +269,7 @@ const parseLinesLinuxControllers = async (lines: string[]) => {
     for (let i = 0; i < pciIDs.length; i++) {
       pciIDs[i] = pciIDs[i].replace('Bus Address:', '').replace('0000:', '').trim();
     }
-    pciIDs = pciIDs.filter(function (el) {
-      return el != null && el;
-    });
+    pciIDs = pciIDs.filter((el) => el != null && el);
   } catch {}
   let i = 1;
   lines.forEach((line) => {
@@ -435,9 +433,9 @@ const parseLinesLinuxClinfo = (controllers: GpuData[], lines: string[]) => {
           busAddress = bdf[0];
         }
       } else if (device['CL_DEVICE_PCI_BUS_ID_NV'] && device['CL_DEVICE_PCI_SLOT_ID_NV']) {
-        const bus = parseInt(device['CL_DEVICE_PCI_BUS_ID_NV']);
-        const slot = parseInt(device['CL_DEVICE_PCI_SLOT_ID_NV']);
-        if (!isNaN(bus) && !isNaN(slot)) {
+        const bus = parseInt(device['CL_DEVICE_PCI_BUS_ID_NV'], 10);
+        const slot = parseInt(device['CL_DEVICE_PCI_SLOT_ID_NV'], 10);
+        if (!Number.isNaN(bus) && !Number.isNaN(slot)) {
           const b = bus & 0xff;
           const d = (slot >> 3) & 0xff;
           const f = slot & 0x07;
@@ -463,8 +461,8 @@ const parseLinesLinuxClinfo = (controllers: GpuData[], lines: string[]) => {
         } else {
           controller.model = device['CL_DEVICE_NAME'];
         }
-        const memory = parseInt(device['CL_DEVICE_GLOBAL_MEM_SIZE']);
-        if (!isNaN(memory)) {
+        const memory = parseInt(device['CL_DEVICE_GLOBAL_MEM_SIZE'], 10);
+        if (!Number.isNaN(memory)) {
           controller.vram = Math.round(memory / 1024 / 1024);
         }
       }
@@ -503,7 +501,10 @@ export const gpu = async () => {
         // needs to be rewritten ... using no spread operators
         result = result.map((controller) => {
           // match by busAddress
-          return mergeControllerNvidia(controller, nvidiaData.find((contr: any) => contr.pciBus && controller.busAddress && contr.pciBus.toLowerCase().endsWith(controller.busAddress.toLowerCase())) || {});
+          return mergeControllerNvidia(
+            controller,
+            nvidiaData.find((contr: any) => contr.pciBus && controller.busAddress && contr.pciBus.toLowerCase().endsWith(controller.busAddress.toLowerCase())) || {}
+          );
         });
       }
 

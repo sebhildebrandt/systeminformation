@@ -1,6 +1,6 @@
-import { readdir, readFile } from 'fs/promises';
-import { execOptsLinux } from '../common/const';
+import { readdir, readFile } from 'node:fs/promises';
 import { cloneObj, nextTick } from '../common';
+import { execOptsLinux } from '../common/const';
 import { initCpuTemperature } from '../common/defaults';
 import { exec } from '../common/exec';
 import { fileExists, readSysfs } from '../common/files';
@@ -78,7 +78,7 @@ export const cpuTemperature = async () => {
         result.main = Math.round(result.cores.reduce((a: number, b: number) => a + b, 0) / result.cores.length);
       }
       const maxtmp = Math.max(...result.cores);
-      result.max = maxtmp > result.main ? maxtmp : result.main;
+      result.max = Math.max(maxtmp, result.main);
     }
     if (result.main !== null) {
       if (result.max === null) {
@@ -150,7 +150,7 @@ export const cpuTemperature = async () => {
         result.main = Math.round(result.cores.reduce((a: number, b: number) => a + b, 0) / result.cores.length);
       }
       const maxtmp = Math.max(...result.cores);
-      result.max = maxtmp > result.main ? maxtmp : result.main;
+      result.max = Math.max(maxtmp, result.main);
     } else {
       // Fallback order: cpu_thermal before tdie
       if (result.main === null && cpuThermalTemp !== null) {

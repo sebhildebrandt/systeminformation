@@ -1,16 +1,16 @@
-import { initFsStats } from '../common/defaults';
 import { cloneObj, nextTick, toInt } from '../common';
-import { FsStatsData } from '../common/types';
-import { calcFsSpeed, _fs_speed } from '../common/filesys';
+import { initFsStats } from '../common/defaults';
+import { _fs_speed, calcFsSpeed } from '../common/filesys';
+import type { FsStatsData } from '../common/types';
 import { ps } from '../common/windows';
 
 export const fsStats = async (): Promise<FsStatsData> => {
   await nextTick();
-  if ((_fs_speed && !_fs_speed.ms) || (_fs_speed && _fs_speed.ms && Date.now() - _fs_speed.ms >= 500)) {
+  if ((_fs_speed && !_fs_speed.ms) || (_fs_speed?.ms && Date.now() - _fs_speed.ms >= 500)) {
     const defaults = cloneObj(initFsStats);
     try {
       // raw perf counters: DiskReadBytesPersec/DiskWriteBytesPersec hold cumulative byte counts
-      const data = await ps.exec("Get-CimInstance Win32_PerfRawData_PerfDisk_PhysicalDisk -Filter \"Name='_Total'\" | Select-Object DiskReadBytesPersec,DiskWriteBytesPersec | ConvertTo-Json");
+      const data = await ps.exec('Get-CimInstance Win32_PerfRawData_PerfDisk_PhysicalDisk -Filter "Name=\'_Total\'" | Select-Object DiskReadBytesPersec,DiskWriteBytesPersec | ConvertTo-Json');
       if (!data) {
         return defaults;
       }

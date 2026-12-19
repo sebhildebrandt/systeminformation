@@ -21,7 +21,7 @@ export const parseWindowsFocused = (data: any): ProcessFocusedData | null => {
       return null;
     }
   }
-  if (!parsed || !parsed.pid) {
+  if (!parsed?.pid) {
     return null;
   }
   return { pid: parsed.pid, name: parsed.name || '', path: parsed.path || '' };

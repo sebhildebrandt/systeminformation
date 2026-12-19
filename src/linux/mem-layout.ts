@@ -86,11 +86,11 @@ export const memLayout = async () => {
 
       if (await isRaspberry(lines)) {
         result[0].type = 'LPDDR2';
-        result[0].type = version && version[2] && version[2] === '3' ? 'LPDDR4' : result[0].type;
-        result[0].type = version && version[2] && version[2] === '4' ? 'LPDDR4X' : result[0].type;
+        result[0].type = version?.[2] && version[2] === '3' ? 'LPDDR4' : result[0].type;
+        result[0].type = version?.[2] && version[2] === '4' ? 'LPDDR4X' : result[0].type;
         result[0].ecc = false;
-        result[0].clockSpeed = (version && version[2] && raspberryClockSpeed[version[2]]) || 400;
-        result[0].clockSpeed = version && version[4] && version[4] === 'd' ? 500 : result[0].clockSpeed;
+        result[0].clockSpeed = (version?.[2] && raspberryClockSpeed[version[2]]) || 400;
+        result[0].clockSpeed = version?.[4] && version[4] === 'd' ? 500 : result[0].clockSpeed;
         result[0].formFactor = 'SoC';
 
         ({ stdout } = await exec('vcgencmd get_config sdram_freq 2>/dev/null', execOptsLinux));

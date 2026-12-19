@@ -15,7 +15,7 @@ export const cpu = async () => {
   result.virtualization = flags.indexOf('vmx') > -1 || flags.indexOf('svm') > -1;
 
   let modelline = '';
-  if (cpus()[0] && cpus()[0].model) {
+  if (cpus()[0]?.model) {
     modelline = cpus()[0].model;
   }
   const { stdout } = await execSave('dmidecode -t 4');
@@ -53,7 +53,7 @@ export const cpu = async () => {
     result.stepping = getValue(sigParts, 'Stepping', ' ', true);
     result.revision = '';
     const voltage = parseFloat(getValue(lines, 'voltage'));
-    result.voltage = isNaN(voltage) ? '' : voltage.toFixed(2);
+    result.voltage = Number.isNaN(voltage) ? '' : voltage.toFixed(2);
     result.cache = initCpuCacheResult;
     for (let i = 0; i < cache.length; i++) {
       lines = cache[i].split('\n');

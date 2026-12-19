@@ -49,7 +49,7 @@ const parseLinesDarwinNics = (sections: any[]) => {
     nic.iface = first.split(':')[0].trim();
     const parts = first.split('> mtu');
     nic.mtu = parts.length > 1 ? toInt(parts[1]) : null;
-    if (isNaN(nic.mtu)) {
+    if (Number.isNaN(nic.mtu)) {
       nic.mtu = null;
     }
     nic.internal = parts[0].toLowerCase().indexOf('loopback') > -1;
@@ -98,7 +98,7 @@ const getBsdNics = async () => {
     const lines = stdout.split('\n');
     const nsections = splitSectionsNics(lines);
     return parseLinesDarwinNics(nsections);
-  } catch (e) {
+  } catch {
     return [];
   }
 };

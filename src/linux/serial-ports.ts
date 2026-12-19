@@ -1,10 +1,10 @@
-import { readdir, readlink, realpath } from 'fs/promises';
-import { basename, dirname } from 'path';
+import { readdir, readlink, realpath } from 'node:fs/promises';
+import { basename, dirname } from 'node:path';
 import { cloneObj, nextTick } from '../common';
 import { initSerialPortResult } from '../common/defaults';
 import { fileExists, readSysfs } from '../common/files';
-import type { SerialPortData, SerialPortType } from '../common/types';
 import { isSafePathSegment } from '../common/security';
+import type { SerialPortData, SerialPortType } from '../common/types';
 
 const busType = (subsystem: string, name: string): SerialPortType => {
   switch (subsystem) {

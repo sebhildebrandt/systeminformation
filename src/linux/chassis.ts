@@ -1,14 +1,14 @@
 import { cloneObj, getValue, nextTick } from '../common';
-import { DMI_PATH, readSysfsMany } from '../common/files';
 import { initChassis } from '../common/defaults';
+import { DMI_PATH, readSysfsMany } from '../common/files';
 import { chassisTypes } from '../common/mappings';
-import { ChassisData } from '../common/types';
 import { cleanDefaults } from '../common/parse';
+import type { ChassisData } from '../common/types';
 
 const parseChassis = (lines: string[], defaults: ChassisData): ChassisData => {
   const manufacturer = cleanDefaults(getValue(lines, 'chassis_vendor'));
-  const ctype = parseInt(getValue(lines, 'chassis_type').replace(/\D/g, ''));
-  const chassisType = ctype && !isNaN(ctype) && ctype <= chassisTypes.length ? chassisTypes[ctype - 1] : '';
+  const ctype = parseInt(getValue(lines, 'chassis_type').replace(/\D/g, ''), 10);
+  const chassisType = ctype && !Number.isNaN(ctype) && ctype <= chassisTypes.length ? chassisTypes[ctype - 1] : '';
   const version = cleanDefaults(getValue(lines, 'chassis_version'));
   const serial = cleanDefaults(getValue(lines, 'chassis_serial'));
   const assetTag = cleanDefaults(getValue(lines, 'chassis_asset_tag'));

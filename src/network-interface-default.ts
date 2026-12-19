@@ -1,4 +1,4 @@
-import { LINUX, WINDOWS, DARWIN, FREEBSD, NETBSD, SUNOS, OPENBSD, ANDROID } from './common/const';
+import { ANDROID, DARWIN, FREEBSD, LINUX, NETBSD, OPENBSD, SUNOS, WINDOWS } from './common/const';
 
 export const networkInterfaceDefault = async (): Promise<string> => {
   switch (true) {

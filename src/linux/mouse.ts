@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { nextTick } from '../common';
-import { MouseData } from '../common/types';
+import type { MouseData } from '../common/types';
 
 const parseMouse = (stdout: string): MouseData[] => {
   const result: MouseData[] = [];
@@ -43,8 +43,7 @@ const parseMouse = (stdout: string): MouseData[] => {
       const hasAbs = (evMask & 0x8) !== 0; // EV_ABS (touchpads report absolute coords)
       const hasRel = (evMask & 0x4) !== 0; // EV_REL (mice report relative motion)
       const isTrackpad = lower.includes('touchpad') || lower.includes('trackpad') || isButtonpad || (hasAbs && !hasRel);
-      const connection =
-        bus === '0003' ? 'usb' : bus === '0005' ? 'bluetooth' : bus === '0011' || bus === '0018' || bus === '0019' ? 'internal' : '';
+      const connection = bus === '0003' ? 'usb' : bus === '0005' ? 'bluetooth' : bus === '0011' || bus === '0018' || bus === '0019' ? 'internal' : '';
       result.push({
         name,
         type: isTrackpad ? 'Trackpad' : 'Mouse',

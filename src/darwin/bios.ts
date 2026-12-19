@@ -1,7 +1,7 @@
-import { plistParser } from './../common/darwin';
 import { cloneObj, nextTick } from '../common';
-import { exec } from '../common/exec';
+import { plistParser } from './../common/darwin';
 import { initBios } from '../common/defaults';
+import { exec } from '../common/exec';
 
 export const bios = async () => {
   await nextTick();
@@ -10,7 +10,7 @@ export const bios = async () => {
   try {
     const { stdout } = await exec('system_profiler SPHardwareDataType -xml');
     const hardwareData = plistParser(stdout);
-    if (hardwareData && hardwareData.length) {
+    if (hardwareData?.length) {
       bootRomVersion = hardwareData[0].boot_rom_version;
       bootRomVersion = bootRomVersion ? bootRomVersion.split('(')[0].trim() : null;
     }

@@ -1,6 +1,6 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { nextTick, toInt } from '../common';
-import { ThunderboltData } from '../common/types';
+import type { ThunderboltData } from '../common/types';
 
 const TB_PATH = '/sys/bus/thunderbolt/devices';
 

@@ -1,8 +1,8 @@
-import { MemData } from '../common/types';
 import { getValue, nextTick, toInt } from '../common';
 import { initMemData } from '../common/defaults';
-import { exec } from '../common/exec';
 import { execSave } from './../common/exec';
+import { exec } from '../common/exec';
+import type { MemData } from '../common/types';
 
 export const mem = async (): Promise<MemData> => {
   await nextTick();

@@ -1,8 +1,8 @@
-import { readFile } from 'fs/promises';
+import { readFile } from 'node:fs/promises';
 import { getValue, nextTick } from '../common';
 import { initUUID } from '../common/defaults';
 import { DMI_PATH, readSysfs } from '../common/files';
-import { UuidData } from '../common/types';
+import type { UuidData } from '../common/types';
 import { diskLayout } from './disk-layout';
 
 export const uuid = async () => {

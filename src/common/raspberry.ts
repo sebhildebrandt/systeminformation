@@ -1,4 +1,4 @@
-import { readFile } from 'fs/promises';
+import { readFile } from 'node:fs/promises';
 import { getValue, hex2bin } from './index';
 import type { RaspberryFullRevisionData } from './types';
 
@@ -207,11 +207,11 @@ export const decodePiCpuinfo = (lines?: string[]) => {
       model,
       serial,
       revisionCode,
-      memory: 256 * Math.pow(2, memSizeCode),
+      memory: 256 * 2 ** memSizeCode,
       manufacturer,
       processor,
       type: Object.keys(typeList).includes(typeCode) ? typeList[typeCode] : '',
-      revision: '1.' + revision.substr(7, 1)
+      revision: `1.${revision.substr(7, 1)}`
     };
   }
   return result;

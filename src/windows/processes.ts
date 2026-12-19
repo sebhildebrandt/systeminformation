@@ -1,9 +1,9 @@
 import { totalmem } from 'node:os';
 import { cloneObj, nextTick } from '../common';
 import { initProcesses } from '../common/defaults';
+import { clampCpuPair } from '../common/parse';
 import type { ProcessCpuStatData, ProcessesData, ProcessesProcessData, ProcStatData } from '../common/types';
 import { ps, psArray } from '../common/windows';
-import { clampCpuPair } from '../common/parse';
 
 const _processes_cpu = {
   all: 0,

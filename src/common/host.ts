@@ -114,7 +114,7 @@ export const getUniqueMacAddresses = () => {
       }
       return 0;
     });
-  } catch (e) {
+  } catch {
     macs.push('00:00:00:00:00:00');
   }
   return macs;

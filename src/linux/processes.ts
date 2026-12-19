@@ -28,7 +28,7 @@ const getName = (command: string) => {
   if (!result.startsWith('[')) {
     const parts = result.split('/');
     // not toInt(): it maps NaN to 0
-    if (isNaN(parseInt(parts[parts.length - 1] || '', 10))) {
+    if (Number.isNaN(parseInt(parts[parts.length - 1] || '', 10))) {
       result = parts[parts.length - 1];
     } else {
       result = parts[0];
@@ -165,7 +165,7 @@ const parseLine = async (line: string): Promise<ProcessesProcessData | null> => 
           const parts = tmpCommand.split(' ');
           if (await fileExists(join(cmdPath, parts[0]))) {
             command = parts.shift() || '';
-            params = (parts.join(' ') + ' ' + tmpParams).trim();
+            params = `${parts.join(' ')} ${tmpParams}`.trim();
           } else {
             command = tmpCommand.trim();
             params = tmpParams.trim();
@@ -218,14 +218,14 @@ const parseProcesses = async (lines: string[]) => {
 };
 const parseProcesses2 = (lines: string[]) => {
   function formatDateTime(time: Date) {
-    const month = ('0' + (time.getMonth() + 1).toString()).slice(-2);
+    const month = `0${(time.getMonth() + 1).toString()}`.slice(-2);
     const year = time.getFullYear().toString();
-    const day = ('0' + time.getDate().toString()).slice(-2);
-    const hours = ('0' + time.getHours().toString()).slice(-2);
-    const mins = ('0' + time.getMinutes().toString()).slice(-2);
-    const secs = ('0' + time.getSeconds().toString()).slice(-2);
+    const day = `0${time.getDate().toString()}`.slice(-2);
+    const hours = `0${time.getHours().toString()}`.slice(-2);
+    const mins = `0${time.getMinutes().toString()}`.slice(-2);
+    const secs = `0${time.getSeconds().toString()}`.slice(-2);
 
-    return year + '-' + month + '-' + day + ' ' + hours + ':' + mins + ':' + secs;
+    return `${year}-${month}-${day} ${hours}:${mins}:${secs}`;
   }
 
   const parseElapsed = (etime: string) => {

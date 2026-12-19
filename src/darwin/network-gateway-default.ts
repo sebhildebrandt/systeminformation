@@ -1,6 +1,6 @@
-import { execSave } from '../common/exec';
-import { MAX_BUFFER_SIZE } from '../common/const';
 import { getValue, nextTick } from '../common';
+import { MAX_BUFFER_SIZE } from '../common/const';
+import { execSave } from '../common/exec';
 
 export const networkGatewayDefault = async (): Promise<string> => {
   await nextTick();

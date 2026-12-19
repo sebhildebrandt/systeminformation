@@ -86,8 +86,7 @@ const bestEndpoint = (active: WindowsAudioEndpoint[]) => {
   return null;
 };
 
-const activeEndpoints = (endpoints: WindowsAudioEndpoint[], flow: string) =>
-  endpoints.filter((endpoint) => endpoint.f === flow && Number(endpoint.s) === 1 && (endpoint.n || '').trim());
+const activeEndpoints = (endpoints: WindowsAudioEndpoint[], flow: string) => endpoints.filter((endpoint) => endpoint.f === flow && Number(endpoint.s) === 1 && (endpoint.n || '').trim());
 
 export const audioFlowNames = (endpoints: WindowsAudioEndpoint[], flow: string) => activeEndpoints(endpoints, flow).map((endpoint) => endpoint.n.trim().toLowerCase());
 

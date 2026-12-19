@@ -12,6 +12,7 @@
 // ==================================================================================
 
 const pck = require('../package.json');
+
 import * as si from './index';
 
 const capFirst = (str: string) => {

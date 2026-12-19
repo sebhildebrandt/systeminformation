@@ -1,5 +1,5 @@
 import { execSave } from './common/exec';
-import { NpmData } from './common/types';
+import type { NpmData } from './common/types';
 
 export const npm = async (): Promise<NpmData[]> => {
   const result: NpmData[] = [];

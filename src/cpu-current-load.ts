@@ -155,7 +155,7 @@ export const cpuCurrentLoad = async (): Promise<CurrentLoadData> => {
     let totalSteal = 0;
     let totalGuest = 0;
     const cores: any[] = [];
-    _corecount = cpus && cpus.length ? cpus.length : 0;
+    _corecount = cpus?.length ? cpus.length : 0;
 
     // linux: try to get other cpu stats
     if (LINUX) {
@@ -191,16 +191,16 @@ export const cpuCurrentLoad = async (): Promise<CurrentLoadData> => {
       totalIrq += cpu.irq;
       totalSteal += cpu.steal || 0;
       totalGuest += cpu.guest || 0;
-      const tmpTick = _cpus && _cpus[i] && _cpus[i].totalTick ? _cpus[i].totalTick : 0;
-      const tmpLoad = _cpus && _cpus[i] && _cpus[i].totalLoad ? _cpus[i].totalLoad : 0;
-      const tmpUser = _cpus && _cpus[i] && _cpus[i].user ? _cpus[i].user : 0;
-      const tmpSystem = _cpus && _cpus[i] && _cpus[i].sys ? _cpus[i].sys : 0;
-      const tmpNice = _cpus && _cpus[i] && _cpus[i].nice ? _cpus[i].nice : 0;
-      const tmpIdle = _cpus && _cpus[i] && _cpus[i].idle ? _cpus[i].idle : 0;
-      const tmpIowait = _cpus && _cpus[i] && _cpus[i].iowait ? _cpus[i].iowait : 0;
-      const tmpIrq = _cpus && _cpus[i] && _cpus[i].irq ? _cpus[i].irq : 0;
-      const tmpSteal = _cpus && _cpus[i] && _cpus[i].steal ? _cpus[i].steal : 0;
-      const tmpGuest = _cpus && _cpus[i] && _cpus[i].guest ? _cpus[i].guest : 0;
+      const tmpTick = _cpus?.[i]?.totalTick ? _cpus[i].totalTick : 0;
+      const tmpLoad = _cpus?.[i]?.totalLoad ? _cpus[i].totalLoad : 0;
+      const tmpUser = _cpus?.[i]?.user ? _cpus[i].user : 0;
+      const tmpSystem = _cpus?.[i]?.sys ? _cpus[i].sys : 0;
+      const tmpNice = _cpus?.[i]?.nice ? _cpus[i].nice : 0;
+      const tmpIdle = _cpus?.[i]?.idle ? _cpus[i].idle : 0;
+      const tmpIowait = _cpus?.[i]?.iowait ? _cpus[i].iowait : 0;
+      const tmpIrq = _cpus?.[i]?.irq ? _cpus[i].irq : 0;
+      const tmpSteal = _cpus?.[i]?.steal ? _cpus[i].steal : 0;
+      const tmpGuest = _cpus?.[i]?.guest ? _cpus[i].guest : 0;
       _cpus[i] = cpu;
       _cpus[i].totalTick = _cpus[i].user + _cpus[i].sys + _cpus[i].nice + _cpus[i].irq + _cpus[i].steal + _cpus[i].guest + _cpus[i].idle;
       _cpus[i].totalLoad = _cpus[i].user + _cpus[i].sys + _cpus[i].nice + _cpus[i].irq + _cpus[i].steal + _cpus[i].guest;

@@ -5,7 +5,7 @@ import { readSysfs } from '../common/files';
 import { blkStdoutToObject, parseLinuxBlk } from '../common/filesys';
 import { diskVendorFromModel } from '../common/mappings';
 import { isSafePathSegment, sanitizeShellString } from '../common/security';
-import { DiskLayoutData } from '../common/types';
+import type { DiskLayoutData } from '../common/types';
 
 const virtualBlockDevice = /^(ram|zram|loop|dm-|nbd|fd)\d*$/;
 
@@ -37,7 +37,7 @@ export const diskLayout = async (): Promise<DiskLayoutData[]> => {
           );
         });
       }
-    } catch (e) {
+    } catch {
       // fallback to older version of lsblk
       try {
         ({ stdout } = await exec('export LC_ALL=C.UTF-8; lsblk -bPo NAME,TYPE,SIZE,FSTYPE,MOUNTPOINT,UUID,ROTA,RO,RM,LABEL,MODEL,OWNER,GROUP 2>/dev/null; unset LC_ALL', execOptsLinux));
@@ -55,7 +55,7 @@ export const diskLayout = async (): Promise<DiskLayoutData[]> => {
     for (const device of devices) {
       let mediumType = '';
       const logical = sanitizeShellString(device.name || '', true);
-      const bsdName = '/dev/' + logical;
+      const bsdName = `/dev/${logical}`;
       mediumType = isSafePathSegment(logical) ? await readSysfs(`/sys/block/${logical}/queue/rotational`) : '';
       let interfaceType = device.tran ? device.tran.toUpperCase().trim() : '';
       if (interfaceType === 'NVME') {
@@ -106,7 +106,7 @@ export const diskLayout = async (): Promise<DiskLayoutData[]> => {
         for (let i = 0; i < result.length; i++) {
           if (result[i].bsdName === bsdName) {
             result[i].smartStatus = disk.smart_status.passed ? 'Ok' : disk.smart_status.passed === false ? 'Predicted Failure' : 'unknown';
-            if (disk.temperature && disk.temperature.current) {
+            if (disk.temperature?.current) {
               result[i].temperature = disk.temperature.current;
             }
             result[i].smartData = disk;
@@ -116,7 +116,7 @@ export const diskLayout = async (): Promise<DiskLayoutData[]> => {
       cmd = '';
     } catch {}
     if (cmd) {
-      cmd = cmd + 'printf "\n"';
+      cmd = `${cmd}printf "\n"`;
       try {
         ({ stdout } = await exec(cmd, execOptsLinux));
         const lines = stdout.split('\n');

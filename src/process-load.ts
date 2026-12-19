@@ -1,5 +1,5 @@
 import { joinList } from './common';
-import { LINUX, WINDOWS, DARWIN, FREEBSD, NETBSD, SUNOS, ANDROID, OPENBSD } from './common/const';
+import { ANDROID, DARWIN, FREEBSD, LINUX, NETBSD, OPENBSD, SUNOS, WINDOWS } from './common/const';
 import type { ProcessLoadData } from './common/types';
 
 export const processLoad = async (processNames: string | string[] = ''): Promise<ProcessLoadData[]> => {

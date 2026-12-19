@@ -1,7 +1,7 @@
 import { nextTick } from '../common';
 import { parseUsersDarwin } from '../common/darwin';
 import { execSave } from '../common/exec';
-import { UserData } from '../common/types';
+import type { UserData } from '../common/types';
 
 export const users = async (): Promise<UserData[]> => {
   await nextTick();

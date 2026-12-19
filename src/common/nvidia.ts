@@ -1,8 +1,8 @@
-import { readdir, stat } from 'fs/promises';
+import { readdir, stat } from 'node:fs/promises';
 import { execOptsWin, LINUX, WINDIR, WINDOWS } from './const';
 import { execFile } from './exec';
-import type { GpuData, GpuNvidiaData } from './types';
 import { isSafePathSegment } from './security';
+import type { GpuData, GpuNvidiaData } from './types';
 
 let _nvidiaSmiPath: string | null = null;
 

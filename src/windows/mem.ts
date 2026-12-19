@@ -1,6 +1,6 @@
-import type { MemData } from '../common/types';
 import { nextTick } from '../common';
 import { initMemData } from '../common/defaults';
+import type { MemData } from '../common/types';
 import { ps } from '../common/windows';
 
 export const mem = async (): Promise<MemData> => {

@@ -1,12 +1,12 @@
-import * as path from 'path';
-import { readFile } from 'fs/promises';
+import { readFile } from 'node:fs/promises';
+import * as path from 'node:path';
 
 import { getValue, nextTick } from '../common';
+import { execOptsLinux } from '../common/const';
+import { exec } from '../common/exec';
 import { getFilesInPath } from '../common/files';
 import { bluetoothTypeLabel } from '../common/mappings';
-import { BluetoothDeviceData } from '../common/types';
-import { exec } from '../common/exec';
-import { execOptsLinux } from '../common/const';
+import type { BluetoothDeviceData } from '../common/types';
 
 const parseBluetoothInfo = (lines: string[], macAddr1: string | null, macAddr2: string | null): BluetoothDeviceData => {
   const name = getValue(lines, 'name', '=');

@@ -1,14 +1,14 @@
-import { initFsStats } from '../common/defaults';
-import { cloneObj } from '../common/index';
-import { exec } from '../common/exec';
-import { FsStatsData } from '../common/types';
 import { nextTick, toInt } from '../common';
-import { calcFsSpeed, _fs_speed } from '../common/filesys';
 import { MAX_BUFFER_SIZE } from '../common/const';
+import { initFsStats } from '../common/defaults';
+import { exec } from '../common/exec';
+import { _fs_speed, calcFsSpeed } from '../common/filesys';
+import { cloneObj } from '../common/index';
+import type { FsStatsData } from '../common/types';
 
 export const fsStats = async (): Promise<FsStatsData> => {
   await nextTick();
-  if ((_fs_speed && !_fs_speed.ms) || (_fs_speed && _fs_speed.ms && Date.now() - _fs_speed.ms >= 500)) {
+  if ((_fs_speed && !_fs_speed.ms) || (_fs_speed?.ms && Date.now() - _fs_speed.ms >= 500)) {
     const defaults = cloneObj(initFsStats);
     let rx = 0;
     let wx = 0;
@@ -17,7 +17,7 @@ export const fsStats = async (): Promise<FsStatsData> => {
         maxBuffer: MAX_BUFFER_SIZE
       });
       const lines = stdout.toString().split('\n');
-      lines.forEach(function (line) {
+      lines.forEach((line) => {
         line = line.trim();
         if (line !== '') {
           const lineParts = line.split(',');

@@ -1,8 +1,8 @@
 import { readdir, readFile, readlink, realpath } from 'node:fs/promises';
 import { cloneObj, nextTick } from '../common';
-import { NpuData } from '../common/types';
 import { initNpuData } from '../common/defaults';
 import { isSafePathSegment } from '../common/security';
+import type { NpuData } from '../common/types';
 
 // modern AI accelerators (Intel VPU, AMD XDNA) expose themselves via the kernel "accel" subsystem
 const ACCEL_PATH = '/sys/class/accel';

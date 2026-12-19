@@ -21,7 +21,7 @@ export const memLayout = async () => {
   try {
     const { stdout } = await exec('system_profiler SPMemoryDataType -xml');
     const memData = plistParser(stdout);
-    if (memData && memData[0] && memData[0]._items) {
+    if (memData?.[0]?._items) {
       const eccStatus = memData[0].global_ecc_state ? memData[0].global_ecc_state.indexOf('enabled') >= 0 : false;
       memData[0]._items.forEach((item: DarwinMemObject) => {
         const sizeString = (item.dimm_size || '').toLowerCase();

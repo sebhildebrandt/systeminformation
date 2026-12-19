@@ -4,14 +4,15 @@ import { exec, execSave, execSecure, shareInflight } from '../common/exec';
 
 // execSecure only settles on close - a wedged ioreg would leave displays() pending forever
 const EXEC_OPTS = { timeout: 5000 };
+
 import { graphicsIdToVendor, graphicsModelToVendor } from '../common/mappings';
-import { DisplayData } from '../common/types';
+import type { DisplayData } from '../common/types';
 
 const parseDisplaysDarwin = (graphicsArr: any[]): DisplayData[] => {
   const displays: DisplayData[] = [];
   try {
     graphicsArr.forEach((item: any) => {
-      if (item.spdisplays_ndrvs && item.spdisplays_ndrvs.length) {
+      if (item.spdisplays_ndrvs?.length) {
         // the displays are nested under the gpu that drives them (#974)
         const gpu = item['sppci_model'] || item['_name'] || '';
         item.spdisplays_ndrvs.forEach((displayItem: { [index: string]: string }) => {
@@ -67,7 +68,7 @@ const getDisplayPositionDarwin = async (displays: DisplayData[]): Promise<Displa
     );
     const output = (stdout || '').toString();
     const obj: any = plistReader(output);
-    if (obj.DisplayAnyUserSets && obj.DisplayAnyUserSets.Configs && obj.DisplayAnyUserSets.Configs[0] && obj.DisplayAnyUserSets.Configs[0].DisplayConfig) {
+    if (obj.DisplayAnyUserSets?.Configs?.[0]?.DisplayConfig) {
       const current = obj.DisplayAnyUserSets.Configs[0].DisplayConfig;
       let i = 0;
       current.forEach((o: any) => {

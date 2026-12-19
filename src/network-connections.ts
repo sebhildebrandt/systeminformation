@@ -1,4 +1,4 @@
-import { LINUX, WINDOWS, DARWIN, FREEBSD, NETBSD, OPENBSD, ANDROID } from './common/const';
+import { ANDROID, DARWIN, FREEBSD, LINUX, NETBSD, OPENBSD, WINDOWS } from './common/const';
 import type { NetworkConnectionData } from './common/types';
 
 export const networkConnections = async (): Promise<NetworkConnectionData[]> => {

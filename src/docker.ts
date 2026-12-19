@@ -2,7 +2,7 @@ import { cloneObj, joinList, nextTick } from './common';
 import { WINDOWS } from './common/const';
 import { nanoSeconds } from './common/datetime';
 import { isPrototypePolluted, sanitizeContainerID, sanitizeImageID } from './common/security';
-import type { DockerContainerData, DockerImageData, DockerInfoData, DockerContainerProcessData, DockerContainerStatsData, DockerVolumeData } from './common/types';
+import type { DockerContainerData, DockerContainerProcessData, DockerContainerStatsData, DockerImageData, DockerInfoData, DockerVolumeData } from './common/types';
 import { DockerSocket } from './docker-socket';
 
 const _docker_cpu_last_read: { [index: string]: number } = {};
@@ -96,7 +96,7 @@ export const dockerImages = async (all = false): Promise<DockerImageData[]> => {
     } else {
       return [];
     }
-  } catch (err) {
+  } catch {
     return [];
   }
 };
@@ -141,7 +141,7 @@ const dockerImagesInspect = async (imageID: string, payload: any): Promise<Docke
         config: data.Config ? data.Config : {},
         rootFS: data.RootFS ? data.RootFS : {}
       };
-    } catch (err) {
+    } catch {
       return null;
     }
   } else {
@@ -192,7 +192,7 @@ export const dockerContainers = async (all = false): Promise<DockerContainerData
     } else {
       return result;
     }
-  } catch (err) {}
+  } catch {}
   return result;
 };
 
@@ -223,21 +223,21 @@ const dockerContainerInspect = async (containerId: string, payload: any) => {
         imageID: payload.ImageID,
         command: payload.Command,
         created: payload.Created,
-        started: data.State && data.State.StartedAt ? Math.round(new Date(data.State.StartedAt).getTime() / 1000) : 0,
-        finished: data.State && data.State.FinishedAt && !data.State.FinishedAt.startsWith('0001-01-01') ? Math.round(new Date(data.State.FinishedAt).getTime() / 1000) : 0,
+        started: data.State?.StartedAt ? Math.round(new Date(data.State.StartedAt).getTime() / 1000) : 0,
+        finished: data.State?.FinishedAt && !data.State.FinishedAt.startsWith('0001-01-01') ? Math.round(new Date(data.State.FinishedAt).getTime() / 1000) : 0,
         createdAt: data.Created ? data.Created : '',
-        startedAt: data.State && data.State.StartedAt ? data.State.StartedAt : '',
-        finishedAt: data.State && data.State.FinishedAt && !data.State.FinishedAt.startsWith('0001-01-01') ? data.State.FinishedAt : '',
-        status: data.State && data.State.Health && data.State.Health.Status ? data.State.Health.Status : '',
+        startedAt: data.State?.StartedAt ? data.State.StartedAt : '',
+        finishedAt: data.State?.FinishedAt && !data.State.FinishedAt.startsWith('0001-01-01') ? data.State.FinishedAt : '',
+        status: data.State?.Health?.Status ? data.State.Health.Status : '',
         state: payload.State,
         restartCount: data.RestartCount || 0,
         platform: data.Platform || '',
         driver: data.Driver || '',
-        labels: data.Config && data.Config.Labels ? data.Config.Labels : {},
+        labels: data.Config?.Labels ? data.Config.Labels : {},
         ports: payload.Ports,
         mounts: payload.Mounts
       };
-    } catch (err) {
+    } catch {
       return null;
     }
   } else {
@@ -249,10 +249,10 @@ const dockerContainerInspect = async (containerId: string, payload: any) => {
 // helper functions for calculation of docker stats
 
 const docker_calcCPUPercent = (cpu_stats: any, precpu_stats: any, id: string) => {
-  if (!cpu_stats || !cpu_stats.cpu_usage || !precpu_stats) {
+  if (!cpu_stats?.cpu_usage || !precpu_stats) {
     return 0;
   }
-  const precpuTotal = precpu_stats.cpu_usage && precpu_stats.cpu_usage.total_usage ? precpu_stats.cpu_usage.total_usage : 0;
+  const precpuTotal = precpu_stats.cpu_usage?.total_usage ? precpu_stats.cpu_usage.total_usage : 0;
 
   if (!WINDOWS) {
     let cpuPercent = 0.0;
@@ -265,7 +265,7 @@ const docker_calcCPUPercent = (cpu_stats: any, precpu_stats: any, id: string) =>
       // calculate the change for the cpu usage of the container in between readings
       if (precpu_stats.online_cpus) {
         cpuPercent = (cpuDelta / systemDelta) * precpu_stats.online_cpus * 100.0;
-      } else if (cpu_stats.cpu_usage.percpu_usage && cpu_stats.cpu_usage.percpu_usage.length) {
+      } else if (cpu_stats.cpu_usage.percpu_usage?.length) {
         cpuPercent = (cpuDelta / systemDelta) * cpu_stats.cpu_usage.percpu_usage.length * 100.0;
       }
     }
@@ -324,12 +324,7 @@ const docker_calcBlockIO = (blkio_stats: any) => {
    * @namespace
    * @property {Array}  io_service_bytes_recursive
    */
-  if (
-    blkio_stats &&
-    blkio_stats.io_service_bytes_recursive &&
-    Object.prototype.toString.call(blkio_stats.io_service_bytes_recursive) === '[object Array]' &&
-    blkio_stats.io_service_bytes_recursive.length > 0
-  ) {
+  if (blkio_stats?.io_service_bytes_recursive && Object.prototype.toString.call(blkio_stats.io_service_bytes_recursive) === '[object Array]' && blkio_stats.io_service_bytes_recursive.length > 0) {
     blkio_stats.io_service_bytes_recursive.forEach((element: any) => {
       /**
        * @namespace
@@ -372,7 +367,7 @@ export const dockerContainerStats = async (containerIds: string | string[] = '*'
     containerArray = [];
     const allContainers = await dockerContainers();
     for (const container of (allContainers || []).filter(Boolean)) {
-      if (container && container.id && container.state === 'running') {
+      if (container?.id && container.state === 'running') {
         containerArray.push(container.id.substring(0, 12));
       }
     }
@@ -434,11 +429,11 @@ const dockerContainerStatsSingle = async (containerId: string) => {
           return {
             ...result,
             id: data.id ? data.id : containerId,
-            memUsage: stats.memory_stats && stats.memory_stats.usage ? stats.memory_stats.usage : 0,
-            memLimit: stats.memory_stats && stats.memory_stats.limit ? stats.memory_stats.limit : 0,
-            memPercent: stats.memory_stats && stats.memory_stats.usage && stats.memory_stats.limit ? (stats.memory_stats.usage / stats.memory_stats.limit) * 100.0 : 0,
+            memUsage: stats.memory_stats?.usage ? stats.memory_stats.usage : 0,
+            memLimit: stats.memory_stats?.limit ? stats.memory_stats.limit : 0,
+            memPercent: stats.memory_stats?.usage && stats.memory_stats.limit ? (stats.memory_stats.usage / stats.memory_stats.limit) * 100.0 : 0,
             cpuPercent: stats.cpu_stats && stats.precpu_stats ? docker_calcCPUPercent(stats.cpu_stats, stats.precpu_stats, containerId) : 0,
-            pids: stats.pids_stats && stats.pids_stats.current ? stats.pids_stats.current : 0,
+            pids: stats.pids_stats?.current ? stats.pids_stats.current : 0,
             restartCount: dataInspect.RestartCount ? dataInspect.RestartCount : 0,
             netIO: stats.networks ? docker_calcNetworkIO(stats.networks) : result.netIO,
             blockIO: stats.blkio_stats ? docker_calcBlockIO(stats.blkio_stats) : result.blockIO,
@@ -475,7 +470,7 @@ export const dockerContainerProcesses = async (containerId: string) => {
 
     try {
       const data: any = await _docker_socket.getProcesses(containerIdSanitized);
-      if (data && data.Titles && data.Processes) {
+      if (data?.Titles && data.Processes) {
         const titles = data.Titles.map((value: string) => {
           return value.toUpperCase();
         });
@@ -517,7 +512,7 @@ export const dockerContainerProcesses = async (containerId: string) => {
           });
         });
       }
-    } catch (err) {}
+    } catch {}
     return result;
   } else {
     return result;
@@ -534,7 +529,7 @@ export const dockerVolumes = async () => {
   let dockerVolumes: any = {};
   try {
     dockerVolumes = data;
-    if (dockerVolumes && dockerVolumes.Volumes && Object.prototype.toString.call(dockerVolumes.Volumes) === '[object Array]' && dockerVolumes.Volumes.length > 0) {
+    if (dockerVolumes?.Volumes && Object.prototype.toString.call(dockerVolumes.Volumes) === '[object Array]' && dockerVolumes.Volumes.length > 0) {
       dockerVolumes.Volumes.forEach((element: any) => {
         result.push({
           name: element.Name,
@@ -550,7 +545,7 @@ export const dockerVolumes = async () => {
     } else {
       return result;
     }
-  } catch (err) {
+  } catch {
     return result;
   }
 };
@@ -563,7 +558,7 @@ export const dockerAll = async () => {
       result.map(async (element: any) => {
         const res = await dockerContainerStats(element.id);
         // include stats in array
-        if (res && res[0]) {
+        if (res?.[0]) {
           element.memUsage = res[0].memUsage;
           element.memLimit = res[0].memLimit;
           element.memPercent = res[0].memPercent;

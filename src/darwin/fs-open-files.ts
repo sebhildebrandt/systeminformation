@@ -1,9 +1,9 @@
-import { initFsOpenFiles } from '../common/defaults';
-import { cloneObj } from '../common/index';
-import { exec } from '../common/exec';
-import { FsOpenFilesData } from '../common/types';
 import { getValue, nextTick, toInt } from '../common';
 import { MAX_BUFFER_SIZE } from '../common/const';
+import { initFsOpenFiles } from '../common/defaults';
+import { exec } from '../common/exec';
+import { cloneObj } from '../common/index';
+import type { FsOpenFilesData } from '../common/types';
 
 export const fsOpenFiles = async (): Promise<FsOpenFilesData> => {
   await nextTick();

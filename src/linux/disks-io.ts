@@ -11,7 +11,7 @@ let _diskCount = -1;
 
 export const disksIO = async (): Promise<DisksIOData> => {
   await nextTick();
-  if ((_disk_io && !_disk_io.ms) || (_disk_io && _disk_io.ms && Date.now() - _disk_io.ms >= 500)) {
+  if ((_disk_io && !_disk_io.ms) || (_disk_io?.ms && Date.now() - _disk_io.ms >= 500)) {
     const defaults = cloneObj(initDiskIo);
     let rIO = 0;
     let wIO = 0;

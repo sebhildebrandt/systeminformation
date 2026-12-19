@@ -1,4 +1,4 @@
-import { DARWIN, FREEBSD, LINUX, NETBSD, OPENBSD, WINDOWS, ANDROID } from './common/const';
+import { ANDROID, DARWIN, FREEBSD, LINUX, NETBSD, OPENBSD, WINDOWS } from './common/const';
 import type { AudioData } from './common/types';
 
 export const audio = async (): Promise<AudioData[]> => {

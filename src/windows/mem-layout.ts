@@ -1,6 +1,6 @@
+import { nextTick } from '../common';
 import { getMemManufacturer } from '../common/mappings';
 import { splitByNumber } from '../common/parse';
-import { nextTick } from '../common';
 import type { MemLayoutData } from '../common/types';
 import { psArray, psStatic } from '../common/windows';
 

@@ -2,8 +2,8 @@ import { readFile, stat } from 'node:fs/promises';
 import { nextTick } from '../common';
 import { getCodepage } from '../common/codepage';
 import { execOptsWin, WINDIR } from '../common/const';
-import { execFile } from '../common/exec';
 import { initOsInfo } from '../common/defaults';
+import { execFile } from '../common/exec';
 import { getLogoFile, getWindowsRelease } from '../common/mappings';
 import { ps, psStatic, REG_EXE } from '../common/windows';
 
@@ -31,10 +31,9 @@ const HOTFIX_TTL_MS = 60 * 60 * 1000;
 let _hotFix: { time: number; result: Promise<string> } | null = null;
 const lastHotFix = () => {
   if (!_hotFix || Date.now() - _hotFix.time > HOTFIX_TTL_MS) {
-    const result = ps
-      .exec(
-        "Get-HotFix | Where-Object { $_.Description -match 'Update' } | Sort-Object InstalledOn -Descending | Select-Object -First 1 -ExpandProperty InstalledOn | ForEach-Object { $_.ToString('yyyy-MM-ddTHH:mm:ss') }"
-      );
+    const result = ps.exec(
+      "Get-HotFix | Where-Object { $_.Description -match 'Update' } | Sort-Object InstalledOn -Descending | Select-Object -First 1 -ExpandProperty InstalledOn | ForEach-Object { $_.ToString('yyyy-MM-ddTHH:mm:ss') }"
+    );
     result.catch(() => {
       _hotFix = null;
     });
@@ -83,10 +82,13 @@ export const osInfo = async () => {
     const servicePack = (reg.CSDVersion || '').match(/\d+/);
     result.servicepack = `${servicePack ? servicePack[0] : '0'}.0`;
     result.codepage = getCodepage();
-    result.hypervisor = String(data[1] || '').toLowerCase().indexOf('true') !== -1;
+    result.hypervisor =
+      String(data[1] || '')
+        .toLowerCase()
+        .indexOf('true') !== -1;
     result.codename = reg.DisplayVersion || '';
     if (!result.codename) {
-    result.codename = getWindowsRelease(buildNum);
+      result.codename = getWindowsRelease(buildNum);
     }
 
     result.remoteSession = (process.env.SESSIONNAME || '').toUpperCase().startsWith('RDP-');

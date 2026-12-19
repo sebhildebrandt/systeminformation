@@ -1,4 +1,4 @@
-import { execSync } from 'child_process';
+import { execSync } from 'node:child_process';
 import { DARWIN, execOptsWin, FREEBSD, LINUX, NETBSD, OPENBSD, WINDOWS } from './const';
 
 let _codepage = '';
@@ -11,7 +11,7 @@ export const getCodepage = (): string => {
         const lines = stdout.toString().split('\r\n');
         const parts = lines[0].split(':');
         _codepage = parts.length > 1 ? parts[1].replace('.', '').trim() : '';
-      } catch (err) {
+      } catch {
         _codepage = '437';
       }
     }
@@ -27,7 +27,7 @@ export const getCodepage = (): string => {
         if (!_codepage) {
           _codepage = 'UTF-8';
         }
-      } catch (err) {
+      } catch {
         _codepage = 'UTF-8';
       }
     }

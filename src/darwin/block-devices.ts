@@ -1,9 +1,9 @@
-import { initFsBlockDevice } from '../common/defaults';
-import { cloneObj } from '../common/index';
-import { exec } from '../common/exec';
-import { FsBlockDevicesData } from '../common/types';
 import { getValue, nextTick, toInt } from '../common';
 import { MAX_BUFFER_SIZE } from '../common/const';
+import { initFsBlockDevice } from '../common/defaults';
+import { exec } from '../common/exec';
+import { cloneObj } from '../common/index';
+import type { FsBlockDevicesData } from '../common/types';
 
 const parseBytes = (s: string) => {
   const from = s.indexOf(' (') + 2;

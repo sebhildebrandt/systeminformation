@@ -1,8 +1,8 @@
-import { readFile } from 'fs/promises';
+import { readFile } from 'node:fs/promises';
+import { nextTick, toInt } from '../common';
 import { initFsOpenFiles } from '../common/defaults';
 import { cloneObj } from '../common/index';
-import { FsOpenFilesData } from '../common/types';
-import { nextTick, toInt } from '../common';
+import type { FsOpenFilesData } from '../common/types';
 
 export const fsOpenFiles = async (): Promise<FsOpenFilesData> => {
   await nextTick();

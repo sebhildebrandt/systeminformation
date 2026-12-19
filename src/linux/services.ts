@@ -4,7 +4,7 @@ import { exec, execSecure } from '../common/exec';
 import { readProcStats } from '../common/files';
 import { calcProcStatLinux, parseProcStat } from '../common/parse';
 import { isPrototypePolluted, sanitizeServiceString, stringReplace, stringSplit, stringStartWith, stringSubstr, stringSubstring, stringToLower, stringToString, stringTrim } from '../common/security';
-import { ServiceData } from '../common/types';
+import type { ServiceData } from '../common/types';
 
 // execSecure only settles on close - systemd and processes stuck in uninterruptible sleep
 // would otherwise leave services() pending forever
@@ -31,7 +31,7 @@ const nixGetServices = async () => {
         srvs.push(name.trim());
       }
     }
-  } catch (d) {
+  } catch {
     try {
       ({ stdout } = await exec('service --status-all 2> /dev/null', execOptsLinux));
       const tmpsrv = stdout.split('\n');
@@ -41,7 +41,7 @@ const nixGetServices = async () => {
           srvs.push(parts[1].trim());
         }
       }
-    } catch (e) {
+    } catch {
       try {
         ({ stdout } = await exec('ls /etc/init.d/ -m 2> /dev/null', execOptsLinux));
         const srvStr = stdout.split('\n').join('');
@@ -155,18 +155,22 @@ const systemdTimestamp = (value: string): Date | null => {
 const systemdUnits = async (): Promise<SystemdUnit[]> => {
   const units: SystemdUnit[] = [];
   // fixed arguments - all units are queried at once, requested names are matched in code (no shell interpolation)
-  const stdout = await execSecure('systemctl', [
-    'show',
-    '--no-pager',
-    '--property=Id',
-    '--property=LoadState',
-    '--property=ActiveState',
-    '--property=UnitFileState',
-    '--property=ActiveEnterTimestamp',
-    '--property=ActiveExitTimestamp',
-    '--property=MainPID',
-    '*.service'
-  ], EXEC_OPTS);
+  const stdout = await execSecure(
+    'systemctl',
+    [
+      'show',
+      '--no-pager',
+      '--property=Id',
+      '--property=LoadState',
+      '--property=ActiveState',
+      '--property=UnitFileState',
+      '--property=ActiveEnterTimestamp',
+      '--property=ActiveExitTimestamp',
+      '--property=MainPID',
+      '*.service'
+    ],
+    EXEC_OPTS
+  );
   stdout.split(/\n\s*\n/).forEach((block: string) => {
     const lines = block.split('\n');
     const id = getValue(lines, 'Id', '=', false, true);
@@ -294,21 +298,18 @@ export const services = async (serviceNames: string): Promise<ServiceData[]> => 
       if (stdout) {
         const lines = stdout.replace(/ +/g, ' ').replace(/,+/g, '.').split('\n');
         srvs.forEach((srv: string) => {
-          let ps;
+          let ps: string[];
           if (DARWIN) {
-            ps = lines.filter(function (e) {
-              return e.toLowerCase().indexOf(srv) !== -1;
-            });
+            ps = lines.filter((e) => e.toLowerCase().indexOf(srv) !== -1);
           } else {
-            ps = lines.filter(function (e) {
-              return (
-                e.toLowerCase().indexOf(' ' + srv.toLowerCase() + ':') !== -1 ||
-                e.toLowerCase().indexOf('(' + srv.toLowerCase() + ' ') !== -1 ||
-                e.toLowerCase().indexOf('(' + srv.toLowerCase() + ')') !== -1 ||
-                e.toLowerCase().indexOf(' ' + srv.toLowerCase().replace(/[0-9.]/g, '') + ':') !== -1 ||
-                e.toLowerCase().indexOf('/' + srv.toLowerCase()) !== -1
-              );
-            });
+            ps = lines.filter(
+              (e) =>
+                e.toLowerCase().indexOf(` ${srv.toLowerCase()}:`) !== -1 ||
+                e.toLowerCase().indexOf(`(${srv.toLowerCase()} `) !== -1 ||
+                e.toLowerCase().indexOf(`(${srv.toLowerCase()})`) !== -1 ||
+                e.toLowerCase().indexOf(` ${srv.toLowerCase().replace(/[0-9.]/g, '')}:`) !== -1 ||
+                e.toLowerCase().indexOf(`/${srv.toLowerCase()}`) !== -1
+            );
           }
           const pids = [];
           let lastChanged: Date | null = null;
@@ -328,20 +329,8 @@ export const services = async (serviceNames: string): Promise<ServiceData[]> => 
             startmode: '',
             lastChanged,
             pids: pids,
-            cpu: parseFloat(
-              ps
-                .reduce(function (pv, cv) {
-                  return pv + parseFloat(cv.trim().split(' ')[0]);
-                }, 0)
-                .toFixed(2)
-            ),
-            mem: parseFloat(
-              ps
-                .reduce(function (pv, cv) {
-                  return pv + parseFloat(cv.trim().split(' ')[1]);
-                }, 0)
-                .toFixed(2)
-            )
+            cpu: parseFloat(ps.reduce((pv, cv) => pv + parseFloat(cv.trim().split(' ')[0]), 0).toFixed(2)),
+            mem: parseFloat(ps.reduce((pv, cv) => pv + parseFloat(cv.trim().split(' ')[1]), 0).toFixed(2))
           });
         });
         if (LINUX) {

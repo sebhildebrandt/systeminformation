@@ -15,16 +15,16 @@ const parseBatteryObject = (data: string): BatteryData[] => {
   let percent = null;
   const line = getValue(lines, 'internal', 'Battery');
   const parts = line.split(';');
-  if (parts && parts[0]) {
+  if (parts?.[0]) {
     const parts2 = parts[0].split('\t');
-    if (parts2 && parts2[1]) {
+    if (parts2?.[1]) {
       percent = parseFloat(parts2[1].trim().replace(/%/g, ''));
     }
   }
-  const isCharging = parts && parts[1] ? parts[1].trim() === 'charging' : getValue(lines, 'ischarging', '=').toLowerCase() === 'yes';
-  const acConnected = parts && parts[1] ? parts[1].trim() !== 'discharging' : false;
+  const isCharging = parts?.[1] ? parts[1].trim() === 'charging' : getValue(lines, 'ischarging', '=').toLowerCase() === 'yes';
+  const acConnected = parts?.[1] ? parts[1].trim() !== 'discharging' : false;
 
-  const voltage = parseInt('0' + getValue(lines, 'voltage', '='), 10) / 1000.0;
+  const voltage = parseInt(`0${getValue(lines, 'voltage', '=')}`, 10) / 1000.0;
   const capacityUnit = voltage ? 'mWh' : 'mAh';
   const batteryData = getValue(lines, 'BatteryData', '=').replace(/^\{/, '').replace(/\}$/, '').split(',');
   const maxCapacity = Math.round(
@@ -37,8 +37,8 @@ const parseBatteryObject = (data: string): BatteryData[] => {
       10
     ) * (voltage || 1)
   );
-  const currentCapacity = Math.round(parseInt('0' + (getValue(lines, 'AppleRawCurrentCapacity', '=') || getValue(batteryData, 'RemainingCapacity', '=')), 10) * (voltage || 1));
-  const designedCapacity = Math.round(parseInt('0' + (getValue(lines, 'DesignCapacity', '=') || getValue(batteryData, 'DesignCapacity', '=')), 10) * (voltage || 1));
+  const currentCapacity = Math.round(parseInt(`0${getValue(lines, 'AppleRawCurrentCapacity', '=') || getValue(batteryData, 'RemainingCapacity', '=')}`, 10) * (voltage || 1));
+  const designedCapacity = Math.round(parseInt(`0${getValue(lines, 'DesignCapacity', '=') || getValue(batteryData, 'DesignCapacity', '=')}`, 10) * (voltage || 1));
   let hasBattery = false;
   let type = defaults.type;
   let timeRemaining = defaults.timeRemaining;
@@ -47,7 +47,7 @@ const parseBatteryObject = (data: string): BatteryData[] => {
     type = 'Li-ion';
     percent = percent !== null ? percent : Math.round((100.0 * currentCapacity) / maxCapacity);
     if (!isCharging) {
-      timeRemaining = parseInt('0' + getValue(lines, 'TimeRemaining', '='), 10);
+      timeRemaining = parseInt(`0${getValue(lines, 'TimeRemaining', '=')}`, 10);
     }
   }
 
@@ -55,7 +55,7 @@ const parseBatteryObject = (data: string): BatteryData[] => {
     ? [
         {
           ...defaults,
-          cycleCount: toInt('0' + getValue(lines, 'cyclecount', '=')),
+          cycleCount: toInt(`0${getValue(lines, 'cyclecount', '=')}`),
           voltage,
           capacityUnit,
           maxCapacity,

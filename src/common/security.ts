@@ -128,20 +128,20 @@ export const isPrototypePolluted = () => {
     notPolluted = notPolluted && st.length === l;
     // string manipulation
     let p = Math.random() * l * 0.9999999999;
-    let stm: any = st.substr(0, p) + ' ' + st.substr(p, 2000);
+    let stm: any = `${st.substr(0, p)} ${st.substr(p, 2000)}`;
     Object.setPrototypeOf(stm, { replace: stringReplace });
     let sto = stm.replace(/ /g, '');
     notPolluted = notPolluted && st === sto;
     p = Math.random() * l * 0.9999999999;
-    stm = st.substr(0, p) + '{' + st.substr(p, 2000);
+    stm = `${st.substr(0, p)}{${st.substr(p, 2000)}`;
     sto = stm.replace(/{/g, '');
     notPolluted = notPolluted && st === sto;
     p = Math.random() * l * 0.9999999999;
-    stm = st.substr(0, p) + '*' + st.substr(p, 2000);
+    stm = `${st.substr(0, p)}*${st.substr(p, 2000)}`;
     sto = stm.replace(/\*/g, '');
     notPolluted = notPolluted && st === sto;
     p = Math.random() * l * 0.9999999999;
-    stm = st.substr(0, p) + '$' + st.substr(p, 2000);
+    stm = `${st.substr(0, p)}$${st.substr(p, 2000)}`;
     sto = stm.replace(/\$/g, '');
     notPolluted = notPolluted && st === sto;
 
@@ -170,7 +170,7 @@ export const sanitizeUrl = (url: string): string => {
     if (s[i] !== undefined) {
       Object.setPrototypeOf(s[i], { toLowerCase: stringToLower });
       const sl = s[i].toLowerCase();
-      if (sl && sl[0] && !sl[1] && sl[0].length === 1) {
+      if (sl?.[0] && !sl[1] && sl[0].length === 1) {
         urlSanitized = urlSanitized + sl[0];
       }
     }

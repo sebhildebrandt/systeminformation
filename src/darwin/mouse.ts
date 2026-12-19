@@ -1,8 +1,8 @@
-import { plistParser, spItems, USB_DATA_TYPES } from '../common/darwin';
 import { nextTick } from '../common';
+import { plistParser, spItems, USB_DATA_TYPES } from '../common/darwin';
 import { exec } from '../common/exec';
-import { BluetoothDeviceData, MouseData } from '../common/types';
 import { usbDarwinType } from '../common/mappings';
+import type { BluetoothDeviceData, MouseData } from '../common/types';
 import { parseBluetooth } from './bluetooth-devices';
 
 const parseKeyboard = (data: any[]) => {
@@ -32,7 +32,7 @@ const parseUsb = (data: any): MouseData[] => {
             name: usb._name || '',
             type: usbType,
             vendor: usb.manufacturer || '',
-            model: '' + usb.product_id,
+            model: `${usb.product_id}`,
             serial: usb.serial || '',
             connection: 'usb'
           });

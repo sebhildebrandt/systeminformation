@@ -52,7 +52,7 @@ const getWifiNetworkListIw = async (networkInterface: string) => {
       iwlistParts.forEach((element) => {
         const lines = element.split('\n');
         const channel = getValue(lines, 'channel', ':', true);
-        const address = lines && lines.length && lines[0].indexOf('Address:') >= 0 ? lines[0].split('Address:')[1].trim().toLowerCase() : '';
+        const address = lines?.length && lines[0].indexOf('Address:') >= 0 ? lines[0].split('Address:')[1].trim().toLowerCase() : '';
         const mode = getValue(lines, 'mode', ':', true);
         const frequency = getValue(lines, 'frequency', ':', true);
         const qualityString = getValue(lines, 'Quality', '=', true);
@@ -88,11 +88,11 @@ const getWifiNetworkListIw = async (networkInterface: string) => {
             const parts = l.split(':');
             if (parts.length > 1) {
               if (parts[1].indexOf('tkip') >= 0) {
-                wpaFlag = wpaFlag ? 'TKIP/' + wpaFlag : 'TKIP';
+                wpaFlag = wpaFlag ? `TKIP/${wpaFlag}` : 'TKIP';
               } else if (parts[1].indexOf('ccmp') >= 0) {
-                wpaFlag = wpaFlag ? 'CCMP/' + wpaFlag : 'CCMP';
+                wpaFlag = wpaFlag ? `CCMP/${wpaFlag}` : 'CCMP';
               } else if (parts[1].indexOf('proprietary') >= 0) {
-                wpaFlag = wpaFlag ? 'PROP/' + wpaFlag : 'PROP';
+                wpaFlag = wpaFlag ? `PROP/${wpaFlag}` : 'PROP';
               }
             }
           }
@@ -100,9 +100,9 @@ const getWifiNetworkListIw = async (networkInterface: string) => {
             const parts = l.split(':');
             if (parts.length > 1) {
               if (parts[1].indexOf('802.1x') >= 0) {
-                wpaFlag = wpaFlag ? '802.1x/' + wpaFlag : '802.1x';
+                wpaFlag = wpaFlag ? `802.1x/${wpaFlag}` : '802.1x';
               } else if (parts[1].indexOf('psk') >= 0) {
-                wpaFlag = wpaFlag ? 'PSK/' + wpaFlag : 'PSK';
+                wpaFlag = wpaFlag ? `PSK/${wpaFlag}` : 'PSK';
               }
             }
           }

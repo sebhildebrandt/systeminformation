@@ -45,7 +45,8 @@ const getInstallDate = async (): Promise<Date | null> => {
 
 // newest package manager activity = last time the system was updated
 const getLastUpdate = async (): Promise<Date | null> => {
-  const paths = '/var/log/apt/history.log /var/log/dpkg.log /var/lib/rpm/rpmdb.sqlite /var/lib/rpm/Packages /var/log/dnf.rpm.log /var/log/yum.log /var/log/zypp/history /var/log/pacman.log /lib/apk/db/installed /var/db/pkg';
+  const paths =
+    '/var/log/apt/history.log /var/log/dpkg.log /var/lib/rpm/rpmdb.sqlite /var/lib/rpm/Packages /var/log/dnf.rpm.log /var/log/yum.log /var/log/zypp/history /var/log/pacman.log /lib/apk/db/installed /var/db/pkg';
   const { stdout } = await execSave(`stat -c %Y ${paths} 2>/dev/null`, execOptsLinux);
   const times = (stdout || '')
     .split('\n')
@@ -119,8 +120,8 @@ const parseOsInfo = async (stdout: string, defaults: OsData) => {
   let releaseVersion = (release.VERSION || '').replace(/"/g, '');
   let codename = (release.DISTRIB_CODENAME || release.VERSION_CODENAME || '').replace(/"/g, '');
   const prettyName = (release.PRETTY_NAME || '').replace(/"/g, '');
-  if (prettyName.indexOf(distro + ' ') === 0) {
-    releaseVersion = prettyName.replace(distro + ' ', '').trim();
+  if (prettyName.indexOf(`${distro} `) === 0) {
+    releaseVersion = prettyName.replace(`${distro} `, '').trim();
   }
   if (releaseVersion.indexOf('(') >= 0) {
     codename = releaseVersion.split('(')[1].replace(/[()]/g, '').trim();
@@ -163,7 +164,7 @@ export const osInfo = async () => {
         budget -= content.length;
       }
     }
-    return await parseOsInfo(parts.join('\n') + '\n', defaults);
+    return await parseOsInfo(`${parts.join('\n')}\n`, defaults);
   } catch {}
   return defaults;
 };

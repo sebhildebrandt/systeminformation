@@ -1,17 +1,17 @@
-import { initDiskIo } from '../common/defaults';
 import { cloneObj, nextTick, toInt } from '../common';
-import { DisksIOData } from '../common/types';
-import { calcDiskIO, _disk_io } from '../common/filesys';
+import { initDiskIo } from '../common/defaults';
+import { _disk_io, calcDiskIO } from '../common/filesys';
+import type { DisksIOData } from '../common/types';
 import { ps } from '../common/windows';
 
 export const disksIO = async (): Promise<DisksIOData> => {
   await nextTick();
-  if ((_disk_io && !_disk_io.ms) || (_disk_io && _disk_io.ms && Date.now() - _disk_io.ms >= 500)) {
+  if ((_disk_io && !_disk_io.ms) || (_disk_io?.ms && Date.now() - _disk_io.ms >= 500)) {
     const defaults = cloneObj(initDiskIo);
     try {
       // raw perf counters: *Persec hold cumulative operation counts, Percent*Time cumulative busy time in 100ns ticks
       const data = await ps.exec(
-        "Get-CimInstance Win32_PerfRawData_PerfDisk_PhysicalDisk -Filter \"Name='_Total'\" | Select-Object DiskReadsPersec,DiskWritesPersec,PercentDiskReadTime,PercentDiskWriteTime,PercentDiskTime | ConvertTo-Json"
+        'Get-CimInstance Win32_PerfRawData_PerfDisk_PhysicalDisk -Filter "Name=\'_Total\'" | Select-Object DiskReadsPersec,DiskWritesPersec,PercentDiskReadTime,PercentDiskWriteTime,PercentDiskTime | ConvertTo-Json'
       );
       if (!data) {
         return defaults;

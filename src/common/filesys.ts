@@ -53,7 +53,7 @@ export const smartMonToolsInstalled = async () => {
       } else {
         _smartMonToolsInstalled = false;
       }
-    } catch (e) {
+    } catch {
       _smartMonToolsInstalled = false;
     }
   }
@@ -309,7 +309,7 @@ export const matchDevicesLinux = (data: FsBlockDevicesData[]): FsBlockDevicesDat
       if (blockdevice.type.startsWith('part') || blockdevice.type.startsWith('disk')) {
         devices.forEach((element: any) => {
           if (blockdevice.name.startsWith(element)) {
-            blockdevice.device = '/dev/' + element;
+            blockdevice.device = `/dev/${element}`;
           }
         });
       }

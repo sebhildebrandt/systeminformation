@@ -1,6 +1,6 @@
 import { cloneObj, nextTick } from '../common';
-import { NpuData } from '../common/types';
 import { initNpuData } from '../common/defaults';
+import type { NpuData } from '../common/types';
 import { psArray, psStatic } from '../common/windows';
 
 // vendor product names for NPUs: Intel "AI Boost", AMD "IPU Device"/XDNA, Qualcomm "Hexagon NPU"

@@ -1,13 +1,13 @@
 import { getValue, nextTick, toInt } from '../common';
+import { shareInflight } from '../common/exec';
 import { mergeControllerNvidia, nvidiaDevices } from '../common/nvidia';
 import type { GpuData } from '../common/types';
-import { shareInflight } from '../common/exec';
 import { matchPnpLocation, ps, windowsPciBusAddresses } from '../common/windows';
 
 const parseLinesWindowsControllers = (sections: any[], vections: any[], locations: Map<string, string>) => {
   const memorySizes: any = {};
   for (const i in vections) {
-    if (Object.prototype.hasOwnProperty.call(vections, i)) {
+    if (Object.hasOwn(vections, i)) {
       if (vections[i].trim() !== '') {
         const lines = vections[i].trim().split('\n');
         const matchingDeviceId = getValue(lines, 'MatchingDeviceId').match(/PCI\\(VEN_[0-9A-F]{4})&(DEV_[0-9A-F]{4})(?:&(SUBSYS_[0-9A-F]{8}))?(?:&(REV_[0-9A-F]{2}))?/i);
@@ -30,7 +30,7 @@ const parseLinesWindowsControllers = (sections: any[], vections: any[], location
 
   const controllers: GpuData[] = [];
   for (const i in sections) {
-    if (Object.prototype.hasOwnProperty.call(sections, i)) {
+    if (Object.hasOwn(sections, i)) {
       if (sections[i].trim() !== '') {
         const lines = sections[i].trim().split('\n');
         const pnpDeviceId = getValue(lines, 'PNPDeviceID', ':').match(/PCI\\(VEN_[0-9A-F]{4})&(DEV_[0-9A-F]{4})(?:&(SUBSYS_[0-9A-F]{8}))?(?:&(REV_[0-9A-F]{2}))?/i);
@@ -48,7 +48,7 @@ const parseLinesWindowsControllers = (sections: any[], vections: any[], location
           // PCI\VEN_v(4)&DEV_d(4)&SUBSYS_s(4)n(4)&REV_r(2)
           if (memorySize == null && pnpDeviceId[3] && pnpDeviceId[4]) {
             const deviceId = `${pnpDeviceId[1].toUpperCase()}&${pnpDeviceId[2].toUpperCase()}&${pnpDeviceId[3].toUpperCase()}&${pnpDeviceId[4].toUpperCase()}`;
-            if (Object.prototype.hasOwnProperty.call(memorySizes, deviceId)) {
+            if (Object.hasOwn(memorySizes, deviceId)) {
               memorySize = memorySizes[deviceId];
             }
           }
@@ -56,7 +56,7 @@ const parseLinesWindowsControllers = (sections: any[], vections: any[], location
           // PCI\VEN_v(4)&DEV_d(4)&SUBSYS_s(4)n(4)
           if (memorySize == null && pnpDeviceId[3]) {
             const deviceId = `${pnpDeviceId[1].toUpperCase()}&${pnpDeviceId[2].toUpperCase()}&${pnpDeviceId[3].toUpperCase()}`;
-            if (Object.prototype.hasOwnProperty.call(memorySizes, deviceId)) {
+            if (Object.hasOwn(memorySizes, deviceId)) {
               memorySize = memorySizes[deviceId];
             }
           }
@@ -64,7 +64,7 @@ const parseLinesWindowsControllers = (sections: any[], vections: any[], location
           // PCI\VEN_v(4)&DEV_d(4)&REV_r(2)
           if (memorySize == null && pnpDeviceId[4]) {
             const deviceId = `${pnpDeviceId[1].toUpperCase()}&${pnpDeviceId[2].toUpperCase()}&${pnpDeviceId[4].toUpperCase()}`;
-            if (Object.prototype.hasOwnProperty.call(memorySizes, deviceId)) {
+            if (Object.hasOwn(memorySizes, deviceId)) {
               memorySize = memorySizes[deviceId];
             }
           }
@@ -72,7 +72,7 @@ const parseLinesWindowsControllers = (sections: any[], vections: any[], location
           // PCI\VEN_v(4)&DEV_d(4)
           if (memorySize == null) {
             const deviceId = `${pnpDeviceId[1].toUpperCase()}&${pnpDeviceId[2].toUpperCase()}`;
-            if (Object.prototype.hasOwnProperty.call(memorySizes, deviceId)) {
+            if (Object.hasOwn(memorySizes, deviceId)) {
               memorySize = memorySizes[deviceId];
             }
           }

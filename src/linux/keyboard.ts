@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { nextTick } from '../common';
-import { KeyboardData } from '../common/types';
+import type { KeyboardData } from '../common/types';
 
 const parseKeyboard = (stdout: string): KeyboardData[] => {
   const result: KeyboardData[] = [];

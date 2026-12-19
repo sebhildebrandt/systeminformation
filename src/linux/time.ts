@@ -18,7 +18,7 @@ export const nixTime = async () => {
       timezone: lines[1] ? timezone + lines[1] : timezone,
       timezoneName: lines[2] && lines[2].indexOf('/zoneinfo/') > 0 ? lines[2].split('/zoneinfo/')[1] || '' : ''
     };
-  } catch (e) {
+  } catch {
     return null;
   }
 };

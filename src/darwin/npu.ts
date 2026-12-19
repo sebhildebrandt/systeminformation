@@ -1,7 +1,7 @@
 import { cloneObj, nextTick } from '../common';
-import { exec } from '../common/exec';
-import { NpuData } from '../common/types';
 import { initNpuData } from '../common/defaults';
+import { exec } from '../common/exec';
+import type { NpuData } from '../common/types';
 
 // on Apple Silicon the Neural Engine registers as the IODeviceTree node "ane0"
 export const npu = async (): Promise<NpuData[]> => {

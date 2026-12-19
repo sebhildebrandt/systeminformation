@@ -8,10 +8,10 @@ export const vboxInfo = async (): Promise<VboxInfoData[]> => {
   await nextTick();
   const result: VboxInfoData[] = [];
   try {
-    const { stdout } = await exec(VBOXMANAGE + ' list vms --long');
-    const parts = (EOL + stdout.toString()).split(EOL + 'Name:').splice(1);
+    const { stdout } = await exec(`${VBOXMANAGE} list vms --long`);
+    const parts = (EOL + stdout.toString()).split(`${EOL}Name:`).splice(1);
     parts.forEach((part) => {
-      const lines = ('Name:' + part).split(EOL);
+      const lines = `Name:${part}`.split(EOL);
       const state = getValue(lines, 'State');
       const running = state.startsWith('running');
       const runningSinceString = running ? state.replace('running (since ', '').replace(')', '').trim() : '';
@@ -78,7 +78,7 @@ export const vboxInfo = async (): Promise<VboxInfoData[]> => {
       });
     });
     return result;
-  } catch (e) {
+  } catch {
     return result;
   }
 };

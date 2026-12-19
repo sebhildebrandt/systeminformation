@@ -2,7 +2,7 @@ import { cloneObj, getValue, nextTick } from '../common';
 import { initChassis } from '../common/defaults';
 import { exec } from '../common/exec';
 import { getAppleChassisType, getAppleModel } from '../common/mappings';
-import { ChassisData } from './../common/types';
+import type { ChassisData } from './../common/types';
 
 const parseChassisObject = (data: string): ChassisData => {
   const defaults = cloneObj(initChassis);

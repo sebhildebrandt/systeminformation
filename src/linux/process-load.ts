@@ -1,10 +1,10 @@
-import { execSecure } from '../common/exec';
-import { ProcessLoadData, ProcStatData, ProcStatsData } from '../common/types';
-import { LINUX } from '../common/const';
 import { nextTick } from '../common';
-import { isPrototypePolluted, sanitizeServiceString } from '../common/security';
-import { calcProcStatLinux, parseProcStat } from '../common/parse';
+import { LINUX } from '../common/const';
+import { execSecure } from '../common/exec';
 import { readProcStats } from '../common/files';
+import { calcProcStatLinux, parseProcStat } from '../common/parse';
+import { isPrototypePolluted, sanitizeServiceString } from '../common/security';
+import type { ProcessLoadData, ProcStatData, ProcStatsData } from '../common/types';
 
 // execSecure only settles on close - a process stuck in uninterruptible sleep must not leave
 // processLoad() pending forever
@@ -49,20 +49,20 @@ export const processLoad = async (processNames: string): Promise<ProcessLoadData
           lines.shift();
         }
 
-        lines.forEach(function (line) {
+        lines.forEach((line) => {
           const data = line.trim().replace(/ +/g, ' ').split(' ');
           if (data.length > 4) {
             procStats.push({
               name: data[4].substring(data[4].lastIndexOf('/') + 1),
-              pid: parseInt(data[0]) || 0,
-              ppid: parseInt(data[1]) || 0,
+              pid: parseInt(data[0], 10) || 0,
+              ppid: parseInt(data[1], 10) || 0,
               cpu: parseFloat(data[2].replace(',', '.')),
               mem: parseFloat(data[3].replace(',', '.'))
             });
           }
         });
 
-        procStats.forEach(function (item) {
+        procStats.forEach((item) => {
           let listPos = -1;
           let inList = false;
           let name = '';
@@ -102,11 +102,7 @@ export const processLoad = async (processNames: string): Promise<ProcessLoadData
         if (processes.length !== 1 || processes[0] !== '*') {
           // add missing processes
           const processesMissing = processes.filter((name: string) => {
-            return (
-              procStats.filter(function (item) {
-                return item.name.toLowerCase().indexOf(name) >= 0;
-              }).length === 0
-            );
+            return procStats.filter((item) => item.name.toLowerCase().indexOf(name) >= 0).length === 0;
           });
           processesMissing.forEach((procName: string) => {
             result.push({
@@ -120,7 +116,7 @@ export const processLoad = async (processNames: string): Promise<ProcessLoadData
         }
         if (LINUX) {
           // calc process_cpu - ps is not accurate in linux!
-          result.forEach(function (item) {
+          result.forEach((item) => {
             item.cpu = 0;
           });
           const pids: any[] = [];
@@ -162,7 +158,7 @@ export const processLoad = async (processNames: string): Promise<ProcessLoadData
             }
           });
 
-          result.forEach(function (item) {
+          result.forEach((item) => {
             item.cpu = Math.round(item.cpu * 100) / 100;
           });
 

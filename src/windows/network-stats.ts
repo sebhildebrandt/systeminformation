@@ -38,7 +38,7 @@ const networkStatsSingle = async (iface: string): Promise<NetworkStatsData> => {
   await nextTick();
   // keep the queried interface name in cached and empty results (#779)
   const defaults = { ...initNetworkSpeed, iface };
-  if (!_network[iface] || (_network[iface] && !_network[iface].ms) || (_network[iface] && _network[iface].ms && Date.now() - _network[iface].ms >= 500)) {
+  if (!_network[iface] || (_network[iface] && !_network[iface].ms) || (_network[iface]?.ms && Date.now() - _network[iface].ms >= 500)) {
     let operstate = 'unknown';
     let rx_bytes = 0;
     let tx_bytes = 0;

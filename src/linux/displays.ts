@@ -1,4 +1,4 @@
-import { readFile, readdir, readlink } from 'node:fs/promises';
+import { readdir, readFile, readlink } from 'node:fs/promises';
 import { join } from 'node:path';
 import { getValue, nextTick, toInt } from '../common';
 import { execOptsLinux } from '../common/const';
@@ -8,7 +8,7 @@ import { readSysfs } from '../common/files';
 import { cloneObj } from '../common/index';
 import { isRaspberry } from '../common/raspberry';
 import { isSafePathSegment } from '../common/security';
-import { DisplayData } from '../common/types';
+import type { DisplayData } from '../common/types';
 
 const parseLinesLinuxEdid = (edid: string) => {
   // parsen EDID
@@ -34,10 +34,10 @@ const parseLinesLinuxEdid = (edid: string) => {
   if (edid.substring(start, start + 6) === '000000') {
     start += 36;
   }
-  result.resolutionX = parseInt('0x0' + edid.substring(start + 8, start + 9) + edid.substring(start + 4, start + 6));
-  result.resolutionY = parseInt('0x0' + edid.substring(start + 14, start + 15) + edid.substring(start + 10, start + 12));
-  result.sizeX = parseInt('0x0' + edid.substring(start + 28, start + 29) + edid.substring(start + 24, start + 26));
-  result.sizeY = parseInt('0x0' + edid.substring(start + 29, start + 30) + edid.substring(start + 26, start + 28));
+  result.resolutionX = parseInt(`0x0${edid.substring(start + 8, start + 9)}${edid.substring(start + 4, start + 6)}`, 16);
+  result.resolutionY = parseInt(`0x0${edid.substring(start + 14, start + 15)}${edid.substring(start + 10, start + 12)}`, 16);
+  result.sizeX = parseInt(`0x0${edid.substring(start + 28, start + 29)}${edid.substring(start + 24, start + 26)}`, 16);
+  result.sizeY = parseInt(`0x0${edid.substring(start + 29, start + 30)}${edid.substring(start + 26, start + 28)}`, 16);
   // monitor name
   start = edid.indexOf('000000fc00'); // find first "Monitor Description Data"
   if (start >= 0) {
@@ -164,8 +164,7 @@ const parseLinesLinuxDisplays = (lines: string[], depth: number) => {
   // mirrored outputs share position and resolution (issue #930)
   displays.forEach((display, i) => {
     display.mirror = displays.some(
-      (other, j) =>
-        j !== i && other.positionX === display.positionX && other.positionY === display.positionY && other.currentResX === display.currentResX && other.currentResY === display.currentResY
+      (other, j) => j !== i && other.positionX === display.positionX && other.positionY === display.positionY && other.currentResX === display.currentResX && other.currentResY === display.currentResY
     );
   });
   return displays;
@@ -208,7 +207,11 @@ export const dpmsToPowerState = (value: string) => {
 };
 
 // xrandr names the connector HDMI-1 where drm calls it card0-HDMI-A-1
-export const normalizeDrmConnector = (name: string) => name.replace(/^card\d+-/, '').replace(/^(HDMI|DVI)-[AB]-/i, '$1-').toLowerCase();
+export const normalizeDrmConnector = (name: string) =>
+  name
+    .replace(/^card\d+-/, '')
+    .replace(/^(HDMI|DVI)-[AB]-/i, '$1-')
+    .toLowerCase();
 
 // /sys/class/drm/cardN/device is a symlink ending in the PCI address of the gpu (#974)
 export const parseDrmDevicePath = (target: string) => {
@@ -254,8 +257,8 @@ const applyDrmInfo = async (displays: DisplayData[]) => {
   const busAddressFallback = single((entry) => entry.gpuBusAddress);
   for (const display of displays) {
     const entry = info.get(normalizeDrmConnector(display.connection || ''));
-    display.powerState = (entry && entry.powerState) || powerStateFallback;
-    display.gpuBusAddress = (entry && entry.gpuBusAddress) || busAddressFallback;
+    display.powerState = entry?.powerState || powerStateFallback;
+    display.gpuBusAddress = entry?.gpuBusAddress || busAddressFallback;
   }
   return displays;
 };
@@ -358,7 +361,7 @@ export const displays = async () => {
       ({ stdout } = await execSave("xdpyinfo 2>/dev/null | grep 'depth of root window' | awk '{ print $5 }'"));
       let depth = 0;
       const lines = stdout.split('\n');
-      depth = parseInt(lines[0]) || 0;
+      depth = parseInt(lines[0], 10) || 0;
       try {
         ({ stdout } = await exec('xrandr --verbose 2>/dev/null', execOptsLinux));
         const lines = stdout.toString().split('\n');

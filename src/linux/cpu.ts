@@ -22,7 +22,7 @@ export const cpu = async () => {
   const flags = await cpuFlags();
   const virtualization = flags.indexOf('vmx') > -1 || flags.indexOf('svm') > -1;
   let modelline = '';
-  if (cpus()[0] && cpus()[0].model) {
+  if (cpus()[0]?.model) {
     modelline = cpus()[0].model;
   }
   let { stdout } = await exec('export LC_ALL=C; lscpu; unset LC_ALL', execOptsLinux);
@@ -117,7 +117,7 @@ export const cpu = async () => {
   // socket type
   ({ stdout } = await exec('export LC_ALL=C; dmidecode -t 4 2>/dev/null | grep "Upgrade: Socket"; unset LC_ALL', execOptsLinux));
   lines = stdout.toString().split('\n');
-  if (lines && lines.length) {
+  if (lines?.length) {
     socket = getValue(lines, 'Upgrade').replace('Socket', '').trim() || socket;
   }
   return {

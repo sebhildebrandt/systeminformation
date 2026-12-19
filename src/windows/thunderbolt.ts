@@ -1,5 +1,5 @@
 import { nextTick } from '../common';
-import { ThunderboltData } from '../common/types';
+import type { ThunderboltData } from '../common/types';
 import { ps, psArray } from '../common/windows';
 
 const parseType = (name: string): string => {

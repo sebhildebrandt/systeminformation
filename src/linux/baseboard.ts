@@ -50,7 +50,7 @@ export const baseboard = async () => {
     manufacturer = rpi.manufacturer;
     model = 'Raspberry Pi';
     serial = rpi.serial;
-    version = rpi.type + ' - ' + rpi.revision;
+    version = `${rpi.type} - ${rpi.revision}`;
     memMax = rpi.memory ? rpi.memory * 1024 * 1024 : totalmem();
     memSlots = 0;
   }

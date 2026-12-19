@@ -1,12 +1,12 @@
-import { initFsStats } from '../common/defaults';
-import { cloneObj } from '../common/index';
-import { exec } from '../common/exec';
-import { FsStatsData } from '../common/types';
 import { nextTick, toInt } from '../common';
-import { calcFsSpeed, _fs_speed } from '../common/filesys';
-import { readFileLines } from '../common/files';
-import { sanitizeShellString } from '../common/security';
 import { execOptsLinux } from '../common/const';
+import { initFsStats } from '../common/defaults';
+import { exec } from '../common/exec';
+import { readFileLines } from '../common/files';
+import { _fs_speed, calcFsSpeed } from '../common/filesys';
+import { cloneObj } from '../common/index';
+import { sanitizeShellString } from '../common/security';
+import type { FsStatsData } from '../common/types';
 
 export const fsStats = async (): Promise<FsStatsData> => {
   await nextTick();

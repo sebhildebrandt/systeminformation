@@ -130,14 +130,14 @@ export const users = async () => {
     const users = parseWinUsers((data[2] || '').split(/\n\s*\n/), queryUser);
 
     for (const id in loggedons) {
-      if (Object.prototype.hasOwnProperty.call(loggedons, id)) {
-        loggedons[id].dateTime = Object.prototype.hasOwnProperty.call(sessions, id) ? sessions[id] : '';
+      if (Object.hasOwn(loggedons, id)) {
+        loggedons[id].dateTime = Object.hasOwn(sessions, id) ? sessions[id] : '';
       }
     }
     users.forEach((user: any) => {
       let dateTime = '';
       for (const id in loggedons) {
-        if (Object.prototype.hasOwnProperty.call(loggedons, id)) {
+        if (Object.hasOwn(loggedons, id)) {
           if (loggedons[id].user === user.user && (!dateTime || dateTime < loggedons[id].dateTime)) {
             dateTime = loggedons[id].dateTime;
           }

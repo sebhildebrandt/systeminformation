@@ -1,7 +1,7 @@
-import { readFile } from 'fs/promises';
-import { exec } from '../common/exec';
+import { readFile } from 'node:fs/promises';
 import { getValue, nextTick } from '../common';
 import { execOptsLinux } from '../common/const';
+import { exec } from '../common/exec';
 
 export const cpuFlags = async () => {
   await nextTick();
@@ -22,7 +22,7 @@ export const cpuFlags = async () => {
     } else {
       return result;
     }
-  } catch (e) {
+  } catch {
     return result;
   }
 };

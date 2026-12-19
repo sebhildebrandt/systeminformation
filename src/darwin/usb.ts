@@ -1,8 +1,8 @@
-import { exec } from '../common/exec';
-import { UsbData } from '../common/types';
-import { initUsbResult } from '../common/defaults';
-import { usbDarwinType } from '../common/mappings';
 import { cloneObj, nextTick } from '../common';
+import { initUsbResult } from '../common/defaults';
+import { exec } from '../common/exec';
+import { usbDarwinType } from '../common/mappings';
+import type { UsbData } from '../common/types';
 
 export const parseUsb = (stdout: string): UsbData[] => {
   const defaults: UsbData = cloneObj(initUsbResult);
@@ -17,7 +17,7 @@ export const parseUsb = (stdout: string): UsbData[] => {
         lines[j] = lines[j].trim();
         lines[j] = lines[j].replace(/=/g, ':');
         if (lines[j] !== '{' && lines[j] !== '}' && lines[j + 1] && lines[j + 1].trim() !== '}') {
-          lines[j] = lines[j] + ',';
+          lines[j] = `${lines[j]},`;
         }
         lines[j] = lines[j].replace(':Yes,', ':"Yes",');
         lines[j] = lines[j].replace(': Yes,', ': "Yes",');

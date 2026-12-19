@@ -1,4 +1,4 @@
-import { LINUX, WINDOWS, DARWIN, FREEBSD, NETBSD, OPENBSD, ANDROID } from './common/const';
+import { ANDROID, DARWIN, FREEBSD, LINUX, NETBSD, OPENBSD, WINDOWS } from './common/const';
 export const networkGatewayDefault = async (): Promise<string> => {
   switch (true) {
     case LINUX || FREEBSD || NETBSD || OPENBSD || ANDROID:

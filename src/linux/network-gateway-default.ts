@@ -1,6 +1,6 @@
-import { execSave } from '../common/exec';
-import { MAX_BUFFER_SIZE } from '../common/const';
 import { nextTick } from '../common';
+import { MAX_BUFFER_SIZE } from '../common/const';
+import { execSave } from '../common/exec';
 
 export const networkGatewayDefault = async (): Promise<string> => {
   await nextTick();
@@ -10,7 +10,7 @@ export const networkGatewayDefault = async (): Promise<string> => {
     const lineParts = stdout.split('\n');
     const line = lineParts?.length ? lineParts[0] : '';
     let parts = line.split(' via ');
-    if (parts && parts[1]) {
+    if (parts?.[1]) {
       parts = parts[1].split(' ');
       result = parts[0];
     }

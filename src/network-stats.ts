@@ -1,5 +1,5 @@
 import { joinList } from './common';
-import { LINUX, WINDOWS, DARWIN, FREEBSD, NETBSD, OPENBSD, ANDROID } from './common/const';
+import { ANDROID, DARWIN, FREEBSD, LINUX, NETBSD, OPENBSD, WINDOWS } from './common/const';
 import type { NetworkStatsData } from './common/types';
 
 export const networkStats = async (interfaces: string | string[] = ''): Promise<NetworkStatsData[]> => {

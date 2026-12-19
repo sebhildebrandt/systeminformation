@@ -1,7 +1,7 @@
+import { nextTick } from '../common';
+import { DARWIN, FREEBSD, LINUX, NETBSD, OPENBSD } from '../common/const';
 import { execSecure } from '../common/exec';
 import { sanitizeHost } from '../common/security';
-import { DARWIN, FREEBSD, LINUX, NETBSD, OPENBSD } from '../common/const';
-import { nextTick } from '../common';
 
 export const inetLatency = async (host?: string) => {
   await nextTick();

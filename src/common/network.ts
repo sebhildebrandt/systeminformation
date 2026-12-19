@@ -22,7 +22,7 @@ export const wifiQualityFromDB = (db: number | string) => {
     return null;
   }
   const result = 2 * (dbValue + 100);
-  return result <= 100 ? result : 100;
+  return Math.min(result, 100);
 };
 
 export const wifiFrequencyFromChannel = (channel: number) => {

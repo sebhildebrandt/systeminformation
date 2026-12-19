@@ -1,6 +1,6 @@
-import { constants } from 'fs';
-import { access, lstat, open, readdir, readFile } from 'fs/promises';
-import { join } from 'path';
+import { constants } from 'node:fs';
+import { access, type FileHandle, lstat, open, readdir, readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { isSafePathSegment } from './security';
 
 export const getFilesInPath = async (source: string) => {
@@ -84,7 +84,7 @@ export const readProcStats = async (pids: any[]) => {
 // user-writable config files have no natural size bound - exec() used to cap these reads at
 // node's 1 MB default, so keep that limit and never allocate more than it
 export const readFileMax = async (file: string, maxBytes = 1024 * 1024) => {
-  let handle;
+  let handle: FileHandle | undefined;
   try {
     handle = await open(file, 'r');
     const { size } = await handle.stat();

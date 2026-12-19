@@ -1,9 +1,9 @@
-import { readdir } from 'fs/promises';
+import { readdir } from 'node:fs/promises';
 import { cloneObj, nextTick } from '../common';
 import { initSerialPortResult } from '../common/defaults';
 import { execSave } from '../common/exec';
-import type { SerialPortData } from '../common/types';
 import { isSafePathSegment } from '../common/security';
+import type { SerialPortData } from '../common/types';
 
 const toHex4 = (value: string) => {
   const num = Number.parseInt(value, 10);

@@ -166,7 +166,7 @@ export const manufacturedApple = (str: string) => {
 };
 
 export const usbLinuxType = (type: string, name: string) => {
-  const str = (name + ' ' + type).toLowerCase();
+  const str = `${name} ${type}`.toLowerCase();
   switch (true) {
     case str.indexOf('camera') >= 0:
       return 'Camera';
@@ -458,7 +458,24 @@ export const JEDEV_RAM_manufacturers: { [index: string]: any } = {
   CFD: ['0770000080AD'],
   CSX: ['855D', '7F7F7F7F7F5D0000'],
   Corsair: ['029E', '0215', '9E02', '7F7F9E0000000000', '009C36160000'],
-  Crucial: ['1315', '059B', '859B', '9B85', '9B05', '0D9B', '09B8', '7F7F7F7F7F9B0000', '7F7F7F7F7F9BFFFF', '0000000000009B85', '859<', '009D36160000', '009C2B0C0000', '9B000D1000000000', 'F7F7F7F7F7B90000', '9B'],
+  Crucial: [
+    '1315',
+    '059B',
+    '859B',
+    '9B85',
+    '9B05',
+    '0D9B',
+    '09B8',
+    '7F7F7F7F7F9B0000',
+    '7F7F7F7F7F9BFFFF',
+    '0000000000009B85',
+    '859<',
+    '009D36160000',
+    '009C2B0C0000',
+    '9B000D1000000000',
+    'F7F7F7F7F7B90000',
+    '9B'
+  ],
   'Dane-Elec': ['7FDA'],
   DERLAR: ['8AA2'],
   Elpida: ['00FE', '01FE', '02FE', 'FE02', '7F7FFE0000000000', '0000000000FE7F7F', '000000000000FE02', '000000000FE02'],
@@ -478,7 +495,30 @@ export const JEDEV_RAM_manufacturers: { [index: string]: any } = {
   Hexon: ['7F7F7F7F7FDC0000'],
   'High Bridge': ['07E9'],
   Hikvision: ['0B2C'],
-  'Hynix Semiconductor Inc.': ['00AD', '00DA', 'DA00', '6F2B', '80AD', 'AD00', 'ADFF', 'AD01', 'AD80', '000000000000AD80', '00000000000000AD', 'AD0', 'DA0', '0AD8', '009C35230000', '009C2B160000', '0000AD010000', '0000000080AD', '08CD', '2E0400000000', '80AD', 'HYNIX'],
+  'Hynix Semiconductor Inc.': [
+    '00AD',
+    '00DA',
+    'DA00',
+    '6F2B',
+    '80AD',
+    'AD00',
+    'ADFF',
+    'AD01',
+    'AD80',
+    '000000000000AD80',
+    '00000000000000AD',
+    'AD0',
+    'DA0',
+    '0AD8',
+    '009C35230000',
+    '009C2B160000',
+    '0000AD010000',
+    '0000000080AD',
+    '08CD',
+    '2E0400000000',
+    '80AD',
+    'HYNIX'
+  ],
   KANMEIQi: ['0B29'],
   KINGBOX: ['7F7F7F7F51000000'],
   KingFast: ['897A'],
@@ -491,7 +531,29 @@ export const JEDEV_RAM_manufacturers: { [index: string]: any } = {
   MAXSUN: ['89A2'],
   'MCI Computer': ['7F7F640000000000'],
   Melco: ['7F7F7F8300000000'],
-  'Micron Technology Inc.': ['002C', '00C2', '802C', '857F', '878A', '2C00', 'C200', '2CFF', '2C80', '2C0', 'C20', '2C', '08D0', '009C162C0000', 'FFFFFFFFFFFFFF2C', '0000000000002C80', '0000000002C80', '2C080905DF3FF327', '2C1600000000', '00002C0F0000', 'MICRON'],
+  'Micron Technology Inc.': [
+    '002C',
+    '00C2',
+    '802C',
+    '857F',
+    '878A',
+    '2C00',
+    'C200',
+    '2CFF',
+    '2C80',
+    '2C0',
+    'C20',
+    '2C',
+    '08D0',
+    '009C162C0000',
+    'FFFFFFFFFFFFFF2C',
+    '0000000000002C80',
+    '0000000002C80',
+    '2C080905DF3FF327',
+    '2C1600000000',
+    '00002C0F0000',
+    'MICRON'
+  ],
   Mougol: ['4B0', '4B00000000000000'],
   MTASE: ['8AAE'],
   Multilaser: ['08B6'],
@@ -509,7 +571,30 @@ export const JEDEV_RAM_manufacturers: { [index: string]: any } = {
   Qumo: ['02B5'],
   Ramaxel: ['7F7F7F7F43000000', '0443', '04430000802C', '7F7F7F7F7F000000', '000000437F7F7F7F'],
   Reboto: ['0080000080CE'],
-  'Samsung Electronics Inc.': ['EC00', '00CE', '80CE', '00EC', 'CE00', 'CE80', '0CE', 'EC0', 'CE0', '000000000000CE80', 'CE80', 'CE30', '00000000000000CE', 'CE01', '009C360B0000', '0000CE020000', '009C0B160000', '09B0', '090D', '000000000CE80', '7F7F7F7F3B000000', 'SAMSUNG'],
+  'Samsung Electronics Inc.': [
+    'EC00',
+    '00CE',
+    '80CE',
+    '00EC',
+    'CE00',
+    'CE80',
+    '0CE',
+    'EC0',
+    'CE0',
+    '000000000000CE80',
+    'CE80',
+    'CE30',
+    '00000000000000CE',
+    'CE01',
+    '009C360B0000',
+    '0000CE020000',
+    '009C0B160000',
+    '09B0',
+    '090D',
+    '000000000CE80',
+    '7F7F7F7F3B000000',
+    'SAMSUNG'
+  ],
   SanMax: ['86E9'],
   SemsoTai: ['09C8'],
   Sesame: ['0B13'],
@@ -1255,7 +1340,8 @@ const socketTypesByName = {
   LGA1700:
     'i3-12100 i3-12100e i3-12100f i3-12100t i3-12100te i3-1215ul i3-12300 i3-12300t i3-13100 i3-13100e i3-13100f i3-13100t i5-12400 i5-12400f i5-12400t i5-12490f i5-12500 i5-12500t i5-12600 i5-12600k i5-12600kf i5-12600t i5-13400 i5-13400f i5-13400t i5-13500 i5-13500t i5-13600 i5-13600k i5-13600kf i5-13600t i7-12700 i7-12700f i7-12700k i7-12700kf i7-12700t i7-13700 i7-13700f i7-13700k i7-13700kf i7-13700t i9-12900 i9-12900f i9-12900k i9-12900kf i9-12900ks i9-12900t i9-13900 i9-13900f i9-13900k i9-13900kf i9-13900ks i9-13900t i5-14600k i7-14700 i7-14700f i7-14700k i9-14900k',
 
-  LGA2066: 'i5-7640x i7-7800x i7-7820x i7-9800x i9-7900x i9-7920x i9-7940x i9-7960x i9-7980xe i9-9820x i9-9900x i9-9920x i9-9940x i9-9960x i9-9980xe i9-9990xe i9-10900x i9-10920x i9-10940x i9-10980xe w-2223 w-2225 w-2235 w-2245 w-2255 w-2265 w-2275 w-2295',
+  LGA2066:
+    'i5-7640x i7-7800x i7-7820x i7-9800x i9-7900x i9-7920x i9-7940x i9-7960x i9-7980xe i9-9820x i9-9900x i9-9920x i9-9940x i9-9960x i9-9980xe i9-9990xe i9-10900x i9-10920x i9-10940x i9-10980xe w-2223 w-2225 w-2235 w-2245 w-2255 w-2265 w-2275 w-2295',
 
   LGA1366: 'i7-920 i7-930 i7-940 i7-950 i7-960 i7-965 i7-975 i7-970 i7-980 i7-980x i7-990x',
 
@@ -1275,7 +1361,8 @@ const socketTypesByName = {
 
   BGA1284: 'i3-2115c i3-3115c',
 
-  BGA1288: 'i3-330e i3-330m i3-330um i3-350m i3-380um i5-460m i5-470um i5-480m i5-520e i5-520m i5-520um i5-540m i5-540um i5-560m i5-560m i5-580m i7-610e i7-610e i7-620le i7-620le i7-620lm i7-620lm i7-620m i7-620ue i7-620um i7-640lm i7-640m i7-640um i7-660lm i7-660ue i7-660um i7-680um',
+  BGA1288:
+    'i3-330e i3-330m i3-330um i3-350m i3-380um i5-460m i5-470um i5-480m i5-520e i5-520m i5-520um i5-540m i5-540um i5-560m i5-560m i5-580m i7-610e i7-610e i7-620le i7-620le i7-620lm i7-620lm i7-620m i7-620ue i7-620um i7-640lm i7-640m i7-640um i7-660lm i7-660ue i7-660um i7-680um',
 
   BGA1344: 'i5-1030g4 i5-1030g7 i5-1030ng7 i5-1038ng7 i7-1068ng7',
 
@@ -1290,13 +1377,15 @@ const socketTypesByName = {
   BGA1440:
     'i3-6100e i3-6100e i3-6100h i3-6102e i3-6102e i3-7100e i3-7100e i3-7100h i3-7102e i3-7102e i3-8100b i3-8100h i3-9100hl i3-9100hl i5-10200h i5-10300h i5-10400h i5-10500h i5-6300hq i5-6350hq i5-6440eq i5-6440hq i5-6442eq i5-7300hq i5-7440eq i5-7440hq i5-7442eq i5-8300h i5-8400b i5-8400h i5-8500b i5-9300h i5-9400h i7-10750h i7-10850h i7-10870h i7-10875h i7-6700hq i7-6700hq i7-6770hq i7-6820eq i7-6820hk i7-6820hq i7-6822eq i7-6870hq i7-6920hq i7-6970hq i7-7700hq i7-7820eq i7-7820hk i7-7820hq i7-7920hq i7-8700b i7-8750h i7-8850h i7-9750h i7-9750h i7-9750hf i7-9850h i7-9850he i7-9850hl i9-10885h i9-10980hk i9-8950hk i9-9980h i9-9980hk i5-6585r i5-6685r',
 
-  BGA1449: 'i3-1115g4 i3-1115g4e i3-1115g4e i3-1115gre i3-1115gre i3-1125g4 i5-11300h i5-1135g7 i5-1145g7 i5-1145g7e i5-1145gre i7-11370h i7-11375h i7-11390h i7-1165g7 i7-1165g7 i7-1165g7 i7-1185g7 i7-1185g7 i7-1185g7e i7-1185g7e i7-1185gre i7-1185gre i7-1195g7',
+  BGA1449:
+    'i3-1115g4 i3-1115g4e i3-1115g4e i3-1115gre i3-1115gre i3-1125g4 i5-11300h i5-1135g7 i5-1145g7 i5-1145g7e i5-1145gre i7-11370h i7-11375h i7-11390h i7-1165g7 i7-1165g7 i7-1165g7 i7-1185g7 i7-1185g7 i7-1185g7e i7-1185g7e i7-1185gre i7-1185gre i7-1195g7',
 
   BGA1515: 'i5-7y54 i5-7y57 i5-8200y i5-8210y i5-8310y i7-7y75 i7-7y75 i7-7y75 i7-8500y i7-8510y m3-6y30 m3-7y30 m3-7y32 m3-8100y m5-6y54 m5-6y57 m7-6y75',
 
   BGA1526: 'i3-1000g1 i3-1000g4 i3-1005g1 i5-1035g1 i5-1035g4 i5-1035g7 i7-1060g7 i7-1065g7',
 
-  BGA1528: 'i3-10110u i3-8109u i3-8121u i3-8145u i3-8145ue i3-8145ue i5-10210u i5-10310u i5-8257u i5-8259u i5-8265u i5-8269u i5-8279u i5-8365u i5-8365ue i7-10510u i7-10610u i7-10610u i7-10710u i7-10710u i7-10810u i7-10810u i7-8557u i7-8559u i7-8565u i7-8565u i7-8569u i7-8665u i7-8665ue',
+  BGA1528:
+    'i3-10110u i3-8109u i3-8121u i3-8145u i3-8145ue i3-8145ue i5-10210u i5-10310u i5-8257u i5-8259u i5-8265u i5-8269u i5-8279u i5-8365u i5-8365ue i7-10510u i7-10610u i7-10610u i7-10710u i7-10710u i7-10810u i7-10810u i7-8557u i7-8559u i7-8565u i7-8565u i7-8569u i7-8665u i7-8665ue',
 
   BGA1598: 'i3-1110g4 i3-1120g4 i5-1130g7 i5-1140g7 i7-1160g7 i7-1160g7 i7-1180g7 i7-1180g7',
 
@@ -1315,7 +1404,8 @@ const socketTypesByName = {
 
   CSP1016: 'i3-l13g4 i5-l16g7',
 
-  PGA946: 'i3-4000m i3-4100m i3-4110m i5-4200m i5-4210m i5-4300m i5-4310m i5-4330m i5-4340m i7-4600m i7-4610m i7-4700mq i7-4702mq i7-4710mq i7-4712mq i7-4800mq i7-4810mq i7-4900mq i7-4910mq i7-4930mx i7-4940mx',
+  PGA946:
+    'i3-4000m i3-4100m i3-4110m i5-4200m i5-4210m i5-4300m i5-4310m i5-4330m i5-4340m i7-4600m i7-4610m i7-4700mq i7-4702mq i7-4710mq i7-4712mq i7-4800mq i7-4810mq i7-4900mq i7-4910mq i7-4930mx i7-4940mx',
 
   PGA988: 'i3-2330e i3-370m i3-380m i3-390m i5-430m i5-450m i7-620m i7-620m i7-640m i7-720qm i7-740qm i7-820qm i7-840qm i7-920xm i7-940xm',
 
@@ -3163,7 +3253,7 @@ export const getAppleModel = (key: string) => {
   return {
     key: key,
     model: list[0].name,
-    version: list[0].name + ' (' + features.join(', ') + ')'
+    version: `${list[0].name} (${features.join(', ')})`
   };
 };
 
@@ -4331,6 +4421,6 @@ export const bluetoothVendors: { [index: number]: any } = {
 };
 
 export const parseBluetoothVendor = (str: string) => {
-  const id = parseInt(str);
-  !isNaN(id) ? bluetoothVendors[id] || 'Unknown' : null;
+  const id = parseInt(str, 16);
+  return Number.isNaN(id) ? '' : bluetoothVendors[id] || '';
 };

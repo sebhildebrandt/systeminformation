@@ -348,7 +348,7 @@ class PowerShellPool {
 }
 
 // Sysnative: 64-bit reg.exe from a 32-bit node process
-export const REG_EXE = `${WINDIR}\\${process.arch === 'ia32' && Object.prototype.hasOwnProperty.call(process.env, 'PROCESSOR_ARCHITEW6432') ? 'Sysnative' : 'System32'}\\reg.exe`;
+export const REG_EXE = `${WINDIR}\\${process.arch === 'ia32' && Object.hasOwn(process.env, 'PROCESSOR_ARCHITEW6432') ? 'Sysnative' : 'System32'}\\reg.exe`;
 
 export const psArray = (value: any): any[] => (Array.isArray(value) ? value : value == null || value === '' ? [] : [value]);
 
@@ -381,7 +381,7 @@ export const parseWindowsLocationInfo = (value: string) => {
     return '';
   }
   const numbers = text.match(/\d+/g);
-  if (!numbers || numbers.length !== 3) {
+  if (numbers?.length !== 3) {
     return '';
   }
   const [bus, device, fn] = numbers.map((part) => parseInt(part, 10));

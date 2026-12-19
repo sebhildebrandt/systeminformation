@@ -1,12 +1,12 @@
+import { readdir } from 'node:fs/promises';
 import { EOL } from 'node:os';
 import { getValue, nextTick } from '../common';
 import { execOptsLinux } from '../common/const';
-import { readdir } from 'node:fs/promises';
 import { exec } from '../common/exec';
 import { readSysfs } from '../common/files';
 import { audioTypeLabel } from '../common/mappings';
-import type { AudioData, AudioPCI } from '../common/types';
 import { isSafePathSegment } from '../common/security';
+import type { AudioData, AudioPCI } from '../common/types';
 
 const getAudioPci = async () => {
   const result: any = [];
@@ -23,7 +23,7 @@ const getAudioPci = async () => {
       }
     });
     return result;
-  } catch (e) {
+  } catch {
     return result;
   }
 };
@@ -58,7 +58,7 @@ const parseAudioAlsa = (stdout: string): AudioData[] => {
   lines.forEach((line, i) => {
     // ' 1 [Device         ]: USB-Audio - USB Audio Device'
     const card = line.match(/^\s*(\d+)\s+\[(.+?)\s*\]:\s*(.*)$/);
-    if (card && card[3].trim()) {
+    if (card?.[3].trim()) {
       const index = card[1];
       // some drivers (e.g. bcm2835) print an unterminated driver string, gluing the name to it
       const sep = card[3].lastIndexOf(' - ');

@@ -1,6 +1,6 @@
 export const toInt = (value: any) => {
   const result = parseInt(value, 10);
-  if (isNaN(result)) {
+  if (Number.isNaN(result)) {
     return 0;
   }
   return result;
@@ -47,7 +47,7 @@ export const cloneObj = (obj: any) => {
   if (typeof obj === 'object' && obj !== null) {
     try {
       return JSON.parse(JSON.stringify(obj));
-    } catch (e) {
+    } catch {
       return {};
     }
   } else {
@@ -68,7 +68,7 @@ export const unique = (obj: any[]) => {
       str += JSON.stringify(keys[j]);
       str += JSON.stringify(obj[i][keys[j]]);
     }
-    if (!Object.prototype.hasOwnProperty.call(stringify, str)) {
+    if (!Object.hasOwn(stringify, str)) {
       uniques.push(obj[i]);
       stringify[str] = true;
     }

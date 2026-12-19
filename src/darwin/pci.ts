@@ -1,8 +1,8 @@
-import { plistParser } from '../common/darwin';
 import { cloneObj, nextTick } from '../common';
-import { exec } from '../common/exec';
-import { PciData } from '../common/types';
+import { plistParser } from '../common/darwin';
 import { initPciData } from '../common/defaults';
+import { exec } from '../common/exec';
+import type { PciData } from '../common/types';
 
 const hexId = (value: string): string => (value || '').replace(/^0x/i, '').toLowerCase();
 

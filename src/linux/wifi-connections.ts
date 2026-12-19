@@ -82,7 +82,7 @@ const nmiDeviceLinux = async (networkInterface: string) => {
       uuid: uuid !== '--' ? uuid : null,
       ssid: ssid !== '--' ? ssid : null
     };
-  } catch (e) {
+  } catch {
     return {};
   }
 };
@@ -108,7 +108,7 @@ const nmiConnectionLinux = async (uuid: string) => {
       security: getValue(lines, '802-11-wireless-security.key-mgmt'),
       bssid: bssid !== '--' ? bssid : null
     };
-  } catch (e) {
+  } catch {
     return {};
   }
 };
@@ -131,7 +131,7 @@ const wpaConnectionLinux = async (networkInterface: string) => {
       channel: wifiChannelFromFrequencies(freq),
       bssid: getValue(lines, 'bssid', '=').toLowerCase()
     };
-  } catch (e) {
+  } catch {
     return {};
   }
 };
@@ -142,7 +142,7 @@ const getWifiNetworkListNmi = async () => {
     const { stdout } = await exec('nmcli -t -m multiline --fields active,ssid,bssid,mode,chan,freq,signal,security,wpa-flags,rsn-flags device wifi list 2>/dev/null', execOptsLinux);
     const parts = stdout.toString().split('ACTIVE:').splice(1);
     parts.forEach((part: string) => {
-      part = 'ACTIVE:' + part;
+      part = `ACTIVE:${part}`;
       const lines = part.split(EOL);
       const channel = getValue(lines, 'CHAN');
       const frequency = getValue(lines, 'FREQ').toLowerCase().replace('mhz', '').trim();
@@ -164,7 +164,7 @@ const getWifiNetworkListNmi = async () => {
       });
     });
     return result;
-  } catch (e) {
+  } catch {
     return [];
   }
 };
@@ -200,11 +200,11 @@ export const wifiConnections = async () => {
     const network = networkList.filter((nw) => nw.ssid === ssid);
     const channel = network?.length && network[0].channel ? network[0].channel : wpaDetails.channel || null;
     const bssid = network?.length && network[0].bssid ? network[0].bssid : wpaDetails.bssid || null;
-    const signalLevel = network && network.length && network[0].signalLevel ? network[0].signalLevel : 0;
+    const signalLevel = network?.length && network[0].signalLevel ? network[0].signalLevel : 0;
     if (ssid && bssid) {
       const rates = await linkRatesLinux(networkInterface);
       result.push({
-        id: '' + interfaceDetail.id,
+        id: `${interfaceDetail.id}`,
         networkInterface: interfaceDetail.networkInterface,
         model: nmiDetails.product || null,
         ssid,

@@ -16,7 +16,7 @@ export const mem = async () => {
     const free = parseInt(getValue(lines, 'vm.stats.vm.v_free_count'), 10) * pagesize;
     const buffcache = inactive + cache;
     let total = parseInt(getValue(lines, 'hw.realmem'), 10);
-    if (isNaN(total)) {
+    if (Number.isNaN(total)) {
       total = parseInt(getValue(lines, 'hw.physmem'), 10);
     }
     // the zfs ARC is wired memory the page counters report as used, but it is released on

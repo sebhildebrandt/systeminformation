@@ -1,5 +1,5 @@
 import { cloneObj } from './common';
-import { LINUX, WINDOWS, DARWIN, FREEBSD, NETBSD, SUNOS, ANDROID, OPENBSD } from './common/const';
+import { ANDROID, DARWIN, FREEBSD, LINUX, NETBSD, OPENBSD, SUNOS, WINDOWS } from './common/const';
 import type { ProcessesData } from './common/types';
 
 export const processes = async (): Promise<ProcessesData> => {

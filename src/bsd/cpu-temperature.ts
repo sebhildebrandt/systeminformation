@@ -1,6 +1,6 @@
 import { cloneObj, nextTick } from '../common';
-import { exec } from '../common/exec';
 import { initCpuTemperature } from '../common/defaults';
+import { exec } from '../common/exec';
 
 export const cpuTemperature = async () => {
   await nextTick();

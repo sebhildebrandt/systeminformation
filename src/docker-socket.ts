@@ -26,7 +26,7 @@ export class DockerSocket {
         });
 
         socket.on('connect', () => {
-          socket.write(`GET ${endpoint}${args.length > 0 ? '?' + args.map(([name, value]) => `${name}=${value}`).join('&') : ''} HTTP/1.0\r\n\r\n`);
+          socket.write(`GET ${endpoint}${args.length > 0 ? `?${args.map(([name, value]) => `${name}=${value}`).join('&')}` : ''} HTTP/1.0\r\n\r\n`);
         });
 
         socket.on('data', (data) => {

@@ -1,8 +1,8 @@
-import { exec } from '../common/exec';
-import { toInt, getValue, nextTick } from '../common';
-import { WifiInterfaceData } from '../common/types';
-import { sanitizeShellString } from '../common/security';
+import { getValue, nextTick, toInt } from '../common';
 import { execOptsLinux } from '../common/const';
+import { exec } from '../common/exec';
+import { sanitizeShellString } from '../common/security';
+import type { WifiInterfaceData } from '../common/types';
 
 type interfaceList = {
   id: number;
@@ -33,7 +33,7 @@ const interfaceListLinux = async () => {
       });
     });
     return result;
-  } catch (e) {
+  } catch {
     try {
       const { stdout } = await exec('nmcli -t -f general,wifi-properties,wired-properties,interface-flags,capabilities,nsp device show 2>/dev/null', execOptsLinux);
       const parts = stdout.split('\nGENERAL.DEVICE:');
@@ -55,7 +55,7 @@ const interfaceListLinux = async () => {
         }
       });
       return result;
-    } catch (e) {
+    } catch {
       return [];
     }
   }
@@ -75,7 +75,7 @@ const nmiDeviceLinux = async (networkInterface: string) => {
       mac: getValue(lines, 'GENERAL.HWADDR').toLowerCase(),
       ssid: ssid !== '--' ? ssid : null
     };
-  } catch (e) {
+  } catch {
     return {};
   }
 };
@@ -88,7 +88,7 @@ export const wifiInterfaces = async () => {
     const networkInterface = sanitizeShellString(interfaceDetail.networkInterface, true);
     const nmiDetails = await nmiDeviceLinux(networkInterface);
     result.push({
-      id: '' + interfaceDetail.id,
+      id: `${interfaceDetail.id}`,
       networkInterface: interfaceDetail.networkInterface,
       model: nmiDetails.product ? nmiDetails.product : null,
       vendor: nmiDetails.vendor ? nmiDetails.vendor : null,

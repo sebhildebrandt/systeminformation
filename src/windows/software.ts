@@ -3,7 +3,7 @@ import type { SoftwareData } from '../common/types';
 import { ps, psArray } from '../common/windows';
 
 const parseInstallDate = (value: string): Date | null => {
-  const match = ('' + (value || '')).trim().match(/^(\d{4})(\d{2})(\d{2})$/);
+  const match = `${value || ''}`.trim().match(/^(\d{4})(\d{2})(\d{2})$/);
   if (!match) {
     return null;
   }
@@ -15,19 +15,19 @@ const parseSoftware = (entries: any[]): SoftwareData[] => {
   const result: SoftwareData[] = [];
   const seen = new Set<string>();
   entries.forEach((data: any) => {
-    const name = ('' + (data.DisplayName || '')).trim();
+    const name = `${data.DisplayName || ''}`.trim();
     if (!name) {
       return;
     }
-    const version = ('' + (data.DisplayVersion || '')).trim();
+    const version = `${data.DisplayVersion || ''}`.trim();
     const key = `${name}|${version}`;
     if (seen.has(key)) {
       return;
     }
     seen.add(key);
-    const publisher = ('' + (data.Publisher || '')).trim();
+    const publisher = `${data.Publisher || ''}`.trim();
     // WOW6432Node holds 32-bit apps on 64-bit Windows
-    const wow = ('' + (data.PSPath || '')).toLowerCase().includes('wow6432node');
+    const wow = `${data.PSPath || ''}`.toLowerCase().includes('wow6432node');
     result.push({
       name,
       description: '',
@@ -35,7 +35,7 @@ const parseSoftware = (entries: any[]): SoftwareData[] => {
       installDate: parseInstallDate(data.InstallDate),
       architecture: wow ? 'x86' : '',
       source: 'registry',
-      path: ('' + (data.InstallLocation || '')).trim(),
+      path: `${data.InstallLocation || ''}`.trim(),
       signedBy: publisher ? [publisher] : []
     });
   });

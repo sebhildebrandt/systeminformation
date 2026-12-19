@@ -30,7 +30,7 @@ export const diskLayout = async (): Promise<DiskLayoutData[]> => {
     // Serial ATA Drives
     if (diskSATA?.length) {
       diskSATA.forEach((controller: any) => {
-        if (controller?._items && controller._items.length) {
+        if (controller?._items?.length) {
           // const mediumType = util.getValue(lines, 'Medium Type', ':', true).trim();
           // mediumType.startsWith('Solid') ? 'SSD' : 'HD',
           const deviceType = controller._names && controller._names.tolower().indexOf('ssd') >= 0 ? 'SSD' : 'HD'; // based on controller type
@@ -50,7 +50,7 @@ export const diskLayout = async (): Promise<DiskLayoutData[]> => {
               sectorsPerTrack: null,
               firmwareRevision: disk.device_revision || '',
               serialNum: disk.device_serial || '',
-              interfaceType: 'PCIe ' + (disk.spnvme_linkwidth || ''), // util.getValue(lines, 'InterfaceType', ':', true).trim(),
+              interfaceType: `PCIe ${disk.spnvme_linkwidth || ''}`, // util.getValue(lines, 'InterfaceType', ':', true).trim(),
               smartStatus: disk.smart_status === 'verified' ? 'OK' : disk.smart_status || 'unknown',
               temperature: null,
               bsdName: disk.bsd_name
@@ -63,7 +63,7 @@ export const diskLayout = async (): Promise<DiskLayoutData[]> => {
     // NVME Drives
     if (diskNVME?.length) {
       diskNVME.forEach((controller: any) => {
-        if (controller?._items && controller._items.length) {
+        if (controller?._items?.length) {
           controller._items.forEach((disk: any) => {
             result.push({
               device: disk.bsd_name,
@@ -80,7 +80,7 @@ export const diskLayout = async (): Promise<DiskLayoutData[]> => {
               sectorsPerTrack: null,
               firmwareRevision: disk.device_revision || '',
               serialNum: disk.device_serial || '',
-              interfaceType: 'PCIe ' + (disk.spnvme_linkwidth || ''),
+              interfaceType: `PCIe ${disk.spnvme_linkwidth || ''}`,
               smartStatus: disk.smart_status === 'verified' ? 'OK' : disk.smart_status || 'unknown',
               temperature: null,
               bsdName: disk.bsd_name
@@ -93,9 +93,9 @@ export const diskLayout = async (): Promise<DiskLayoutData[]> => {
     // USB Drives
     if (diskUSB?.length) {
       diskUSB.forEach((controller: any) => {
-        if (controller?._items && controller._items.length) {
+        if (controller?._items?.length) {
           controller._items.forEach((disk: any) => {
-            if (disk.Media?.length && disk.Media[0] && disk.Media[0].size_in_bytes && disk.Media[0].bsd_name) {
+            if (disk.Media?.length && disk.Media[0]?.size_in_bytes && disk.Media[0].bsd_name) {
               const media = disk.Media[0];
               result.push({
                 device: media.bsd_name,
@@ -120,7 +120,7 @@ export const diskLayout = async (): Promise<DiskLayoutData[]> => {
               addSmartCmds(media.bsd_name);
             } else if (disk?._items.length) {
               disk._items.forEach((subdisk: any) => {
-                if (subdisk.Media && subdisk.Media?.length && subdisk.Media[0] && subdisk.Media[0].size_in_bytes && subdisk.Media[0].bsd_name) {
+                if (subdisk.Media?.length && subdisk.Media[0]?.size_in_bytes && subdisk.Media[0].bsd_name) {
                   const media = subdisk.Media[0];
                   result.push({
                     device: media.bsd_name,
@@ -198,7 +198,7 @@ export const diskLayout = async (): Promise<DiskLayoutData[]> => {
         for (let i = 0; i < result.length; i++) {
           if (result[i].bsdName === bsdName) {
             result[i].smartStatus = disk.smart_status.passed ? 'Ok' : disk.smart_status.passed === false ? 'Predicted Failure' : 'unknown';
-            if (disk.temperature && disk.temperature.current) {
+            if (disk.temperature?.current) {
               result[i].temperature = disk.temperature.current;
             }
             result[i].smartData = disk;
@@ -208,7 +208,7 @@ export const diskLayout = async (): Promise<DiskLayoutData[]> => {
       cmd = '';
     } catch {}
     if (cmd) {
-      cmd = cmd + 'printf "\n"';
+      cmd = `${cmd}printf "\n"`;
       try {
         ({ stdout } = await exec(cmd, { maxBuffer: MAX_BUFFER_SIZE }));
         const lines = stdout.split('\n');
