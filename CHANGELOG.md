@@ -91,6 +91,7 @@ For major (breaking) changes - **version 4, 3 and 2** - see end of page.
 
 | Version | Date       | Comment                                                                                             |
 | ------- | ---------- | --------------------------------------------------------------------------------------------------- |
+| 5.33.36 | 2026-12-19 | `system()` fixed and added Apple model detection (macOS)                                      |
 | 5.33.35 | 2026-12-18 | `processLoad()`, `services()`, `processes()` fixed parsing of process names containing `)` (linux), `versions()` fixed hang on `systemOpenssl`, added command timeouts |
 | 5.33.34 | 2026-12-11 | `cpu()` fixed socket detection (windows)                                                            |
 | 5.33.33 | 2026-12-09 | `powerShell` support ConstrainedLanguage (windows), `osInfo()` detect Omarchy (linux)               |
