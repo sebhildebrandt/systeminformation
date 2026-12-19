@@ -15,7 +15,7 @@ const parseBluetoothObjects = (bluetoothObject: any, macAddr2: string | null): B
   return {
     device: deviceId(bluetoothObject.device_productID || ''),
     name: bluetoothObject.device_name || '',
-    manufacturer: bluetoothObject.device_manufacturer || parseBluetoothVendor(bluetoothObject.device_vendorID) || bluetoothManufacturer(bluetoothObject.device_name || '') || '',
+    manufacturer: bluetoothObject.device_manufacturer || bluetoothManufacturer(bluetoothObject.device_name || '') || parseBluetoothVendor(bluetoothObject.device_vendorID) || '',
     macDevice: (bluetoothObject.device_addr || bluetoothObject.device_address || '').toLowerCase().replace(/-/g, ':'),
     macHost: macAddr2,
     batteryPercent: bluetoothObject.device_batteryPercent || null,

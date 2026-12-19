@@ -118,27 +118,22 @@ export const bluetoothTypeLabel = (str: string) => {
   }
 };
 
+// device names are user-defined - only well-known brands / product names, never a guess
+const BLUETOOTH_BRANDS: [RegExp, string][] = [
+  [/apple|ipad|iphone|imac|macbook|mac\s(mini|studio|pro)|magic\s(mouse|trackpad|keyboard)|airpods|homepod/, 'Apple'],
+  [/logitech|\blogi\b|\bmx\s(master|anywhere|keys|ergo|mechanical|vertical)/, 'Logitech'],
+  [/\bbose\b/, 'Bose'],
+  [/\bsony\b/, 'Sony'],
+  [/\bjabra\b/, 'Jabra'],
+  [/sennheiser/, 'Sennheiser'],
+  [/keychron/, 'Keychron'],
+  [/microsoft/, 'Microsoft'],
+  [/samsung|galaxy\sbuds/, 'Samsung']
+];
+
 export const bluetoothManufacturer = (str: string) => {
-  const defaultValue = str.split(' ')[0];
-  str = str.toLowerCase();
-  switch (true) {
-    case str.indexOf('apple') >= 0:
-      return 'Apple';
-    case str.indexOf('ipad') >= 0:
-      return 'Apple';
-    case str.indexOf('imac') >= 0:
-      return 'Apple';
-    case str.indexOf('iphone') >= 0:
-      return 'Apple';
-    case str.indexOf('magic mouse') >= 0:
-      return 'Apple';
-    case str.indexOf('magic trackpad') >= 0:
-      return 'Apple';
-    case str.indexOf('macbook') >= 0:
-      return 'Apple';
-    default:
-      return defaultValue;
-  }
+  const name = str.toLowerCase();
+  return BLUETOOTH_BRANDS.find(([pattern]) => pattern.test(name))?.[1] || '';
 };
 
 export const manufacturedApple = (str: string) => {
@@ -4420,7 +4415,19 @@ export const bluetoothVendors: { [index: number]: any } = {
   65535: 'SPECIAL USE/DEFAULT'
 };
 
+// macOS reports either a Bluetooth SIG company id or a USB vendor id (HID devices) without telling which -
+// common USB vendor ids win, as the same numbers belong to unrelated companies in the SIG list
+const USB_VENDORS: { [index: string]: string } = {
+  '046d': 'Logitech',
+  '045e': 'Microsoft',
+  '05ac': 'Apple',
+  '3434': 'Keychron',
+  '054c': 'Sony',
+  '057e': 'Nintendo',
+  '1532': 'Razer'
+};
+
 export const parseBluetoothVendor = (str: string) => {
   const id = parseInt(str, 16);
-  return Number.isNaN(id) ? '' : bluetoothVendors[id] || '';
+  return Number.isNaN(id) ? '' : USB_VENDORS[id.toString(16).padStart(4, '0')] || bluetoothVendors[id] || '';
 };
