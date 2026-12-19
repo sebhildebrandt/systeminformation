@@ -40,6 +40,7 @@
       title: 'OS & Software',
       items: [
         ['os', 'OS', 'fa-solid fa-terminal'],
+        ['platformsecurity', 'Platform Security', 'fa-solid fa-lock'],
         ['processes', 'Processes / Services', 'fa-solid fa-list-check'],
         ['software', 'Software', 'fa-solid fa-box-open'],
         ['docker', 'Docker', 'fa-brands fa-docker'],

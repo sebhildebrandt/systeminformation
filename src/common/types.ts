@@ -507,16 +507,6 @@ export type MemLayoutData = {
   voltageMax: number | null;
 };
 
-// systemwide mandatory access control / system integrity enforcement. linux is covered by
-// SELinux or AppArmor, macOS by System Integrity Protection - windows, BSD and SunOS have no
-// comparable, queryable equivalent and stay empty
-export type OsSecurityData = {
-  module: string;
-  enabled: boolean;
-  mode: string;
-  policy: string;
-};
-
 export type OsData = {
   platform: string;
   distro: string;
@@ -537,7 +527,6 @@ export type OsData = {
   displayServer: string;
   awake: boolean;
   hwAcceleration: string[];
-  security: OsSecurityData;
   hypervizor?: boolean;
   remoteSession?: boolean;
   hypervisor?: boolean;
@@ -636,13 +625,6 @@ export type SystemData = {
   raspberry?: RaspberryRevisionData;
 };
 
-export type BiosIBridgeData = {
-  modelName: string;
-  build: string;
-  bootUuid: string;
-  secureBoot: string;
-};
-
 export type BiosData = {
   vendor: string;
   version: string;
@@ -651,7 +633,46 @@ export type BiosData = {
   serial?: string;
   language?: string;
   features?: string[];
-  iBridge?: BiosIBridgeData;
+};
+
+export type PlatformSecureBootLevel = 'full' | 'medium' | 'reduced' | 'permissive' | 'none' | '';
+
+export type PlatformSecureBootData = {
+  enabled: boolean | null;
+  level: PlatformSecureBootLevel;
+  setupMode: boolean | null;
+  ca2023: boolean | null;
+};
+
+export type PlatformSecurityChipData = {
+  type: 'tpm' | 'apple-t1' | 'apple-t2' | 'apple-silicon' | '';
+  vendor: string;
+  model: string;
+  specVersion: string;
+  firmwareVersion: string;
+};
+
+export type PlatformAccessControlData = {
+  module: string;
+  enabled: boolean;
+  mode: string;
+  policy: string;
+};
+
+export type PlatformOsSecurityData = {
+  accessControl: PlatformAccessControlData;
+  sip: boolean | null;
+  ssv: boolean | null;
+  vbs: boolean | null;
+  hvci: boolean | null;
+  lockdown: 'none' | 'integrity' | 'confidentiality' | '';
+};
+
+export type PlatformSecurityData = {
+  secureBoot: PlatformSecureBootData;
+  securityChip: PlatformSecurityChipData;
+  dmaProtection: boolean | null;
+  os: PlatformOsSecurityData;
 };
 
 export type BaseboardData = {

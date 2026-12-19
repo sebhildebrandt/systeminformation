@@ -32,7 +32,8 @@ export const getStaticData = async () => {
     thunderbolt,
     npu,
     wifiInterfaces,
-    software
+    software,
+    platformSecurity
   ] = await Promise.all([
     si.version(),
     si.system(),
@@ -61,7 +62,8 @@ export const getStaticData = async () => {
     si.thunderbolt(),
     si.npu(),
     si.wifiInterfaces(),
-    si.software()
+    si.software(),
+    si.platformSecurity()
   ]);
   return {
     version,
@@ -90,7 +92,8 @@ export const getStaticData = async () => {
     thunderbolt,
     npu,
     wifiInterfaces,
-    software
+    software,
+    platformSecurity
   };
 };
 

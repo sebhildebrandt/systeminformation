@@ -24,6 +24,7 @@ import type {
   NpuData,
   OsData,
   PciData,
+  PlatformSecurityData,
   ProcessesData,
   SerialPortData,
   SystemData,
@@ -177,13 +178,7 @@ export const initOsInfo = async (): Promise<OsData> => {
     lastUpdate: null,
     displayServer: '',
     awake: true,
-    hwAcceleration: await hwAcceleration(),
-    security: {
-      module: '',
-      enabled: false,
-      mode: '',
-      policy: ''
-    }
+    hwAcceleration: await hwAcceleration()
   };
 };
 
@@ -219,6 +214,20 @@ export const initBios: BiosData = {
   version: '',
   releaseDate: '',
   revision: ''
+};
+
+export const initPlatformSecurity: PlatformSecurityData = {
+  secureBoot: { enabled: null, level: '', setupMode: null, ca2023: null },
+  securityChip: { type: '', vendor: '', model: '', specVersion: '', firmwareVersion: '' },
+  dmaProtection: null,
+  os: {
+    accessControl: { module: '', enabled: false, mode: '', policy: '' },
+    sip: null,
+    ssv: null,
+    vbs: null,
+    hvci: null,
+    lockdown: ''
+  }
 };
 
 export const initSystem: SystemData = {

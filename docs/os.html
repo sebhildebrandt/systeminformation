@@ -267,15 +267,6 @@
                   <td class="os-cell" data-os="S"></td>
                   <td>available compute layers (see notes)</td>
                 </tr>
-                <tr>
-                  <td>security</td>
-                  <td class="os-cell" data-os="L">X</td>
-                  <td class="os-cell" data-os="B"></td>
-                  <td class="os-cell" data-os="M">X</td>
-                  <td class="os-cell" data-os="W"></td>
-                  <td class="os-cell" data-os="S"></td>
-                  <td>mandatory access control / system integrity (see notes)</td>
-                </tr>
               </tbody>
             </table>
           </div>
@@ -305,8 +296,7 @@ console.log(data);</code></pre>
   lastUpdate: '2026-07-09T22:44:10.000Z',
   displayServer: 'quartz',
   awake: true,
-  hwAcceleration: [ 'metal', 'opencl' ],
-  security: { module: 'sip', enabled: true, mode: 'enforcing', policy: '' }
+  hwAcceleration: [ 'metal', 'opencl' ]
 }</pre>
             </div>
           </details>
@@ -1179,38 +1169,6 @@ console.log(data);</code></pre>
           is <code>false</code>, so you can postpone work until the system is fully awake again. It is derived from the current system power capabilities (<code>pmset -g systemstate</code>).
         </p>
         <p>On Windows <code>awake</code> is always <code>true</code>: classic sleep (S3) freezes all processes, and Modern Standby (S0 low power idle) cannot be reliably detected from user space.</p>
-        <h3>Mandatory access control / system integrity</h3>
-        <p>
-          <code>osInfo().security</code>
-          describes the systemwide access policy the kernel enforces on top of the classic file permissions - the thing you need to know about before your app writes outside its own directories or
-          loads kernel extensions:
-        </p>
-        <ul>
-          <li><code>module</code>: <code>selinux</code>, <code>apparmor</code>, <code>sip</code> or <code>''</code> when the platform has none</li>
-          <li><code>enabled</code>: the module is active and enforcing or complaining - <code>false</code> also when it is installed but switched off</li>
-          <li>
-            <code>mode</code>: <code>enforcing</code> or <code>permissive</code> (SELinux), <code>enforce</code> or <code>complain</code> (AppArmor), <code>enforcing</code>, <code>custom</code> or
-            <code>disabled</code> (SIP)
-          </li>
-          <li><code>policy</code>: the loaded SELinux policy, e.g. <code>targeted</code> or <code>mls</code> - empty for AppArmor and SIP</li>
-        </ul>
-        <p>
-          <strong>Linux</strong>
-          is read from sysfs (<code>/sys/fs/selinux/enforce</code>, <code>/sys/module/apparmor/parameters/*</code>) and <code>/etc/selinux/config</code> - no
-          <code>sestatus</code>
-          / <code>aa-status</code> binary and no root privileges required. SELinux and AppArmor exclude each other in practice; if a distribution ships SELinux but it is not active, you get
-          <code>module: 'selinux'</code>
-          with <code>enabled: false</code>, the same distinction <code>sestatus</code> makes.
-        </p>
-        <p>
-          <strong>macOS</strong>
-          has no SELinux style policy. The closest equivalent is System Integrity Protection, a kernel enforced restriction that can only be turned off from recoveryOS (<code>csrutil status</code>).
-          <code>mode: 'custom'</code> means individual protections were disabled - SIP is then neither fully on nor fully off.
-        </p>
-        <p>
-          <strong>Windows, BSD and SunOS</strong> have no comparable, queryable mechanism, so <code>module</code> stays empty there. Windows features like Secure Boot, Defender or BitLocker are a
-          different concept and are not reported here.
-        </p>
       </main>
       <aside class="toc" id="toc" aria-label="On this page"></aside>
     </div>

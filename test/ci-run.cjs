@@ -40,6 +40,7 @@ function buildTests(si) {
     system: () => si.system(),
     baseboard: () => si.baseboard(),
     bios: () => si.bios(),
+    platformSecurity: () => si.platformSecurity(),
     chassis: () => si.chassis(),
     time: () => si.time(),
     users: () => si.users(),

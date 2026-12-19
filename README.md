@@ -54,6 +54,7 @@ in a browser.
 - `networkRoutes()` - network routing table
 - `diskSpeed()` - disk speed test (sequential write / read throughput)
 - `inetSpeed()` - internet speed test (download / upload throughput)
+- `platformSecurity()` - secure boot, security chip (TPM / Apple), system integrity
 
 ### Extended Windows support
 
@@ -188,7 +189,7 @@ implementations can be tree-shaken away.
 
 - complete rewrite in TypeScript with typed declarations for every function
 - modular imports: load the whole library, a single operating system, or a single function
-- new functions: `camera()`, `keyboard()`, `mouse()`, `thunderbolt()`, `pci()`, `npu()`, `software()`, `npm()`, `fans()`, `serialPorts()`, `networkRoutes()`, `diskSpeed()`, `inetSpeed()`
+- new functions: `camera()`, `keyboard()`, `mouse()`, `thunderbolt()`, `pci()`, `npu()`, `software()`, `npm()`, `fans()`, `serialPorts()`, `networkRoutes()`, `diskSpeed()`, `inetSpeed()`, `platformSecurity()`
 - extended Windows support: `disksIO()`, `fsStats()`, `fsOpenFiles()`, `thunderbolt()`
 - `time()` and `version()` are now asynchronous - all functions are async (async/await preferred, promises as alternative)
 - callbacks are no longer supported
@@ -258,7 +259,6 @@ Full function reference with examples can be found at [https://systeminformation
 |                | releaseDate   | X     | X   |     | X   |     | release date                                                                         |
 |                | revision      | X     | X   |     | X   |     | revision                                                                             |
 |                | serial        | X     |     |     | X   |     | serial                                                                               |
-|                | iBridge       |       |     | X   |     |     | optional Apple iBridge / security chip data (modelName, build, bootUuid, secureBoot) |
 | si.baseboard() | {...}         | X     | X   | X   | X   |     | baseboard information                                                                |
 |                | manufacturer  | X     | X   | X   | X   |     | e.g. 'ASUS'                                                                          |
 |                | model         | X     | X   | X   | X   |     | model / product name                                                                 |
@@ -469,7 +469,6 @@ On Linux, `si.gpu()` also covers the integrated GPU of NVIDIA Tegra / Jetson boa
 |                   | remoteSession    |       |     |     | X   |     | runs in remote session (win only)                                                                                                                  |
 |                   | installDate      | X     |     | X   | X   |     | OS installation date (Date object or null)                                                                                                         |
 |                   | displayServer    | X     | X   | X   | X   | X   | display server e.g. wayland, x11, quartz, dwm, surfaceflinger or '' (headless)                                                                     |
-|                   | security         | X     |     | X   |     |     | mandatory access control / system integrity (module, enabled, mode, policy)                                                                        |
 | si.uuid()         | {...}            | X     | X   | X   | X   | X   | object of several UUIDs                                                                                                                            |
 |                   | os               | X     | X   | X   | X   |     | os specific UUID                                                                                                                                   |
 |                   | hardware         | X     | X   | X   | X   |     | hardware specific UUID                                                                                                                             |
@@ -495,6 +494,26 @@ On Linux, `si.gpu()` also covers the integrated GPU of NVIDIA Tegra / Jetson boa
 | si.npm()          | [{...}]          | X     | X   | X   | X   | X   | globally installed npm packages                                                                                                                    |
 |                   | [0].name         | X     | X   | X   | X   | X   | package name                                                                                                                                       |
 |                   | [0].version      | X     | X   | X   | X   | X   | package version                                                                                                                                    |
+
+| Function              | Result object                | Linux | BSD | Mac | Win | Sun | Comments                                                 |
+| --------------------- | ---------------------------- | ----- | --- | --- | --- | --- | -------------------------------------------------------- |
+| si.platformSecurity() | {...}                        | X     |     | X   | X   |     | platform security information                            |
+|                       | secureBoot.enabled           | X     |     | X   | X   |     | secure boot active (null = unknown)                      |
+|                       | secureBoot.level             | X     |     | X   | X   |     | 'full', 'medium', 'reduced', 'permissive', 'none' or ''  |
+|                       | secureBoot.setupMode         | X     |     |     |     |     | UEFI setup mode (null = unknown)                         |
+|                       | secureBoot.ca2023            | X     |     |     | X   |     | Microsoft 2023 certificates in db (null = unknown)       |
+|                       | securityChip.type            | X     |     | X   | X   |     | 'tpm', 'apple-t1', 'apple-t2', 'apple-silicon' or ''     |
+|                       | securityChip.vendor          | X     |     | X   | X   |     | TPM manufacturer ID e.g. 'INTC', 'IFX' or 'Apple'        |
+|                       | securityChip.model           |       |     | X   |     |     | e.g. 'Apple T2 Security Chip', 'Apple M5 Max'            |
+|                       | securityChip.specVersion     | X     |     |     | X   |     | TPM spec version '2.0' or '1.2'                          |
+|                       | securityChip.firmwareVersion | X     |     | X   | X   |     | TPM / security chip firmware version                     |
+|                       | dmaProtection                | X     |     | X   | X   |     | DMA protection by IOMMU active (null = unknown)          |
+|                       | os.accessControl             | X     |     |     |     |     | mandatory access control (module, enabled, mode, policy) |
+|                       | os.sip                       |       |     | X   |     |     | SIP fully enabled (custom = false, null = unknown)       |
+|                       | os.ssv                       |       |     | X   |     |     | Signed System Volume (null = unknown)                    |
+|                       | os.vbs                       |       |     |     | X   |     | Virtualization-based Security running (null = unknown)   |
+|                       | os.hvci                      |       |     |     | X   |     | memory integrity (HVCI) running (null = unknown)         |
+|                       | os.lockdown                  | X     |     |     |     |     | kernel lockdown 'none', 'integrity', 'confidentiality'   |
 
 #### 8. Current Load, Processes & Services
 

@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Platform Security · systeminformation v6</title>
+    <meta name="description" content="In this section you will learn how to get security relevant information of the platform: secure boot, security chip (TPM / Apple), system integrity and access control:" />
+    <link rel="icon" href="favicon.ico" sizes="any" />
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+    <link rel="preload" href="assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css"
+      integrity="sha384-qrALq7+6jBOZIQsNnT6xGkMDru64qD6uTlDra39xrt2SoXl4pO3FX6Roz/RpR/BS"
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    />
+    <link rel="stylesheet" href="assets/site.css" />
+    <script src="assets/theme-init.js"></script>
+    <script
+      src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"
+      integrity="sha384-RH2xi4eIQ/gjtbs9fUXM68sLSi99C7ZWBRX1vDrVv6GQXRibxXLbwO2NGZB74MbU"
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+      defer
+    ></script>
+    <script src="assets/search-index.js" defer></script>
+    <script src="assets/site.js" defer></script>
+  </head>
+    <body data-page="platformsecurity">
+    <header class="topbar" id="topbar"></header>
+    <div class="shell">
+      <nav class="sidebar" id="sidebar" aria-label="Documentation"></nav>
+      <main class="doc" id="main">
+        <h1>Platform Security</h1>
+        <p>In this section you will learn how to get security relevant information of the platform: secure boot, security chip (TPM / Apple), system integrity and access control:</p>
+        <p>For function reference and examples we assume, that we imported <code>systeminformation</code> as follows:</p>
+        <pre><code class="language-js">import si from 'systeminformation';</code></pre>
+        <h2>Platform Security</h2>
+        <p>All functions in this section return a promise.</p>
+
+        <section class="fn" id="platformSecurity">
+          <h3><code>si.platformSecurity()</code> <span class="badge badge-new">New in v6</span></h3>
+          <p class="fn-desc">security state of firmware, security chip and operating system</p>
+          <div class="fn-meta">
+            <span class="fn-returns">Returns <code>Promise&lt;object&gt;</code></span>
+            <ul class="os-list" aria-label="Supported platforms">
+              <li>Linux</li>
+              <li>macOS</li>
+              <li>Windows</li>
+            </ul>
+          </div>
+          <div class="table-wrap">
+            <table class="fields">
+              <thead>
+                <tr>
+                  <th scope="col">Field</th>
+                  <th scope="col" class="os-cell"><abbr title="Linux">L</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="BSD">B</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="macOS">M</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="Windows">W</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="SunOS">S</abbr></th>
+                  <th scope="col">Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>secureBoot</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>secure boot state</td>
+                </tr>
+                <tr>
+                  <td>secureBoot.enabled</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>secure boot active (<code>null</code> = unknown)</td>
+                </tr>
+                <tr>
+                  <td>secureBoot.level</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td><code>full</code>, <code>medium</code>, <code>reduced</code>, <code>permissive</code>, <code>none</code> or <code>''</code> (see notes)</td>
+                </tr>
+                <tr>
+                  <td>secureBoot.setupMode</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W"></td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>UEFI setup mode - no platform key enrolled (<code>null</code> = unknown)</td>
+                </tr>
+                <tr>
+                  <td>secureBoot.ca2023</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>Microsoft 2023 secure boot certificates in db (<code>null</code> = unknown, see notes)</td>
+                </tr>
+                <tr>
+                  <td>securityChip</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>security chip (TPM / Apple T1, T2, Apple Silicon)</td>
+                </tr>
+                <tr>
+                  <td>securityChip.type</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td><code>tpm</code>, <code>apple-t1</code>, <code>apple-t2</code>, <code>apple-silicon</code> or <code>''</code></td>
+                </tr>
+                <tr>
+                  <td>securityChip.vendor</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>TPM manufacturer ID e.g. <code>INTC</code>, <code>AMD</code>, <code>IFX</code>, <code>MSFT</code> or <code>Apple</code></td>
+                </tr>
+                <tr>
+                  <td>securityChip.model</td>
+                  <td class="os-cell" data-os="L"></td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W"></td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>e.g. <code>Apple T2 Security Chip</code>, <code>Apple M5 Max</code></td>
+                </tr>
+                <tr>
+                  <td>securityChip.specVersion</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>TPM spec version <code>2.0</code> or <code>1.2</code></td>
+                </tr>
+                <tr>
+                  <td>securityChip.firmwareVersion</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>TPM firmware version, Apple: secure boot firmware</td>
+                </tr>
+                <tr>
+                  <td>dmaProtection</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>DMA protection by IOMMU active (<code>null</code> = unknown)</td>
+                </tr>
+                <tr>
+                  <td>os</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W"></td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>operating system security</td>
+                </tr>
+                <tr>
+                  <td>os.accessControl</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W"></td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>mandatory access control</td>
+                </tr>
+                <tr>
+                  <td>os.accessControl.module</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W"></td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td><code>selinux</code>, <code>apparmor</code> or <code>''</code></td>
+                </tr>
+                <tr>
+                  <td>os.accessControl.enabled</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W"></td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>module is active (enforcing or complaining)</td>
+                </tr>
+                <tr>
+                  <td>os.accessControl.mode</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W"></td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td><code>enforcing</code> or <code>permissive</code> (SELinux), <code>enforce</code> or <code>complain</code> (AppArmor), <code>disabled</code></td>
+                </tr>
+                <tr>
+                  <td>os.accessControl.policy</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W"></td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>loaded SELinux policy e.g. <code>targeted</code></td>
+                </tr>
+                <tr>
+                  <td>os.sip</td>
+                  <td class="os-cell" data-os="L"></td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W"></td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>System Integrity Protection fully enabled (<code>null</code> = unknown)</td>
+                </tr>
+                <tr>
+                  <td>os.ssv</td>
+                  <td class="os-cell" data-os="L"></td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W"></td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>Signed System Volume / authenticated root (<code>null</code> = unknown)</td>
+                </tr>
+                <tr>
+                  <td>os.vbs</td>
+                  <td class="os-cell" data-os="L"></td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>Virtualization-based Security running (<code>null</code> = unknown)</td>
+                </tr>
+                <tr>
+                  <td>os.hvci</td>
+                  <td class="os-cell" data-os="L"></td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>Memory integrity (HVCI) running (<code>null</code> = unknown)</td>
+                </tr>
+                <tr>
+                  <td>os.lockdown</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W"></td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>kernel lockdown: <code>none</code>, <code>integrity</code>, <code>confidentiality</code> or <code>''</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <details class="example">
+            <summary>Example</summary>
+            <div class="example-body">
+              <pre><code class="language-js">import si from 'systeminformation';
+const data = await si.platformSecurity();
+console.log(data);</code></pre>
+              <pre class="output">
+{
+  secureBoot: { enabled: true, level: 'full', setupMode: null, ca2023: null },
+  securityChip: {
+    type: 'apple-silicon',
+    vendor: 'Apple',
+    model: 'Apple M5 Max',
+    specVersion: '',
+    firmwareVersion: 'mBoot-20457.41.3'
+  },
+  dmaProtection: true,
+  os: {
+    accessControl: { module: '', enabled: false, mode: '', policy: '' },
+    sip: true,
+    ssv: true,
+    vbs: null,
+    hvci: null,
+    lockdown: ''
+  }
+}</pre>
+            </div>
+          </details>
+        </section>
+
+        <h3>Secure boot</h3>
+        <p>
+          <code>enabled</code>
+          and <code>setupMode</code> are <code>null</code> when the state cannot be determined (missing rights, not readable in a container) - this is not the same as <code>false</code>.
+        </p>
+        <ul>
+          <li>
+            <strong>Linux</strong>: UEFI variables <code>SecureBoot</code> and <code>SetupMode</code> from efivarfs (no root required). Booted in legacy BIOS mode, <code>enabled</code> is
+            <code>false</code>.
+          </li>
+          <li>
+            <strong>Windows</strong>: registry value <code>UEFISecureBootEnabled</code> (no admin required). Booted in legacy BIOS mode (<code>PEFirmwareType</code>), <code>enabled</code> is
+            <code>false</code>. <code>setupMode</code> needs admin rights and is not reported.
+          </li>
+          <li>
+            <strong>macOS</strong>: boot policy of the security chip (<code>system_profiler SPiBridgeDataType</code>). Apple has more than on / off: <code>full</code>, <code>medium</code>,
+            <code>none</code> (T2) and <code>full</code>, <code>reduced</code>, <code>permissive</code> (Apple Silicon). The localized values of <code>system_profiler</code> are mapped back, so
+            the result is the same in every system language. Intel Macs without T2 chip have no secure boot.
+          </li>
+        </ul>
+        <p>Windows and Linux only know <code>full</code> and <code>none</code>.</p>
+
+        <h3>Secure boot certificates 2023</h3>
+        <p>
+          The Microsoft secure boot certificates of 2011 expire in 2026 and are replaced by the 2023 certificates (<code>Windows UEFI CA 2023</code>, <code>Microsoft UEFI CA 2023</code>,
+          <code>Microsoft Option ROM UEFI CA 2023</code>). A system without them in the signature database <code>db</code> cannot boot boot loaders signed with the new certificates.
+          <code>secureBoot.ca2023</code> tells whether at least one of them is there:
+        </p>
+        <ul>
+          <li><strong>Linux</strong>: UEFI variable <code>db</code> from efivarfs.</li>
+          <li>
+            <strong>Windows</strong>: <code>db</code> itself (<code>Get-SecureBootUEFI</code>) needs admin rights - without, the servicing state of the Windows update
+            (<code>WindowsUEFICA2023Capable</code> in the registry) is used. <code>null</code> if neither is available.
+          </li>
+          <li><strong>macOS</strong>: not applicable, always <code>null</code>.</li>
+        </ul>
+
+        <h3>Security chip</h3>
+        <ul>
+          <li>
+            <strong>Linux</strong>: TPM from sysfs (<code>/sys/class/tpm/tpm0</code>). For TPM 2.0 <code>vendor</code> and <code>firmwareVersion</code> need <code>tpm2-tools</code>
+            (<code>tpm2_getcap</code>) and access to the TPM device - otherwise they stay empty.
+          </li>
+          <li>
+            <strong>Windows</strong>: <code>Win32_Tpm</code> needs admin rights. Without admin rights only presence and <code>specVersion</code> are reported (detected via the TPM device).
+          </li>
+          <li>
+            <strong>macOS</strong>: T1 / T2 chip on Intel Macs, the Secure Enclave of the SoC on Apple Silicon (<code>model</code> is the chip name then). <code>firmwareVersion</code> is the
+            firmware of the secure boot chain.
+          </li>
+        </ul>
+        <p>
+          Microsoft Pluton is reported as <code>tpm</code>: its manufacturer ID <code>MSFT</code> is also used by virtual TPMs (e.g. Hyper-V), so Pluton cannot be reliably distinguished.
+        </p>
+
+        <h3>DMA protection</h3>
+        <p>
+          <code>dmaProtection</code>
+          tells whether an IOMMU protects memory against direct memory access of devices (e.g. Thunderbolt / PCIe devices plugged in).
+        </p>
+        <ul>
+          <li><strong>Linux</strong>: an active IOMMU (Intel VT-d, AMD-Vi, ARM SMMU) registers in <code>/sys/class/iommu</code>.</li>
+          <li><strong>Windows</strong>: DMA protection in <code>AvailableSecurityProperties</code> of <code>Win32_DeviceGuard</code>.</li>
+          <li><strong>macOS</strong>: always <code>true</code> on Macs with T2 chip and Apple Silicon, <code>null</code> on older Intel Macs.</li>
+        </ul>
+
+        <h3>Operating system integrity</h3>
+        <ul>
+          <li><strong>macOS</strong>: <code>os.ssv</code> - Signed System Volume / authenticated root (<code>csrutil authenticated-root status</code>, macOS 11 and later).</li>
+          <li>
+            <strong>Windows</strong>: <code>os.vbs</code> - Virtualization-based Security is running, <code>os.hvci</code> - memory integrity (hypervisor-protected code integrity) is running
+            (<code>Win32_DeviceGuard</code>).
+          </li>
+          <li>
+            <strong>Linux</strong>: <code>os.lockdown</code> - kernel lockdown mode from <code>/sys/kernel/security/lockdown</code>. Many distributions enable <code>integrity</code>
+            automatically when booted with secure boot.
+          </li>
+        </ul>
+
+        <h3>Mandatory access control / system integrity</h3>
+        <p>
+          <code>os.accessControl</code>
+          describes the systemwide access policy the kernel enforces on top of the classic file permissions - the thing you need to know about before your app writes outside its own directories or
+          loads kernel extensions. <code>enabled</code> is also <code>false</code> when the module is installed but switched off.
+        </p>
+        <p>
+          <strong>Linux</strong>
+          is read from sysfs (<code>/sys/fs/selinux/enforce</code>, <code>/sys/module/apparmor/parameters/*</code>) and <code>/etc/selinux/config</code> - no
+          <code>sestatus</code>
+          / <code>aa-status</code> binary and no root privileges required. SELinux and AppArmor exclude each other in practice; if a distribution ships SELinux but it is not active, you get
+          <code>module: 'selinux'</code>
+          with <code>enabled: false</code>, the same distinction <code>sestatus</code> makes.
+        </p>
+        <p>
+          <strong>macOS</strong>
+          has no SELinux style policy. <code>os.sip</code> reports System Integrity Protection, a kernel enforced restriction that can only be turned off from recoveryOS (<code>csrutil status</code>).
+          A custom configuration (individual protections disabled) is reported as <code>false</code>.
+        </p>
+      </main>
+      <aside class="toc" id="toc" aria-label="On this page"></aside>
+    </div>
+    <footer class="footer" id="footer"></footer>
+  </body>
+</html>

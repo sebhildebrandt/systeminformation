@@ -45,6 +45,7 @@ export { npu } from './npu';
 export { observe } from './observe';
 export { osInfo } from './os-info';
 export { pci } from './pci';
+export { platformSecurity } from './platform-security';
 export { powerShellRelease, powerShellStart } from './powershell';
 export { printer } from './printer';
 export { processFocused } from './process-focused';

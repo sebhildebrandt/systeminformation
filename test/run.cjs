@@ -31,6 +31,7 @@ function run(si, f) {
       else if (f === 'M') { si.memLayout().then(data => { resolve({ data, title: 'Memory Layout' }); }); }
       else if (f === 'n') { si.npu().then(data => { resolve({ data, title: 'NPU' }); }); }
       else if (f === 'N') { si.npm().then(data => { resolve({ data, title: 'NPM Packages' }); }); }
+      else if (f === '!') { si.platformSecurity().then(data => { resolve({ data, title: 'Platform Security' }); }); }
       else if (f === 'o') { si.osInfo().then(data => { resolve({ data, title: 'OS Info' }); }); }
       else if (f === 'O') { si.mouse().then(data => { resolve({ data, title: 'Mouse/Trackpad' }); }); }
       else if (f === 'p') { si.processes().then(data => { resolve({ data, title: 'Processes' }); }); }

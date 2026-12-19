@@ -42,7 +42,7 @@ function printMenu() {
   console.log('│  F ... FS Stats        n ... NPU                 x ... WIFI connections   0 ... Docker Cont Proc                           │');
   console.log('│  $ ... Disk Speed      N ... NPM Packages        X ... Serial Ports       + ... Docker Volumes                             │');
   console.log('│  A ... Displays        o ... OS Info             y ... System                                                              │');
-  console.log('│  g ... GPU             O ... Mouse               Y ... Battery                                                             │');
+  console.log('│  g ... GPU             O ... Mouse               Y ... Battery            ! ... Platform Security                          │');
   console.log('│  G ... PCI             p ... Processes           z ... Printer                                                             │');
   console.log('│  h ... Bluetooth       P ... Process Load        Z ... Users                                                               │');
   console.log('│  H ... Thunderbolt     r ... Process Focused     - ... SI lib version                                 q >>> QUIT           │');

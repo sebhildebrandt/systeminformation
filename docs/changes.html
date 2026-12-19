@@ -71,6 +71,10 @@
           <li><code>diskSpeed()</code> disk speed test - sequential write / read throughput in MB/s (temporary test file, default 1 GB, max. 10 s per phase, reads bypass the file cache)</li>
           <li><code>inetSpeed()</code> internet speed test - download / upload throughput in Mbit/s (default server speed.cloudflare.com, own URLs optional)</li>
           <li><code>powerShellStart()</code> / <code>powerShellRelease()</code> start / terminate the pool of persistent PowerShell processes (Windows)</li>
+          <li>
+            <code>platformSecurity()</code>
+            secure boot (incl. 2023 certificates), security chip (TPM / Apple T1, T2, Apple Silicon), DMA protection, OS integrity (SIP, SSV, VBS / HVCI, kernel lockdown), SELinux / AppArmor
+          </li>
         </ul>
         <h3>New Attributes</h3>
         <ul>
@@ -88,14 +92,8 @@
           <li><code>osInfo()</code> added <code>lastUpdate</code> (date of the last OS update on macOS / Windows, last package update on Linux / BSD)</li>
           <li><code>osInfo()</code> added <code>hwAcceleration</code> (available compute layers: cuda, rocm, oneapi, vulkan, opencl, metal, dx12, directml)</li>
           <li><code>osInfo()</code> added <code>awake</code> (system fully awake - <code>false</code> during macOS dark wake)</li>
-          <li>
-            <code>osInfo()</code>
-            added <code>security</code> (systemwide mandatory access control / system integrity: <code>module</code>, <code>enabled</code>, <code>mode</code>, <code>policy</code> - SELinux or AppArmor
-            on Linux, System Integrity Protection on macOS, empty elsewhere)
-          </li>
           <li><code>osInfo()</code> improved distribution / <code>logofile</code> detection (Linux)</li>
           <li><code>networkStats()</code> added <code>rx_packets</code> and <code>tx_packets</code> (received / transferred packets overall)</li>
-          <li><code>bios()</code> added <code>iBridge</code> (Apple iBridge / security chip: modelName, build, bootUuid, secureBoot - macOS only)</li>
           <li><code>displays()</code> added <code>serial</code>, <code>displayId</code> and <code>productionYear</code> on Windows (previously macOS only)</li>
           <li><code>displays()</code> added <code>RDP</code> as connection type for remote desktop / indirect displays (Windows)</li>
           <li><code>displays()</code> added <code>mirror</code> (true if the display is part of a mirrored / duplicated set)</li>

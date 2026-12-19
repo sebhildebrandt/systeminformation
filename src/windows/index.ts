@@ -45,6 +45,7 @@ export { npm } from './npm';
 export { npu } from './npu';
 export { osInfo } from './os-info';
 export { pci } from './pci';
+export { platformSecurity } from './platform-security';
 export { printer } from './printer';
 export { processLoad } from './process-load';
 export { processFocused } from './process-focused';

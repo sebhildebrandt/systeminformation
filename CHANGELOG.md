@@ -24,6 +24,7 @@ Version 6 is a complete rewrite of the library in **TypeScript**, shipping typed
 - `diskSpeed(path, sizeMB)` disk speed test: sequential write / read throughput in MB/s. Writes a temporary file (default 1 GB, max. 10 s per phase, at least 1 GB free space kept) and deletes it afterwards. Reads bypass the file cache (Linux via GNU `dd iflag=nocache`, Windows via `FILE_FLAG_NO_BUFFERING`, macOS on Apple Silicon with the optional `macos-smc` package), otherwise `readSpeed` is `null`. Not part of `get()` / `getAllData()`
 - `inetSpeed(downloadUrl, uploadUrl)` internet speed test: download / upload throughput in Mbit/s over 4 parallel connections (max. 8 s and 250 MB download / 50 MB upload). Default server is speed.cloudflare.com (which sees the client IP) - own URLs can be passed, e.g. a server in the local network to measure the real WiFi / LAN throughput. Not part of `get()` / `getAllData()`
 - `powerShellStart()` / `powerShellRelease()` start / terminate the pool of persistent PowerShell processes (Windows). After a release, the pool restarts automatically with the next call that needs PowerShell
+- `platformSecurity()` secure boot (incl. 2023 certificates), security chip (TPM / Apple T1, T2, Apple Silicon), DMA protection, OS integrity (SIP, SSV, VBS / HVCI, kernel lockdown), SELinux / AppArmor
 
 #### New Attributes
 
@@ -32,10 +33,8 @@ Version 6 is a complete rewrite of the library in **TypeScript**, shipping typed
 - `osInfo()` added `lastUpdate` (date of the last OS update on macOS / Windows, last package update on Linux / BSD)
 - `osInfo()` added `hwAcceleration` (available compute layers: cuda, rocm, oneapi, vulkan, opencl, metal, dx12, directml)
 - `osInfo()` added `awake` (system fully awake - `false` during macOS dark wake)
-- `osInfo()` added `security` (systemwide mandatory access control / system integrity: `module`, `enabled`, `mode`, `policy` - SELinux or AppArmor on Linux, System Integrity Protection on macOS, `''` elsewhere, #859)
 - `osInfo()` improved distribution / `logofile` detection (Linux)
 - `networkStats()` added `rx_packets` and `tx_packets` (received / transferred packets overall, #337)
-- `bios()` added `iBridge` (Apple iBridge / security chip: modelName, build, bootUuid, secureBoot - macOS only)
 - `displays()` added `serial`, `displayId` and `productionYear` on Windows (previously macOS only)
 - `displays()` added `RDP` as connection type for remote desktop / indirect displays (Windows)
 - `displays()` added `mirror` (true if the display is part of a mirrored / duplicated set, #930)
@@ -172,6 +171,7 @@ For major (breaking) changes - **version 6, 5, 4, 3 and 2** - see end of page.
 
 | Version | Date       | Comment                                                                                             |
 | ------- | ---------- | --------------------------------------------------------------------------------------------------- |
+| 6.1.0      | 2026-12-19 | new `platformSecurity()` (secure boot incl. 2023 certificates, TPM / Apple security chip, DMA protection, SIP, SSV, VBS / HVCI, kernel lockdown, SELinux / AppArmor, also in `getStaticData()`); replaces `osInfo().security` (now `os.accessControl`, SIP as `os.sip` boolean) and `bios().iBridge` (now `secureBoot.level` enum and `securityChip`, `bootUuid` removed) |
 | 6.0.5      | 2026-12-18 | `cpuFlags()` added `avx`, `avx2`, `avx512` (windows, macOS, BSD), Linux flag names on all platforms, Apple Silicon features, fixed wrong flags (windows), `cpu()` fixed speed on Intel Macs |
 | 6.0.4      | 2026-12-18 | `cpu()`, `system()`, `bios()`, `baseboard()`, `chassis()`, `uuid()`, `memLayout()`, `npu()` static data cached, `osInfo()` faster, PowerShell pool grows on demand (windows), `wifiConnections()` fixed WPA3 detection (macOS) |
 | 6.0.3      | 2026-12-18 | `processLoad()`, `services()`, `processes()` fixed parsing of process names containing `)` (linux), `versions()` fixed hang on `systemOpenssl`, added command timeouts |
