@@ -1940,6 +1940,38 @@ export const getAppleModel = (key: string) => {
       additional: ''
     },
     {
+      key: 'Mac17,13',
+      name: 'MacBook Pro',
+      size: '14-inch',
+      processor: 'M5 Pro',
+      year: '2026',
+      additional: 'PROLED XDR'
+    },
+    {
+      key: 'Mac17,12',
+      name: 'MacBook Pro',
+      size: '16-inch',
+      processor: 'M5 Pro',
+      year: '2026',
+      additional: 'PROLED XDR'
+    },
+    {
+      key: 'Mac17,11',
+      name: 'MacBook Pro',
+      size: '14-inch',
+      processor: 'M5 Max',
+      year: '2026',
+      additional: 'PROLED XDR'
+    },
+    {
+      key: 'Mac17,10',
+      name: 'MacBook Pro',
+      size: '16-inch',
+      processor: 'M5 Max',
+      year: '2026',
+      additional: 'PROLED XDR'
+    },
+    {
       key: 'Mac17,9',
       name: 'MacBook Pro',
       size: '14-inch',
