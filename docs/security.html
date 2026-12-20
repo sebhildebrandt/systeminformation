@@ -44,6 +44,22 @@
               <div class="col-12 sectionheader">
                 <div class="title">Security Advisories</div>
                 <div class="text">
+                  <h2>Command Search Path Hijacking via Project Files (Current Working Directory)</h2>
+                  <p>
+                    <span class="bold">Affected versions:</span> &lt; 5.33.37, version 6 &lt; 6.1.1 (Linux, macOS, BSD)<br />
+                    <span class="bold">Date:</span> 2026-12-20<br />
+                    <span class="bold">CVSS Score:</span> 7.8 (High)
+                  </p>
+
+                  <h4>Impact</h4>
+                  <p>
+                    On Linux, macOS and BSD all commands ran in the current working directory of the Node.js process. Several tools checked by <span class="code">versions()</span> (<span class="code">yarn</span>, <span class="code">grunt</span>, <span class="code">ng</span>, <span class="code">mvn</span> and others) load project files from that directory or one of its parents and run code from them before printing a version, e.g. <span class="code">yarn-path</span> in <span class="code">.yarnrc</span>. <span class="code">getStaticData()</span> and <span class="code">getAllData()</span> call <span class="code">versions()</span> for all tools, so an application did not need to pass any input. Exploitation requires that a user starts an application using systeminformation from a directory containing attacker controlled files (e.g. a cloned repository or an extracted archive). Windows was not affected since 5.33.23 / 6.0.0-beta.26.
+                  </p>
+
+                  <h4>Patch</h4>
+                  <p>Problem was fixed by running all commands with a fixed working directory on all platforms (<span class="code">/</span> on Linux, macOS and BSD, the Windows system directory on Windows), so tools no longer pick up files from the current working directory. If you are using version 5, please upgrade to version >= 5.33.37.</p>
+                  <hr />
+                  <br />
                   <h2>versions(), get() Promise never settles for systemOpenssl (Denial of Service)</h2>
                   <p>
                     <span class="bold">Affected versions:</span> &gt;= 4.23.0 and &lt; 5.33.35, version 6 &lt; 6.0.3<br />
