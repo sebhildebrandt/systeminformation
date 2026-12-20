@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process';
 import { fileExists } from '../common/files';
-import { WIN_CWD, WINDIR, WINDOWS } from './const';
+import { EXEC_CWD, WINDIR, WINDOWS } from './const';
 import { shareInflight } from './exec';
 
 // ----------------------------------------------------------------------------
@@ -103,7 +103,7 @@ class PowerShellWorker {
     this.child = spawn(this.exe, args, {
       stdio: 'pipe',
       windowsHide: true,
-      cwd: WIN_CWD,
+      cwd: EXEC_CWD,
       env: { ...process.env, ...this.env }
     });
 

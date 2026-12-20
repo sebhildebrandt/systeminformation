@@ -14,15 +14,16 @@ export const ANDROID = PLATFORM === 'android';
 
 export const WINDIR = process.env.WINDIR || 'C:\\Windows';
 
-// cmd.exe and libuv search cwd before PATH: run from system32 so bare names never resolve to files in the caller's cwd (CWE-427)
+// fixed cwd for child processes (CWE-427): cmd.exe and libuv search cwd before PATH (Windows),
+// tools like yarn, ng, grunt, mvn load project files from cwd and its parents (all platforms)
 const WIN_SYSDIR = `${WINDIR}\\system32`;
-export const WIN_CWD = WINDOWS && existsSync(WIN_SYSDIR) ? WIN_SYSDIR : undefined;
+export const EXEC_CWD = WINDOWS ? (existsSync(WIN_SYSDIR) ? WIN_SYSDIR : undefined) : '/';
 
 export const execOptsWin = {
   windowsHide: true,
   maxBuffer: 1024 * 102400,
   env: Object.assign({}, process.env, { LANG: 'en_US.UTF-8' }),
-  cwd: WIN_CWD
+  cwd: EXEC_CWD
 };
 
 export const execOptsLinux = {

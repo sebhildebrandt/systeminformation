@@ -56,6 +56,11 @@
             </thead>
             <tbody>
               <tr>
+                <th scope="row">6.1.1</th>
+                <td>2026-12-20</td>
+                <td><code>versions()</code>, <code>getStaticData()</code>, <code>getAllData()</code> commands now run with a fixed working directory (linux, macOS, BSD, security)</td>
+              </tr>
+              <tr>
                 <th scope="row">6.1.0</th>
                 <td>2026-12-20</td>
                 <td>new <code>platformSecurity()</code> (secure boot incl. 2023 certificates, TPM / Apple security chip, DMA protection, SIP, SSV, VBS / HVCI, kernel lockdown, SELinux / AppArmor, also in <code>getStaticData()</code>); replaces <code>osInfo().security</code> (now <code>os.accessControl</code>, SIP as <code>os.sip</code> boolean) and <code>bios().iBridge</code> (now <code>secureBoot.level</code> enum and <code>securityChip</code>, <code>bootUuid</code> removed); <code>bluetoothDevices()</code> improved manufacturer detection (macOS)</td>

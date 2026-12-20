@@ -35,6 +35,23 @@
       <nav class="sidebar" id="sidebar" aria-label="Documentation"></nav>
       <main class="doc" id="main">
         <h1>Security Advisories</h1>
+        <h2>Command Search Path Hijacking via Project Files (Current Working Directory)</h2>
+        <p>
+          <strong>Affected versions:</strong> &lt; 5.33.37, version 6 &lt; 6.1.1 (Linux, macOS, BSD)<br />
+          <strong>Date:</strong> 2026-12-20<br />
+          <strong>CVSS Score:</strong> 7.8 (High)
+        </p>
+
+        <h3>Impact</h3>
+        <p>
+          On Linux, macOS and BSD all commands ran in the current working directory of the Node.js process. Several tools checked by <code>versions()</code> (<code>yarn</code>, <code>grunt</code>, <code>ng</code>, <code>mvn</code> and others) load project files from that directory or one of its parents and run code from them before printing a version, e.g. <code>yarn-path</code> in <code>.yarnrc</code>. <code>getStaticData()</code> and <code>getAllData()</code> call <code>versions()</code> for all tools, so an application did not need to pass any input. Exploitation requires that a user starts an application using systeminformation from a directory containing attacker controlled files (e.g. a cloned repository or an extracted archive). Windows was not affected since 5.33.23 / 6.0.0-beta.26.
+        </p>
+
+        <h3>Patch</h3>
+        <p>
+          Problem was fixed by running all commands with a fixed working directory on all platforms (<code>/</code> on Linux, macOS and BSD, the Windows system directory on Windows), so tools no longer pick up files from the current working directory. Please upgrade to version >= 6.1.1 (version 5: >= 5.33.37).
+        </p>
+        <hr />
         <h2>versions(), get() Promise never settles for systemOpenssl (Denial of Service)</h2>
         <p>
           <strong>Affected versions:</strong> &gt;= 4.23.0 and &lt; 5.33.35, version 6 &lt; 6.0.3<br />
