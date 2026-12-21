@@ -13,8 +13,12 @@ export const inetLatency = async (host?: string) => {
   if (LINUX) {
     params = ['-c', '2', '-w', '3', hostSanitized];
   }
-  if (NETBSD || FREEBSD || OPENBSD) {
+  if (FREEBSD) {
     params = ['-c', '2', '-t', '3', hostSanitized];
+  }
+  // -t is the TTL there, not a timeout - the exec timeout limits the call instead
+  if (NETBSD || OPENBSD) {
+    params = ['-c', '2', hostSanitized];
   }
   let cmd = 'ping';
   if (DARWIN) {
