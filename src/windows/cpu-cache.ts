@@ -29,8 +29,8 @@ export const parseWinCache = (processorObj: any, cacheParts: any[]) => {
     }
     // L1 all
     if (level === '3' && cacheType === '5') {
-      l1i = toInt(installedSize) / 2;
-      l1d = toInt(installedSize) / 2;
+      l1i = (toInt(installedSize) * 1024) / 2;
+      l1d = (toInt(installedSize) * 1024) / 2;
     }
     // L2
     if (level === '4' && cacheType === '5') {
