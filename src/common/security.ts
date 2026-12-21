@@ -202,7 +202,8 @@ export const sanitizeHost = (host?: string): string => {
     return '8.8.8.8';
   }
   const hostSanitized = sanitizeUrl(host);
-  return /^[A-Za-z0-9][A-Za-z0-9.:-]*$/.test(hostSanitized) ? hostSanitized : '';
+  // a leading ':' only for IPv6 like ::1 - never a leading '-' (ping option)
+  return /^[A-Za-z0-9:][A-Za-z0-9.:-]*$/.test(hostSanitized) ? hostSanitized : '';
 };
 
 export const sanitizeServiceString = (str: string) => {

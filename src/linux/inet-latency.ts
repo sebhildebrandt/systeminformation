@@ -16,10 +16,16 @@ export const inetLatency = async (host?: string) => {
   if (NETBSD || FREEBSD || OPENBSD) {
     params = ['-c', '2', '-t', '3', hostSanitized];
   }
+  let cmd = 'ping';
   if (DARWIN) {
     params = ['-c2', '-t3', hostSanitized];
+    // macOS ping is IPv4 only - ping6 has no -t, the exec timeout limits it instead
+    if (hostSanitized.includes(':')) {
+      cmd = 'ping6';
+      params = ['-c2', hostSanitized];
+    }
   }
-  const stdout = await execSecure('ping', params);
+  const stdout = await execSecure(cmd, params, { timeout: 4000 });
   let result = null;
   if (stdout) {
     const lines = stdout
