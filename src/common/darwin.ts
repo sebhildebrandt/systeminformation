@@ -50,11 +50,24 @@ export const decodeXmlEntities = (value: string) =>
     return XML_ENTITIES[lower] ?? match;
   });
 
+// malformed input makes the parser run into undefined - null for the callers, like no plist at all
 export const plistParser = (xmlStr: string, items = true) => {
+  try {
+    return plistParse(xmlStr, items);
+  } catch {
+    return null;
+  }
+};
+
+const plistParse = (xmlStr: string, items: boolean) => {
   const tags = ['array', 'dict', 'key', 'string', 'integer', 'date', 'real', 'data', 'boolean', 'arrayEmpty'];
   const startStr = '<plist version';
 
   let pos = xmlStr.indexOf(startStr);
+  // no plist at all (empty or broken output) - as in v5
+  if (pos < 0) {
+    return null;
+  }
   const len = xmlStr.length;
   while (xmlStr[pos] !== '>' && pos < len) {
     pos++;
@@ -197,7 +210,7 @@ export const plistParser = (xmlStr: string, items = true) => {
     }
     pos++;
   }
-  return items && metaData[0].data.length && metaData[0].data[0]._items ? metaData[0].data[0]._items : metaData[0].data;
+  return items && metaData[0].data?.length && metaData[0].data[0]._items ? metaData[0].data[0]._items : metaData[0].data;
 };
 
 const strIsNumeric = (str: any) => {

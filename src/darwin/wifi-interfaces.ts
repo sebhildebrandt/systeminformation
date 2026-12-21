@@ -6,9 +6,12 @@ import type { WifiInterfaceData } from '../common/types';
 export const wifiInterfaces = async () => {
   await nextTick();
   const result: WifiInterfaceData[] = [];
-  const { stdout } = await exec('system_profiler SPNetworkDataType -xml');
-  const networkData: any = plistParser(stdout);
-  const wifiData = networkData.filter((item: any) => item._name === 'Wi-Fi');
+  let wifiData: any[] = [];
+  try {
+    const { stdout } = await exec('system_profiler SPNetworkDataType -xml');
+    const networkData: any = plistParser(stdout);
+    wifiData = Array.isArray(networkData) ? networkData.filter((item: any) => item?._name === 'Wi-Fi') : [];
+  } catch {}
 
   if (wifiData.length >= 1) {
     const networkInterface = wifiData[0].interface || '';
