@@ -336,12 +336,13 @@ export const processes = async (): Promise<ProcessesData> => {
 
           // process
           const list_new: any = {};
+          const pidIndex = new Map(result.list.map((e, i) => [e.pid, i]));
           curr_processes.forEach((element) => {
             const resultProcess: ProcStatData = calcProcStatLinux(element, all, cpuBaseline);
 
             if (resultProcess.pid) {
               // store pcpu in outer array
-              const listPos = result.list.map((e) => e.pid).indexOf(resultProcess.pid);
+              const listPos = pidIndex.get(resultProcess.pid) ?? -1;
               if (listPos >= 0) {
                 result.list[listPos].cpu = resultProcess.cpuu + resultProcess.cpus;
                 // absolute cpu time of the process itself, in seconds (USER_HZ is 100 for the proc ABI)

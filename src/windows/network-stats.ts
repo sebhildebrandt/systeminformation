@@ -1,5 +1,6 @@
 import { getValue, nextTick, toInt } from '../common';
 import { initNetworkSpeed } from '../common/defaults';
+import { shareInflight } from '../common/exec';
 import { calcNetworkSpeed } from '../common/network';
 import { sanitizeInterfacesString } from '../common/security';
 import type { NetworkStatsData } from '../common/types';
@@ -56,8 +57,11 @@ const networkStatsSingle = async (iface: string): Promise<NetworkStatsData> => {
     // Performance Data
     try {
       const stdout = String(
-        (await ps.exec(
-          'Get-NetAdapterStatistics | select Name,InterfaceDescription,ReceivedBytes,ReceivedUnicastPackets,ReceivedMulticastPackets,ReceivedBroadcastPackets,ReceivedPacketErrors,ReceivedDiscardedPackets,SentBytes,SentUnicastPackets,SentMulticastPackets,SentBroadcastPackets,OutboundPacketErrors,OutboundDiscardedPackets | fl'
+        // networkStats('*') queries all interfaces at once - one PowerShell call for all of them
+        (await shareInflight('netAdapterStatistics', () =>
+          ps.exec(
+            'Get-NetAdapterStatistics | select Name,InterfaceDescription,ReceivedBytes,ReceivedUnicastPackets,ReceivedMulticastPackets,ReceivedBroadcastPackets,ReceivedPacketErrors,ReceivedDiscardedPackets,SentBytes,SentUnicastPackets,SentMulticastPackets,SentBroadcastPackets,OutboundPacketErrors,OutboundDiscardedPackets | fl'
+          )
         )) || ''
       );
       if (stdout) {

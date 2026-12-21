@@ -1,6 +1,6 @@
 import { nextTick, toInt } from '../common';
 import { initNetworkSpeed } from '../common/defaults';
-import { execSecure } from '../common/exec';
+import { execSecure, shareInflight } from '../common/exec';
 import { calcNetworkSpeed } from '../common/network';
 import { sanitizeInterfacesString } from '../common/security';
 import type { NetworkStatsData } from '../common/types';
@@ -11,6 +11,10 @@ import { networkInterfaceDefault, networkInterfaces } from '../darwin';
 const EXEC_OPTS = { timeout: 5000 };
 
 const _network: any = Object.create(null);
+
+// one ifconfig / netstat for all interfaces: networkStats('*') would otherwise start two processes per interface
+const ifconfigAll = () => shareInflight('darwinIfconfig', () => execSecure('ifconfig', [], EXEC_OPTS));
+const netstatAll = () => shareInflight('darwinNetstat', () => execSecure('netstat', ['-ibdn'], EXEC_OPTS));
 
 const networkStatsSingle = async (iface: string): Promise<NetworkStatsData> => {
   await nextTick();
@@ -27,18 +31,23 @@ const networkStatsSingle = async (iface: string): Promise<NetworkStatsData> => {
     let tx_dropped = 0;
     let tx_errors = 0;
 
-    let stdout = await execSecure('ifconfig', [iface], EXEC_OPTS);
-    const statusLine = stdout.split('\n').find((l) => l.includes('status')) || '';
+    const [ifconfig, netstat] = await Promise.all([ifconfigAll(), netstatAll()]);
+    // ifconfig block of this interface: its header line plus the indented lines below
+    const ifconfigLines = ifconfig.split('\n');
+    const start = ifconfigLines.findIndex((l) => l.startsWith(`${iface}:`));
+    const block: string[] = [];
+    for (let i = start; start >= 0 && i < ifconfigLines.length && (i === start || /^\s/.test(ifconfigLines[i])); i++) {
+      block.push(ifconfigLines[i]);
+    }
+    const statusLine = block.find((l) => l.includes('status')) || '';
     operstate = (statusLine.split(':')[1] || '').trim().toLowerCase();
     operstate = operstate === 'active' ? 'up' : operstate === 'inactive' ? 'down' : 'unknown';
-    stdout = await execSecure('netstat', ['-bdnI', iface], EXEC_OPTS);
-    if (stdout) {
-      const lines = stdout.toString().split('\n');
-      // if there is less than 2 lines, no information for this interface was found
-      if (lines.length > 1 && lines[1].trim() !== '') {
-        // skip header line
-        // use the second line because it is tied to the NIC instead of the ipv4 or ipv6 address
-        const stats = lines[1].replace(/ +/g, ' ').split(' ');
+    if (netstat) {
+      // the first line of an interface is the <Link#n> line, tied to the NIC instead of an address
+      // (netstat marks a down interface with a trailing '*')
+      const line = netstat.split('\n').find((l, i) => i > 0 && l.split(' ')[0].replace(/\*$/, '') === iface);
+      if (line) {
+        const stats = line.replace(/ +/g, ' ').split(' ');
         const offset = stats.length > 11 ? 1 : 0;
         rx_bytes = toInt(stats[offset + 5]);
         // Ipkts / Opkts sit right before Ierrs / Oerrs

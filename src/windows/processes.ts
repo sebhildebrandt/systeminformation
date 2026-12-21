@@ -148,15 +148,12 @@ export const processes = async (): Promise<ProcessesData> => {
         result.unknown = procs.filter((proc) => proc.state === 'unknown').length;
         result.sleeping = result.all - result.running - result.blocked - result.unknown;
         result.list = procs;
+        const pidIndex = new Map(result.list.map((e, i) => [e.pid, i]));
         procStats.forEach((element) => {
           const resultProcess = calcProcStatWin(element, allcpuu + allcpus, cpuBaseline);
 
           // store pcpu in outer array
-          const listPos = result.list
-            .map((e) => {
-              return e.pid;
-            })
-            .indexOf(resultProcess.pid);
+          const listPos = pidIndex.get(resultProcess.pid) ?? -1;
           if (listPos >= 0) {
             result.list[listPos].cpu = resultProcess.cpuu + resultProcess.cpus;
             result.list[listPos].cpuu = resultProcess.cpuu;

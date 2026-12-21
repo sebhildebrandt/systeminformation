@@ -212,6 +212,7 @@ export const networkInterfaces = async (filter = '', rescan = true): Promise<Net
 
 const scanInterfaces = async (interfaces: any): Promise<NetworkInterfaceData[]> => {
   const result: NetworkInterfaceData[] = [];
+  const dhcpJobs: Promise<void>[] = [];
 
   try {
     const [nics, defaultInterface, gateways, vendors] = await Promise.all([getBsdNics(), networkInterfaceDefault(), getBsdGateways(), getBsdNicVendors()]);
@@ -263,7 +264,7 @@ const scanInterfaces = async (interfaces: any): Promise<NetworkInterfaceData[]> 
         }
       }
 
-      result.push({
+      const entry: NetworkInterfaceData = {
         iface: nic.iface,
         ifaceName: nic.iface,
         vendor: vendors[nic.iface]?.vendor || '',
@@ -282,14 +283,21 @@ const scanInterfaces = async (interfaces: any): Promise<NetworkInterfaceData[]> 
         duplex: nic.duplex,
         mtu: nic.mtu,
         speed: nic.speed,
-        dhcp: await getBsdIfaceDHCPstatus(ifaceSanitized),
+        dhcp: false,
         dnsSuffix: '',
         ieee8021xAuth: '',
         ieee8021xState: '',
         carrierChanges: 0,
         bridgeMembers: nic.bridgeMembers
-      });
+      };
+      result.push(entry);
+      dhcpJobs.push(
+        getBsdIfaceDHCPstatus(ifaceSanitized).then((dhcp) => {
+          entry.dhcp = dhcp;
+        })
+      );
     }
+    await Promise.all(dhcpJobs);
     _interfaces = cloneObj(interfaces);
     _networkInterfaces = result;
   } catch {}
