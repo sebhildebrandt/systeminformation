@@ -1,8 +1,9 @@
 import { cloneObj } from './common';
 import { DARWIN, FREEBSD, LINUX, NETBSD, OPENBSD, WINDOWS } from './common/const';
+import { getUniqueMacAddresses } from './common/host';
 import type { UuidData } from './common/types';
 
-export const uuid = async (): Promise<UuidData> => {
+const uuidPlatform = async (): Promise<UuidData> => {
   switch (true) {
     case LINUX:
       return (await import('./linux/uuid.js')).uuid();
@@ -13,6 +14,14 @@ export const uuid = async (): Promise<UuidData> => {
     case WINDOWS:
       return (await import('./windows/uuid.js')).uuid();
     default:
-      return cloneObj((await import('./common/defaults.js')).initUUID);
+      return (await import('./common/defaults.js')).initUUID;
   }
+};
+
+export const uuid = async (): Promise<UuidData> => {
+  // a copy: some platforms return the shared initUUID on errors - and macs read now, not at module load,
+  // so adapters added later (USB, VPN) show up
+  const result: UuidData = cloneObj(await uuidPlatform());
+  result.macs = getUniqueMacAddresses();
+  return result;
 };

@@ -1,7 +1,7 @@
 import { arch, cpus, freemem, hostname, release, totalmem } from 'node:os';
 import { hwAcceleration } from './acceleration';
 import { PLATFORM, UNKNOWN } from './const';
-import { getFQDN, getUniqueMacAddresses } from './host';
+import { getFQDN } from './host';
 import type {
   AudioData,
   BaseboardData,
@@ -177,7 +177,7 @@ export const initOsInfo = async (): Promise<OsData> => {
 export const initUUID: UuidData = {
   os: '',
   hardware: '',
-  macs: getUniqueMacAddresses(),
+  macs: [],
   disks: []
 };
 
