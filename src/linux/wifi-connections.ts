@@ -200,7 +200,7 @@ export const wifiConnections = async () => {
     const network = networkList.filter((nw) => nw.ssid === ssid);
     const channel = network?.length && network[0].channel ? network[0].channel : wpaDetails.channel || null;
     const bssid = network?.length && network[0].bssid ? network[0].bssid : wpaDetails.bssid || null;
-    const signalLevel = network?.length && network[0].signalLevel ? network[0].signalLevel : 0;
+    const signalLevel = network?.length && network[0].signalLevel ? network[0].signalLevel : null;
     if (ssid && bssid) {
       const rates = await linkRatesLinux(networkInterface);
       result.push({
@@ -214,7 +214,7 @@ export const wifiConnections = async () => {
         type: nmiConnection.type ? nmiConnection.type : '802.11',
         security: nmiConnection.security ? nmiConnection.security : wpaDetails.security || null,
         signalLevel,
-        quality: wifiQualityFromDB(signalLevel),
+        quality: signalLevel === null ? null : wifiQualityFromDB(signalLevel),
         txRate: rates.txRate,
         rxRate: rates.rxRate
       });
