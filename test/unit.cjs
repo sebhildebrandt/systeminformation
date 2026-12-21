@@ -102,6 +102,28 @@ test('mergeControllerNvidia keeps 0 readings, drops NaN', () => {
   assert.ok(!('utilizationMemory' in r));
 });
 
+test('drm: same connector name on two gpus (linux)', async () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const { drmConnectorInfo, drmDisplays } = require('../dist/linux/displays.js');
+  const root = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'drm-'));
+  try {
+    for (const [card, bus] of [['card0', '0000:00:02.0'], ['card1', '0000:01:00.0']]) {
+      fs.mkdirSync(path.join(root, 'dev', bus), { recursive: true });
+      fs.mkdirSync(path.join(root, card));
+      fs.symlinkSync(path.join(root, 'dev', bus), path.join(root, card, 'device'));
+      fs.mkdirSync(path.join(root, `${card}-HDMI-A-1`));
+      fs.writeFileSync(path.join(root, `${card}-HDMI-A-1`, 'status'), card === 'card0' ? 'connected\n' : 'disconnected\n');
+    }
+    assert.strictEqual((await drmConnectorInfo(root)).get('hdmi-1').gpuBusAddress, '');
+    const d = await drmDisplays(root);
+    assert.strictEqual(d.length, 1);
+    assert.strictEqual(d[0].gpuBusAddress, '00:02.0');
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test('pruneNetworkStats drops gone interfaces, keeps all on an empty list', () => {
   const { pruneNetworkStats } = require('../dist/common/network.js');
   const cache = { eth0: {}, veth1: {}, veth2: {} };

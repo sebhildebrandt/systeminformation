@@ -233,9 +233,16 @@ export const drmConnectorInfo = async (path = '/sys/class/drm') => {
     if (!busAddresses.has(card)) {
       busAddresses.set(card, parseDrmDevicePath(await readlink(join(path, card, 'device')).catch(() => '')));
     }
-    result.set(normalizeDrmConnector(connector), {
+    const key = normalizeDrmConnector(connector);
+    let gpuBusAddress = busAddresses.get(card) || '';
+    // card0-HDMI-A-1 and card1-HDMI-A-1 share the key - then it cannot tell which gpu drives the display
+    const existing = result.get(key);
+    if (existing && existing.gpuBusAddress !== gpuBusAddress) {
+      gpuBusAddress = '';
+    }
+    result.set(key, {
       powerState: dpmsToPowerState(await readSysfs(join(path, connector, 'dpms'))),
-      gpuBusAddress: busAddresses.get(card) || ''
+      gpuBusAddress
     });
   }
   return result;
@@ -258,7 +265,7 @@ const applyDrmInfo = async (displays: DisplayData[]) => {
   for (const display of displays) {
     const entry = info.get(normalizeDrmConnector(display.connection || ''));
     display.powerState = entry?.powerState || powerStateFallback;
-    display.gpuBusAddress = entry?.gpuBusAddress || busAddressFallback;
+    display.gpuBusAddress = display.gpuBusAddress || entry?.gpuBusAddress || busAddressFallback;
   }
   return displays;
 };
@@ -279,6 +286,7 @@ export const drmDisplays = async (path = '/sys/class/drm'): Promise<DisplayData[
     }
     const display = cloneObj(initDisplay);
     display.connection = connector.replace(/^card\d+-/, '');
+    display.gpuBusAddress = parseDrmDevicePath(await readlink(join(path, connector.replace(/-.*$/, ''), 'device')).catch(() => ''));
     display.builtin = /^(edp|lvds|dsi)/i.test(display.connection);
     display.positionX = 0;
     display.positionY = 0;
