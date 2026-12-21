@@ -212,30 +212,44 @@ export const calcDiskIO = (rIO: number, wIO: number, rWaitTime: number, wWaitTim
   return result;
 };
 
-export const blkStdoutToObject = (stdout: string) => {
-  // PART* first - TYPE=, UUID= and LABEL= below would otherwise match inside them
-  return stdout
-    .replace(/PARTUUID=/g, ',"partUuid":')
-    .replace(/PARTLABEL=/g, ',"partLabel":')
-    .replace(/PARTTYPE=/g, ',"partType":')
-    .replace(/PARTFLAGS=/g, ',"partFlags":')
-    .replace(/NAME=/g, '{"name":')
-    .replace(/FSTYPE=/g, ',"fsType":')
-    .replace(/TYPE=/g, ',"type":')
-    .replace(/SIZE=/g, ',"size":')
-    .replace(/MOUNTPOINT=/g, ',"mountpoint":')
-    .replace(/UUID=/g, ',"uuid":')
-    .replace(/ROTA=/g, ',"rota":')
-    .replace(/RO=/g, ',"ro":')
-    .replace(/RM=/g, ',"rm":')
-    .replace(/TRAN=/g, ',"tran":')
-    .replace(/SERIAL=/g, ',"serial":')
-    .replace(/LABEL=/g, ',"label":')
-    .replace(/MODEL=/g, ',"model":')
-    .replace(/OWNER=/g, ',"owner":')
-    .replace(/GROUP=/g, ',"group":')
-    .replace(/\n/g, '}\n');
+const BLK_KEYS: { [key: string]: string } = {
+  NAME: 'name',
+  TYPE: 'type',
+  SIZE: 'size',
+  FSTYPE: 'fsType',
+  MOUNTPOINT: 'mountpoint',
+  UUID: 'uuid',
+  ROTA: 'rota',
+  RO: 'ro',
+  RM: 'rm',
+  TRAN: 'tran',
+  SERIAL: 'serial',
+  LABEL: 'label',
+  MODEL: 'model',
+  OWNER: 'owner',
+  GROUP: 'group',
+  PARTUUID: 'partUuid',
+  PARTLABEL: 'partLabel',
+  PARTTYPE: 'partType',
+  PARTFLAGS: 'partFlags'
 };
+
+// lsblk -P prints KEY="value" pairs and escapes '"', '\' and non-printable bytes as \xHH. Parsed per
+// pair: labels and mount points are user-chosen and may contain '%', '"' or text like ' TYPE='
+// returns one JSON object per line
+export const blkStdoutToObject = (stdout: string) =>
+  stdout
+    .split('\n')
+    .map((line) => {
+      const disk: { [key: string]: string } = {};
+      for (const [, key, value] of line.matchAll(/([A-Z]+)="([^"]*)"/g)) {
+        if (BLK_KEYS[key]) {
+          disk[BLK_KEYS[key]] = value.replace(/(?:\\x[0-9a-fA-F]{2})+/g, (hex) => Buffer.from(hex.replace(/\\x/g, ''), 'hex').toString('utf8'));
+        }
+      }
+      return Object.keys(disk).length ? JSON.stringify(disk) : '';
+    })
+    .join('\n');
 
 export const parseLinuxBlk = (lines: string[]): FsBlockDevicesData[] => {
   const defaults = cloneObj(initFsBlockDevice);
@@ -245,8 +259,6 @@ export const parseLinuxBlk = (lines: string[]): FsBlockDevicesData[] => {
     .filter((line) => line !== '')
     .forEach((line) => {
       try {
-        line = decodeURIComponent(line.replace(/\\x/g, '%'));
-        line = line.replace(/\\/g, '\\\\');
         const disk: any = JSON.parse(line);
         data.push({
           ...defaults,
