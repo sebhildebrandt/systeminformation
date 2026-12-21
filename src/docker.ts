@@ -149,11 +149,16 @@ const dockerImagesInspect = async (imageID: string, payload: any): Promise<Docke
   }
 };
 
-export const dockerContainers = async (all = false): Promise<DockerContainerData[]> => {
-  const inContainers = (containers: any, id: string) => {
-    return containers.some((obj: any) => obj.Id && obj.Id.indexOf(id) === 0);
-  };
+// drop CPU baselines of containers that are gone
+const gcDockerCpuLastRead = (containers: any[]) => {
+  for (const key of Object.keys(_docker_cpu_last_read)) {
+    if (!containers.some((obj: any) => obj.Id && obj.Id.indexOf(key) === 0)) {
+      delete _docker_cpu_last_read[key];
+    }
+  }
+};
 
+export const dockerContainers = async (all = false): Promise<DockerContainerData[]> => {
   const result: DockerContainerData[] = [];
   await nextTick();
   if (!_docker_socket) {
@@ -166,14 +171,7 @@ export const dockerContainers = async (all = false): Promise<DockerContainerData
   try {
     docker_containers = data;
     if (docker_containers && Object.prototype.toString.call(docker_containers) === '[object Array]' && docker_containers.length > 0) {
-      // GC in _docker_cpu_last_read
-      for (const key in _docker_cpu_last_read) {
-        if (Object.keys(_docker_cpu_last_read).includes(key)) {
-          if (!inContainers(docker_containers, key)) {
-            delete _docker_cpu_last_read[key];
-          }
-        }
-      }
+      gcDockerCpuLastRead(docker_containers);
 
       docker_containers.forEach((element) => {
         if (element.Names && Object.prototype.toString.call(element.Names) === '[object Array]' && element.Names.length > 0) {
@@ -365,10 +363,17 @@ export const dockerContainerStats = async (containerIds: string | string[] = '*'
     .filter((item) => item.trim());
   if (containerArray.length && containerIdsSanitized.trim() === '*') {
     containerArray = [];
-    const allContainers = await dockerContainers();
-    for (const container of (allContainers || []).filter(Boolean)) {
-      if (container?.id && container.state === 'running') {
-        containerArray.push(container.id.substring(0, 12));
+    // the plain list is enough here - dockerContainers() would inspect every container on top
+    if (!_docker_socket) {
+      _docker_socket = new DockerSocket();
+    }
+    const list: any = await _docker_socket.listContainers(false);
+    if (Array.isArray(list)) {
+      gcDockerCpuLastRead(list);
+      for (const container of list) {
+        if (container?.Id && container.State === 'running') {
+          containerArray.push(String(container.Id).substring(0, 12));
+        }
       }
     }
   }
@@ -420,9 +425,9 @@ const dockerContainerStatsSingle = async (containerId: string) => {
       _docker_socket = new DockerSocket();
     }
 
-    const dataInspect: any = await _docker_socket.getInspect(containerId);
+    // inspect only for RestartCount - both requests in parallel
+    const [dataInspect, data]: any[] = await Promise.all([_docker_socket.getInspect(containerId), _docker_socket.getStats(containerId)]);
     try {
-      const data: any = await _docker_socket.getStats(containerId);
       try {
         const stats = data;
         if (stats && typeof stats === 'object' && !stats.message) {
