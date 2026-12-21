@@ -116,7 +116,8 @@ const getWifiNetworkListIw = async (networkInterface: string) => {
           bssid: address,
           mode,
           channel: channel ? toInt(channel) : null,
-          frequency: frequency ? toInt(frequency.replace('.', '')) : null,
+          // iwlist reports GHz ('5.18 GHz') - dropping the dot only works with three decimals
+          frequency: frequency ? Math.round(Number.parseFloat(frequency) * 1000) || null : null,
           signalLevel: db,
           quality,
           security,
