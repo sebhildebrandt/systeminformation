@@ -30,7 +30,8 @@ const networkStatsSingle = async (iface: string): Promise<NetworkStatsData> => {
       const lines = stdout.split('\n');
       for (let i = 1; i < lines.length; i++) {
         const line = lines[i].replace(/ +/g, ' ').split(' ');
-        if (line?.[0] && line[7] && line[10]) {
+        // address rows repeat (or split) the interface counters - only the <Link#n> row has the totals
+        if (line?.[0] && line[7] && line[10] && line[2].startsWith('<Link')) {
           rx_bytes = rx_bytes + toInt(line[7]);
           // Ipkts / Opkts sit right before Ierrs / Oerrs
           rx_packets = rx_packets + toInt(line[4]);
