@@ -104,6 +104,9 @@ export const nvidiaDevices = async () => {
   return results;
 };
 
+// 0 is a valid reading (idle GPU, zero-RPM fan)
+const isNumber = (value: unknown): value is number => typeof value === 'number' && !Number.isNaN(value);
+
 export const mergeControllerNvidia = (controller: GpuData, nvidia: GpuNvidiaData | any) => {
   if (nvidia.driverVersion) {
     controller.driverVersion = nvidia.driverVersion;
@@ -117,7 +120,7 @@ export const mergeControllerNvidia = (controller: GpuData, nvidia: GpuNvidiaData
   if (nvidia.pciBus) {
     controller.pciBus = nvidia.pciBus;
   }
-  if (nvidia.fanSpeed) {
+  if (isNumber(nvidia.fanSpeed)) {
     controller.fanSpeed = nvidia.fanSpeed;
   }
   if (nvidia.memoryTotal) {
@@ -125,34 +128,34 @@ export const mergeControllerNvidia = (controller: GpuData, nvidia: GpuNvidiaData
     controller.vram = nvidia.memoryTotal;
     controller.vramDynamic = false;
   }
-  if (nvidia.memoryUsed) {
+  if (isNumber(nvidia.memoryUsed)) {
     controller.memoryUsed = nvidia.memoryUsed;
   }
-  if (nvidia.memoryFree) {
+  if (isNumber(nvidia.memoryFree)) {
     controller.memoryFree = nvidia.memoryFree;
   }
-  if (nvidia.utilizationGpu) {
+  if (isNumber(nvidia.utilizationGpu)) {
     controller.utilizationGpu = nvidia.utilizationGpu;
   }
-  if (nvidia.utilizationMemory) {
+  if (isNumber(nvidia.utilizationMemory)) {
     controller.utilizationMemory = nvidia.utilizationMemory;
   }
-  if (nvidia.temperatureGpu) {
+  if (isNumber(nvidia.temperatureGpu)) {
     controller.temperatureGpu = nvidia.temperatureGpu;
   }
-  if (nvidia.temperatureMemory) {
+  if (isNumber(nvidia.temperatureMemory)) {
     controller.temperatureMemory = nvidia.temperatureMemory;
   }
-  if (nvidia.powerDraw) {
+  if (isNumber(nvidia.powerDraw)) {
     controller.powerDraw = nvidia.powerDraw;
   }
   if (nvidia.powerLimit) {
     controller.powerLimit = nvidia.powerLimit;
   }
-  if (nvidia.clockCore) {
+  if (isNumber(nvidia.clockCore)) {
     controller.clockCore = nvidia.clockCore;
   }
-  if (nvidia.clockMemory) {
+  if (isNumber(nvidia.clockMemory)) {
     controller.clockMemory = nvidia.clockMemory;
   }
   return controller;

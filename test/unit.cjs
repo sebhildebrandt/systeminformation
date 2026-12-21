@@ -94,6 +94,14 @@ test('ioreg block statistics read by key (macOS)', () => {
   assert.strictEqual(r[1]['Bytes (Read)'], 2);
 });
 
+test('mergeControllerNvidia keeps 0 readings, drops NaN', () => {
+  const { mergeControllerNvidia } = require('../dist/common/nvidia.js');
+  const r = mergeControllerNvidia({}, { utilizationGpu: 0, fanSpeed: 0, utilizationMemory: Number.NaN });
+  assert.strictEqual(r.utilizationGpu, 0);
+  assert.strictEqual(r.fanSpeed, 0);
+  assert.ok(!('utilizationMemory' in r));
+});
+
 test('pruneNetworkStats drops gone interfaces, keeps all on an empty list', () => {
   const { pruneNetworkStats } = require('../dist/common/network.js');
   const cache = { eth0: {}, veth1: {}, veth2: {} };
