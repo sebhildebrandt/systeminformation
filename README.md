@@ -331,15 +331,15 @@ Full function reference with examples can be found at
 |                  | version       | X     | X   | X   | X   |     | version                          |
 |                  | releaseDate   | X     | X   |     | X   |     | release date                     |
 |                  | revision      | X     | X   |     | X   |     | revision                         |
-|                  | serial        | X     |     |     | X   |     | serial                           |
+|                  | serial        | X     | X   |     | X   |     | serial                           |
 | si.baseboard(cb) | {...}         | X     | X   | X   | X   |     | baseboard information            |
 |                  | manufacturer  | X     | X   | X   | X   |     | e.g. 'ASUS'                      |
 |                  | model         | X     | X   | X   | X   |     | model / product name             |
 |                  | version       | X     | X   | X   | X   |     | version                          |
 |                  | serial        | X     | X   | X   | X   |     | serial number                    |
 |                  | assetTag      | X     | X   | X   | X   |     | asset tag                        |
-|                  | memMax        | X     |     | X   | X   |     | max memory in bytes              |
-|                  | memSlots      | X     |     | X   | X   |     | memory slots on baseboard        |
+|                  | memMax        | X     | X   | X   | X   |     | max memory in bytes              |
+|                  | memSlots      | X     | X   | X   | X   |     | memory slots on baseboard        |
 | si.chassis(cb)   | {...}         | X     | X   | X   | X   |     | chassis information              |
 |                  | manufacturer  | X     | X   | X   | X   |     | e.g. 'MSI'                       |
 |                  | model         | X     | X   | X   | X   |     | model / product name             |
