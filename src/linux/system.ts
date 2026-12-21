@@ -50,29 +50,35 @@ export const system = async () => {
     result.model.toLowerCase().startsWith('droplet')
   ) {
     result.virtual = true;
-    switch (result.model.toLowerCase()) {
-      case 'virtualbox':
+    switch (true) {
+      case result.model.toLowerCase() === 'virtualbox':
         result.virtualHost = 'VirtualBox';
         break;
-      case 'vmware':
+      // e.g. VMware7,1
+      case result.model.toLowerCase().startsWith('vmware'):
         result.virtualHost = 'VMware';
         break;
-      case 'kvm':
+      case result.model.toLowerCase() === 'kvm':
         result.virtualHost = 'KVM';
         break;
-      case 'bochs':
+      case result.model.toLowerCase() === 'bochs':
         result.virtualHost = 'bochs';
         break;
     }
   }
-  if (result.manufacturer.toLowerCase().startsWith('vmware') || result.manufacturer.toLowerCase() === 'xen') {
+  const manufacturer = result.manufacturer.toLowerCase();
+  if (manufacturer.startsWith('vmware') || manufacturer === 'xen' || manufacturer.startsWith('qemu')) {
     result.virtual = true;
-    switch (result.manufacturer.toLowerCase()) {
-      case 'vmware':
+    switch (true) {
+      // e.g. "VMware, Inc."
+      case manufacturer.startsWith('vmware'):
         result.virtualHost = 'VMware';
         break;
-      case 'xen':
+      case manufacturer === 'xen':
         result.virtualHost = 'Xen';
+        break;
+      case manufacturer.startsWith('qemu'):
+        result.virtualHost = result.virtualHost || 'QEMU';
         break;
     }
   }
