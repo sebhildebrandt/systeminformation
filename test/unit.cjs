@@ -76,6 +76,9 @@ test('parseWinCache: unified L1 in bytes', () => {
   const r = parseWinCache({ L2CacheSize: 2048, L3CacheSize: 16384 }, [{ CacheType: 5, Level: 3, InstalledSize: 512 }]);
   assert.strictEqual(r.l1d, 256 * 1024);
   assert.strictEqual(r.l1i, 256 * 1024);
+  // two sockets: summed like split L1
+  const r2 = parseWinCache({}, [{ CacheType: 5, Level: 3, InstalledSize: 512 }, { CacheType: 5, Level: 3, InstalledSize: 512 }]);
+  assert.strictEqual(r2.l1d, 512 * 1024);
 });
 
 test('ioreg block statistics read by key (macOS)', () => {
