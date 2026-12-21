@@ -11,13 +11,21 @@ export const mem = async () => {
     );
     const lines = stdout.toString().split('\n');
     const pagesize = parseInt(getValue(lines, 'vm.stats.vm.v_page_size'), 10);
-    const inactive = parseInt(getValue(lines, 'vm.stats.vm.v_inactive_count'), 10) * pagesize;
-    const cache = parseInt(getValue(lines, 'vm.stats.vm.v_cache_count'), 10) * pagesize;
+    // OpenBSD / NetBSD know neither -i nor vm.stats - keep the os.totalmem / freemem defaults
+    if (Number.isNaN(pagesize)) {
+      return defaults;
+    }
+    const inactive = (parseInt(getValue(lines, 'vm.stats.vm.v_inactive_count'), 10) || 0) * pagesize;
+    // v_cache_count is gone on newer FreeBSD - sysctl -i then skips it
+    const cache = (parseInt(getValue(lines, 'vm.stats.vm.v_cache_count'), 10) || 0) * pagesize;
     const free = parseInt(getValue(lines, 'vm.stats.vm.v_free_count'), 10) * pagesize;
     const buffcache = inactive + cache;
     let total = parseInt(getValue(lines, 'hw.realmem'), 10);
     if (Number.isNaN(total)) {
       total = parseInt(getValue(lines, 'hw.physmem'), 10);
+    }
+    if (Number.isNaN(total) || Number.isNaN(free)) {
+      return defaults;
     }
     // the zfs ARC is wired memory the page counters report as used, but it is released on
     // demand down to c_min - without this `active` sits near total on a zfs host (#808).
