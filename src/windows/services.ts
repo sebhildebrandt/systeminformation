@@ -29,7 +29,8 @@ export const services = async (serviceNames: string): Promise<ServiceData[]> => 
         wincommand += ' -Filter "';
         srvs.forEach((srv: string) => {
           // whitelist: srv is inserted into a PowerShell string
-          wincommand += `Name='${psServiceName(srv)}' or `;
+          // display name too: the caption match below only sees what this filter returns
+          wincommand += `Name='${psServiceName(srv)}' or DisplayName='${psServiceName(srv)}' or `;
         });
         wincommand = `${wincommand.slice(0, -4)}"`;
       }
