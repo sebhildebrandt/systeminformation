@@ -286,7 +286,10 @@ const scanInterfaces = async (interfaces: any): Promise<NetworkInterfaceData[]> 
       networkInterfaceDefault(),
       getLinuxDeviceStatus(),
       getLinuxGateways(),
-      readdir('/sys/class/net').catch(() => [] as string[]),
+      // interfaces are symlinks, plain files like bonding_masters are not
+      readdir('/sys/class/net', { withFileTypes: true })
+        .then((entries) => entries.filter((e) => e.isSymbolicLink()).map((e) => e.name))
+        .catch(() => [] as string[]),
       readFileLines('/proc/net/wireless')
     ]);
     // os.networkInterfaces() only lists interfaces with an assigned address - sysfs knows the others too (#903, #355)
