@@ -5,37 +5,36 @@ const speaker = 'Speaker';
 const microphone = 'Microphone';
 const phone = 'Phone';
 
+// most specific first - 'Mikrofon von iPhone' is a microphone, 'Microsoft Teams Audio' is not
 export const audioTypeLabel = (type: string, input = false, output = false) => {
   type = type.toLowerCase();
   switch (true) {
-    case type.indexOf('input') >= 0:
+    case type.indexOf('high definition audio') >= 0:
+      return 'Sound Driver';
+    case type.indexOf('smart sound technology') >= 0:
+      return 'Digital Signal Processor';
+    case type.indexOf('digital o') >= 0:
+      return 'Digital Out';
+    case type.indexOf('line o') >= 0:
+      return 'Line Out';
+    case type.indexOf('controll') >= 0:
+      return 'Controller';
+    case /\bmic\b|microp|mikr/.test(type):
       return microphone;
-    case type.indexOf('display audio') >= 0:
-      return speaker;
-    case type.indexOf('speak') >= 0:
+    case type.indexOf('phone') >= 0 && type.indexOf('headphone') < 0:
+      return phone;
+    case type.indexOf('head') >= 0:
+      return 'Headset';
+    case type.indexOf('loud') >= 0:
       return speaker;
     case type.indexOf('laut') >= 0:
       return speaker;
-    case type.indexOf('loud') >= 0:
+    case type.indexOf('speak') >= 0:
       return speaker;
-    case type.indexOf('head') >= 0:
-      return 'Headset';
-    case type.indexOf('microp') >= 0:
+    case type.indexOf('display audio') >= 0:
+      return speaker;
+    case type.indexOf('input') >= 0:
       return microphone;
-    case type.indexOf('phone') >= 0:
-      return phone;
-    case type.indexOf('mikr') >= 0:
-      return microphone;
-    case type.indexOf('controll') >= 0:
-      return 'Controller';
-    case type.indexOf('line o') >= 0:
-      return 'Line Out';
-    case type.indexOf('digital o') >= 0:
-      return 'Digital Out';
-    case type.indexOf('smart sound technology') >= 0:
-      return 'Digital Signal Processor';
-    case type.indexOf('high definition audio') >= 0:
-      return 'Sound Driver';
     case output:
       return speaker;
     case input:

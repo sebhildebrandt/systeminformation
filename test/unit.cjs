@@ -173,6 +173,15 @@ test('bluetoothTypeLabel: most specific match wins', () => {
   assert.strictEqual(bluetoothTypeLabel('Keyboard and Mouse Combo'), 'Mouse');
 });
 
+test('audioTypeLabel: most specific match wins', () => {
+  const { audioTypeLabel } = require('../dist/common/mappings.js');
+  assert.strictEqual(audioTypeLabel('Jabra Headset Mic'), 'Microphone');
+  assert.strictEqual(audioTypeLabel('Mikrofon von iPhone', true, false), 'Microphone');
+  assert.strictEqual(audioTypeLabel('Headphones (Realtek)', false, true), 'Headset');
+  assert.strictEqual(audioTypeLabel('iPhone'), 'Phone');
+  assert.strictEqual(audioTypeLabel('Microsoft Teams Audio', false, true), 'Speaker');
+});
+
 test('darwinWifiSecurity: system_profiler security modes (macOS)', () => {
   const { darwinWifiSecurity } = require('../dist/common/darwin.js');
   const cases = {
