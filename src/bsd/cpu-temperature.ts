@@ -1,11 +1,11 @@
 import { cloneObj, nextTick } from '../common';
 import { initCpuTemperature } from '../common/defaults';
-import { exec } from '../common/exec';
+import { execSave } from '../common/exec';
 
 export const cpuTemperature = async () => {
   await nextTick();
   const result = cloneObj(initCpuTemperature);
-  const { stdout } = await exec('/sbin/sysctl -i dev.cpu | grep temp');
+  const { stdout } = await execSave('/sbin/sysctl -i dev.cpu | grep temp');
   const lines = stdout.toString().split('\n');
   let sum = 0;
   lines.forEach((line) => {
