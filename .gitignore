@@ -64,6 +64,7 @@ dist/
 
 # Notes
 NOTES.md
+AUDIT.md
 
 # AI assistants
 .claude/

@@ -55,7 +55,8 @@ export const processLoad = async (processNames: string): Promise<ProcessLoadData
             cpus: 0,
             mem
           });
-          let pname = '';
+          // '*' groups by process name
+          let pname = processes.length === 1 && processes[0] === '*' ? name : '';
           let inList = false;
           processes.forEach((proc: string) => {
             if (name.toLowerCase().indexOf(proc.toLowerCase()) >= 0 && !inList) {

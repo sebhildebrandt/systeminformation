@@ -62,12 +62,15 @@ export const processLoad = async (processNames: string): Promise<ProcessLoadData
           }
         });
 
+        const all = processes.length === 1 && processes[0] === '*';
         procStats.forEach((item) => {
           let listPos = -1;
           let inList = false;
-          let name = '';
+          let name = item.name;
           for (let j = 0; j < result.length; j++) {
-            if (item.name.toLowerCase().indexOf(result[j].proc.toLowerCase()) >= 0) {
+            // '*' groups by exact name, otherwise 'node' would also collect 'nodemon'
+            const proc = result[j].proc.toLowerCase();
+            if (all ? item.name.toLowerCase() === proc : item.name.toLowerCase().indexOf(proc) >= 0) {
               listPos = j;
             }
           }
@@ -79,7 +82,7 @@ export const processLoad = async (processNames: string): Promise<ProcessLoadData
           });
           // console.log(item);
           // console.log(listPos);
-          if ((processes.length === 1 && processes[0] === '*') || inList) {
+          if (all || inList) {
             if (listPos < 0) {
               result.push({
                 proc: name,
