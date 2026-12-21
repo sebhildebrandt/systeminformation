@@ -94,7 +94,13 @@ const parseLinesDarwinNics = (sections: any[]) => {
 
 const getBsdNics = async () => {
   try {
-    const { stdout } = await exec('/sbin/ifconfig -v', { maxBuffer: MAX_BUFFER_SIZE });
+    let stdout = '';
+    try {
+      ({ stdout } = await exec('/sbin/ifconfig -v', { maxBuffer: MAX_BUFFER_SIZE }));
+    } catch {
+      // OpenBSD ifconfig has no -v
+      ({ stdout } = await exec('/sbin/ifconfig -a', { maxBuffer: MAX_BUFFER_SIZE }));
+    }
     const lines = stdout.split('\n');
     const nsections = splitSectionsNics(lines);
     return parseLinesDarwinNics(nsections);
@@ -291,11 +297,14 @@ const scanInterfaces = async (interfaces: any): Promise<NetworkInterfaceData[]> 
         bridgeMembers: nic.bridgeMembers
       };
       result.push(entry);
-      dhcpJobs.push(
-        getBsdIfaceDHCPstatus(ifaceSanitized).then((dhcp) => {
-          entry.dhcp = dhcp;
-        })
-      );
+      // ipconfig getpacket is macOS only
+      if (DARWIN) {
+        dhcpJobs.push(
+          getBsdIfaceDHCPstatus(ifaceSanitized).then((dhcp) => {
+            entry.dhcp = dhcp;
+          })
+        );
+      }
     }
     await Promise.all(dhcpJobs);
     _interfaces = cloneObj(interfaces);
