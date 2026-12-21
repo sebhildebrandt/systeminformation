@@ -91,7 +91,7 @@ export const networkConnections = async (): Promise<NetworkConnectionData[]> => 
             const proc = lineParts[6].replace('users:(("', '').replace(/"/g, '').split(',');
             if (proc.length > 2) {
               process = proc[0].split(' ')[0].split(':')[0];
-              pid = toInt(proc[1]);
+              pid = toInt(proc[1].replace('pid=', '')) || null;
             }
           }
           if (connstate) {
