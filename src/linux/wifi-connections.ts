@@ -13,7 +13,7 @@ type interfaceList = {
   channel: number;
 };
 
-const interfaceListLinux = async () => {
+export const interfaceListLinux = async () => {
   const result: interfaceList[] = [];
   let stdout = '';
   try {
@@ -65,7 +65,7 @@ const interfaceListLinux = async () => {
   }
 };
 
-const nmiDeviceLinux = async (networkInterface: string) => {
+export const nmiDeviceLinux = async (networkInterface: string) => {
   const cmd = `nmcli -t -f general,wifi-properties,capabilities,ip4,ip6 device show ${networkInterface} 2>/dev/null`;
   try {
     const { stdout } = await exec(cmd, execOptsLinux);
