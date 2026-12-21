@@ -258,15 +258,15 @@ Full function reference with examples can be found at [https://systeminformation
 |                | version       | X     | X   | X   | X   |     | version                                                                              |
 |                | releaseDate   | X     | X   |     | X   |     | release date                                                                         |
 |                | revision      | X     | X   |     | X   |     | revision                                                                             |
-|                | serial        | X     |     |     | X   |     | serial                                                                               |
+|                | serial        | X     | X   |     | X   |     | serial                                                                               |
 | si.baseboard() | {...}         | X     | X   | X   | X   |     | baseboard information                                                                |
 |                | manufacturer  | X     | X   | X   | X   |     | e.g. 'ASUS'                                                                          |
 |                | model         | X     | X   | X   | X   |     | model / product name                                                                 |
 |                | version       | X     | X   | X   | X   |     | version                                                                              |
 |                | serial        | X     | X   | X   | X   |     | serial number                                                                        |
 |                | assetTag      | X     | X   | X   | X   |     | asset tag                                                                            |
-|                | memMax        | X     |     | X   | X   |     | max memory in bytes                                                                  |
-|                | memSlots      | X     |     | X   | X   |     | memory slots on baseboard                                                            |
+|                | memMax        | X     | X   | X   | X   |     | max memory in bytes                                                                  |
+|                | memSlots      | X     | X   | X   | X   |     | memory slots on baseboard                                                            |
 | si.chassis()   | {...}         | X     | X   | X   | X   |     | chassis information                                                                  |
 |                | manufacturer  | X     | X   | X   | X   |     | e.g. 'MSI'                                                                           |
 |                | model         | X     | X   | X   | X   |     | model / product name                                                                 |
@@ -530,8 +530,8 @@ On Linux, `si.gpu()` also covers the integrated GPU of NVIDIA Tegra / Jetson boa
 |                                  | currentLoadIrq    | X     |     | X   | X   | X   | CPU load system in %                                                                             |
 |                                  | rawCurrentLoad... | X     |     | X   | X   | X   | CPU load raw values (ticks)                                                                      |
 |                                  | cpus[]            | X     |     | X   | X   | X   | current loads per CPU in % + raw ticks                                                           |
-|                                  | cpus[].coreId     | X     |     | X   | X   |     | physical core of this logical CPU (null if unknown, macOS: Apple Silicon only)                   |
-|                                  | cpus[].socketId   | X     |     | X   | X   |     | socket / package of this logical CPU (null if unknown, macOS: Apple Silicon only)                |
+|                                  | cpus[].coreId     | X     |     | X   | X   |     | physical core of this logical CPU (macOS: Apple Silicon only)                                    |
+|                                  | cpus[].socketId   | X     |     | X   | X   |     | socket / package of this logical CPU (macOS: Apple Silicon only)                                 |
 | si.cpuFullLoad()                 | : integer         | X     |     | X   | X   |     | CPU full load since bootup in %<br>`fullLoad()` is deprecated (alias)                            |
 | si.processes()                   | {...}             | X     | X   | X   | X   | X   | # running processes                                                                              |
 |                                  | all               | X     | X   | X   | X   | X   | # of all processes                                                                               |
@@ -797,7 +797,7 @@ On Linux, `si.gpu()` also covers the integrated GPU of NVIDIA Tegra / Jetson boa
 |                              | [0].destination    | X     | X   | X   | X   |     | destination in CIDR notation (default route: 0.0.0.0/0 or ::/0)                                                                                                                                                |
 |                              | [0].gateway        | X     | X   | X   | X   |     | next hop (empty if directly connected)                                                                                                                                                                         |
 |                              | [0].iface          | X     | X   | X   | X   |     | interface                                                                                                                                                                                                      |
-|                              | [0].metric         | X     |     |     | X   |     | metric (Windows: route + interface metric), null if unknown                                                                                                                                                    |
+|                              | [0].metric         | X     |     |     | X   |     | metric (Windows: route + interface metric)                                                                                                                                                                     |
 |                              | [0].family         | X     | X   | X   | X   |     | IPv4 or IPv6                                                                                                                                                                                                   |
 | si.networkStats(interfaces)  | [{...}]            | X     | X   | X   | X   |     | current network stats of given interfaces<br>interfaces: comma separated string or array<br>interfaces parameter is optional<br>defaults to first external network interface,<br />Pass '*' for all interfaces |
 |                              | [0].iface          | X     | X   | X   | X   |     | interface                                                                                                                                                                                                      |
