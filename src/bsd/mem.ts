@@ -2,6 +2,20 @@ import { getValue, nextTick } from '../common';
 import { initMemData } from '../common/defaults';
 import { execSave } from '../common/exec';
 
+// swapinfo -k: "Device 1K-blocks Used Avail Capacity", one line per device, "Total" with more than one
+export const parseSwapinfo = (stdout: string) => {
+  let total = 0;
+  let used = 0;
+  for (const line of stdout.split('\n').slice(1)) {
+    const parts = line.trim().split(/\s+/);
+    if (parts.length >= 4 && parts[0] !== 'Total') {
+      total += (parseInt(parts[1], 10) || 0) * 1024;
+      used += (parseInt(parts[2], 10) || 0) * 1024;
+    }
+  }
+  return { total, used };
+};
+
 export const mem = async () => {
   await nextTick();
   const defaults = initMemData();
@@ -34,6 +48,7 @@ export const mem = async () => {
     const arcMin = parseInt(getValue(lines, 'kstat.zfs.misc.arcstats.c_min'), 10) || 0;
     const arc = Math.max(arcSize - arcMin, 0);
     const available = Math.min(total, buffcache + free + arc);
+    const swap = parseSwapinfo((await execSave('swapinfo -k')).stdout);
     return {
       ...defaults,
       total,
@@ -42,9 +57,9 @@ export const mem = async () => {
       buffcache,
       available,
       active: total - available,
-      swaptotal: 0,
-      swapfree: 0,
-      swapused: 0
+      swaptotal: swap.total,
+      swapfree: swap.total - swap.used,
+      swapused: swap.used
     };
   } catch {}
   return defaults;

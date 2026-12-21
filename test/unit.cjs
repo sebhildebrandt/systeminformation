@@ -202,6 +202,13 @@ test('networkConnections: netstat -na format (bsd)', () => {
   );
 });
 
+test('parseSwapinfo: swapinfo -k (bsd)', () => {
+  const { parseSwapinfo } = require('../dist/bsd/mem.js');
+  const out = ['Device          1K-blocks     Used    Avail Capacity', '/dev/ada0p3       2097152    10240  2086912     0%', '/dev/md99         1048576        0  1048576     0%', 'Total             3145728    10240  3135488     0%'].join('\n');
+  assert.deepStrictEqual(parseSwapinfo(out), { total: 3145728 * 1024, used: 10240 * 1024 });
+  assert.deepStrictEqual(parseSwapinfo(''), { total: 0, used: 0 });
+});
+
 test('darwinWifiSecurity: system_profiler security modes (macOS)', () => {
   const { darwinWifiSecurity } = require('../dist/common/darwin.js');
   const cases = {
