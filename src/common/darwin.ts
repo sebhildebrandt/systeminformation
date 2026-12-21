@@ -1,6 +1,8 @@
 import { constants } from 'node:fs';
 import { access } from 'node:fs/promises';
+import { MAX_BUFFER_SIZE } from './const';
 import { parseDateUnix } from './datetime';
+import { exec, shareInflight } from './exec';
 import type { UserData } from './types';
 
 export const darwinXcodeExists = async () => {
@@ -306,3 +308,23 @@ export const parseUsersDarwin = (data: string): UserData[] => {
   });
   return result;
 };
+
+// "Statistics" = {"Operations (Write)"=1,"Bytes (Read)"=2,...} of every block storage driver - read by key,
+// the order is a dictionary order macOS does not guarantee. disksIO() and fsStats() share one ioreg call
+export const parseIoregBlockStatistics = (stdout: string) =>
+  stdout
+    .split('\n')
+    .filter((line) => line.includes('"Statistics" = {'))
+    .map((line) => {
+      const stats: Record<string, number> = {};
+      for (const [, key, value] of line.matchAll(/"([^"]+)"=(\d+)/g)) {
+        stats[key] = Number(value);
+      }
+      return stats;
+    });
+
+export const ioregBlockStatistics = () =>
+  shareInflight('ioregBlockStatistics', async () => {
+    const { stdout } = await exec('ioreg -c IOBlockStorageDriver -k Statistics -r -w0', { maxBuffer: MAX_BUFFER_SIZE });
+    return parseIoregBlockStatistics(stdout.toString());
+  });

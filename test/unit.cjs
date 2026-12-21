@@ -78,6 +78,19 @@ test('parseWinCache: unified L1 in bytes', () => {
   assert.strictEqual(r.l1i, 256 * 1024);
 });
 
+test('ioreg block statistics read by key (macOS)', () => {
+  const { parseIoregBlockStatistics } = require('../dist/common/darwin.js');
+  const stdout = [
+    '+-o IOBlockStorageDriver  <class IOBlockStorageDriver>',
+    '  |   "Statistics" = {"Bytes (Write)"=5,"Operations (Read)"=7,"Latency Time (Read)"=0,"Bytes (Read)"=9,"Operations (Write)"=3}',
+    '  |   "Statistics" = {"Operations (Write)"=1,"Bytes (Read)"=2}'
+  ].join('\n');
+  const r = parseIoregBlockStatistics(stdout);
+  assert.strictEqual(r.length, 2);
+  assert.deepStrictEqual([r[0]['Bytes (Read)'], r[0]['Bytes (Write)'], r[0]['Operations (Read)'], r[0]['Operations (Write)']], [9, 5, 7, 3]);
+  assert.strictEqual(r[1]['Bytes (Read)'], 2);
+});
+
 test('networkConnections: ss pid (linux)', async () => {
   const { networkConnections } = require('../dist/linux/network-connections.js');
   const r = await withExecSave([['ss -tunap', 'tcp ESTAB 0 0 127.0.0.1:3000 127.0.0.1:51234 users:(("node",pid=244,fd=20))']], networkConnections);

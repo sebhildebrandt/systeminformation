@@ -1,7 +1,6 @@
-import { nextTick, toInt } from '../common';
-import { MAX_BUFFER_SIZE } from '../common/const';
+import { nextTick } from '../common';
+import { ioregBlockStatistics } from '../common/darwin';
 import { initFsStats } from '../common/defaults';
-import { exec } from '../common/exec';
 import { _fs_speed, calcFsSpeed } from '../common/filesys';
 import { cloneObj } from '../common/index';
 import type { FsStatsData } from '../common/types';
@@ -13,19 +12,10 @@ export const fsStats = async (): Promise<FsStatsData> => {
     let rx = 0;
     let wx = 0;
     try {
-      const { stdout } = await exec('ioreg -c IOBlockStorageDriver -k Statistics -r -w0 | sed -n "/IOBlockStorageDriver/,/Statistics/p" | grep "Statistics" | tr -cd "01234567890,\n"', {
-        maxBuffer: MAX_BUFFER_SIZE
-      });
-      const lines = stdout.toString().split('\n');
-      lines.forEach((line) => {
-        line = line.trim();
-        if (line !== '') {
-          const lineParts = line.split(',');
-
-          rx += toInt(lineParts[2]);
-          wx += toInt(lineParts[9]);
-        }
-      });
+      for (const stats of await ioregBlockStatistics()) {
+        rx += stats['Bytes (Read)'] || 0;
+        wx += stats['Bytes (Write)'] || 0;
+      }
       return calcFsSpeed(rx, wx);
     } catch {
       return defaults;

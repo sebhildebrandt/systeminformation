@@ -1,7 +1,6 @@
-import { nextTick, toInt } from '../common';
-import { MAX_BUFFER_SIZE } from '../common/const';
+import { nextTick } from '../common';
+import { ioregBlockStatistics } from '../common/darwin';
 import { initDiskIo } from '../common/defaults';
-import { exec } from '../common/exec';
 import { _disk_io, calcDiskIO } from '../common/filesys';
 import { cloneObj } from '../common/index';
 import type { DisksIOData } from '../common/types';
@@ -17,19 +16,10 @@ export const disksIO = async (): Promise<DisksIOData> => {
     const tWaitTime = 0;
 
     try {
-      const { stdout } = await exec('ioreg -c IOBlockStorageDriver -k Statistics -r -w0 | sed -n "/IOBlockStorageDriver/,/Statistics/p" | grep "Statistics" | tr -cd "01234567890,\n"', {
-        maxBuffer: MAX_BUFFER_SIZE
-      });
-      const lines = stdout.toString().split('\n');
-      lines.forEach((line) => {
-        line = line.trim();
-        if (line !== '') {
-          const lineParts = line.split(',');
-
-          rIO += toInt(lineParts[10]);
-          wIO += toInt(lineParts[0]);
-        }
-      });
+      for (const stats of await ioregBlockStatistics()) {
+        rIO += stats['Operations (Read)'] || 0;
+        wIO += stats['Operations (Write)'] || 0;
+      }
       return calcDiskIO(rIO, wIO, rWaitTime, wWaitTime, tWaitTime);
     } catch {
       return defaults;
