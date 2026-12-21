@@ -65,10 +65,18 @@ export const interfaceListLinux = async () => {
   }
 };
 
+// interface names come from iw / nmcli output - passed as argument, never through a shell
+const isSafeInterface = (networkInterface: string) => Boolean(networkInterface) && !networkInterface.startsWith('-');
+
 export const nmiDeviceLinux = async (networkInterface: string) => {
-  const cmd = `nmcli -t -f general,wifi-properties,capabilities,ip4,ip6 device show ${networkInterface} 2>/dev/null`;
+  if (!isSafeInterface(networkInterface)) {
+    return {};
+  }
   try {
-    const { stdout } = await exec(cmd, execOptsLinux);
+    const stdout = await execSecure('nmcli', ['-t', '-f', 'general,wifi-properties,capabilities,ip4,ip6', 'device', 'show', networkInterface], { ...execOptsLinux, timeout: 5000 });
+    if (!stdout) {
+      return {};
+    }
     const lines = stdout.split('\n');
     const uuid = getValue(lines, 'GENERAL.CON-UUID');
     // connection name; often equals the SSID - only a fallback if the profile lookup fails
@@ -114,12 +122,14 @@ const nmiConnectionLinux = async (uuid: string) => {
 };
 
 const wpaConnectionLinux = async (networkInterface: string) => {
-  if (!networkInterface) {
+  if (!isSafeInterface(networkInterface)) {
     return {};
   }
-  const cmd = `wpa_cli -i ${networkInterface} status 2>&1`;
   try {
-    const { stdout } = await exec(cmd, execOptsLinux);
+    const stdout = await execSecure('wpa_cli', ['-i', networkInterface, 'status'], { ...execOptsLinux, timeout: 5000 });
+    if (!stdout) {
+      return {};
+    }
     const lines = stdout.split('\n');
 
     const freq = toInt(getValue(lines, 'freq', '='));
