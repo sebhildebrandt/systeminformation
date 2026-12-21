@@ -364,6 +364,15 @@ const parseLinesLinuxControllers = async (lines: string[]) => {
                   .split('(')[0]
                   .trim();
               }
+              currentController.bus = pciIDs.length > 0 && isExternal ? 'PCIe' : 'Onboard';
+              currentController.vram = null;
+              currentController.vramDynamic = false;
+            } else {
+              // no company suffix to split at (e.g. "VMware SVGA II Adapter") - keep the whole name as model
+              currentController.model = parts[1].split('(')[0].trim();
+              currentController.bus = pciIDs.length > 0 && isExternal ? 'PCIe' : 'Onboard';
+              currentController.vram = null;
+              currentController.vramDynamic = false;
             }
           }
           if (currentController.model && subsystem.indexOf(currentController.model) !== -1) {
