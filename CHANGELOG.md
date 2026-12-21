@@ -171,6 +171,7 @@ For major (breaking) changes - **version 6, 5, 4, 3 and 2** - see end of page.
 
 | Version | Date       | Comment                                                                                             |
 | ------- | ---------- | --------------------------------------------------------------------------------------------------- |
+| 6.2.0      | 2026-12-21 | `processes()` added `cpuCore` (linux) and `threads` (linux, windows) |
 | 6.1.1      | 2026-12-20 | `versions()`, `getStaticData()`, `getAllData()` commands now run with a fixed working directory (linux, macOS, BSD, security) |
 | 6.1.0      | 2026-12-20 | new `platformSecurity()` (secure boot incl. 2023 certificates, TPM / Apple security chip, DMA protection, SIP, SSV, VBS / HVCI, kernel lockdown, SELinux / AppArmor, also in `getStaticData()`); replaces `osInfo().security` (now `os.accessControl`, SIP as `os.sip` boolean) and `bios().iBridge` (now `secureBoot.level` enum and `securityChip`, `bootUuid` removed); `bluetoothDevices()` improved manufacturer detection (macOS) |
 | 6.0.5      | 2026-12-18 | `cpuFlags()` added `avx`, `avx2`, `avx512` (windows, macOS, BSD), Linux flag names on all platforms, Apple Silicon features, fixed wrong flags (windows), `cpu()` fixed speed on Intel Macs |

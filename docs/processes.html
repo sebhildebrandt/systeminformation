@@ -432,6 +432,24 @@ console.log(data);</code></pre>
                   <td>process cpu time in seconds (own, without reaped children); null if not available</td>
                 </tr>
                 <tr>
+                  <td>...[0].cpuCore</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W"></td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>CPU core the process last ran on (snapshot); null if not available</td>
+                </tr>
+                <tr>
+                  <td>...[0].threads</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>number of threads; null if not available</td>
+                </tr>
+                <tr>
                   <td>...[0].mem</td>
                   <td class="os-cell" data-os="L">X</td>
                   <td class="os-cell" data-os="B">X</td>
@@ -571,6 +589,8 @@ console.log(data);</code></pre>
       cpuu: 0.04084113255431208,
       cpus: 0.00420463676138747,
       cpuTime: 12.34,
+      cpuCore: 3,
+      threads: 1,
       mem: 0,
       priority: 19,
       memVsz: 166144,

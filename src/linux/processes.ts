@@ -186,6 +186,8 @@ const parseLine = async (line: string): Promise<ProcessesProcessData | null> => 
     cpuu: 0,
     cpus: 0,
     cpuTime,
+    cpuCore: null,
+    threads: null,
     mem: mem,
     priority: priority,
     memVsz: vsz,
@@ -284,6 +286,8 @@ const parseProcesses2 = (lines: string[]) => {
         tty: parts[7],
         user: parts[8],
         cpuTime: null,
+        cpuCore: null,
+        threads: null,
         command: command,
         params: '',
         path: ''
@@ -344,6 +348,8 @@ export const processes = async (): Promise<ProcessesData> => {
                 result.list[listPos].cpuTime = (resultProcess.utime + resultProcess.stime) / 100;
                 result.list[listPos].cpuu = resultProcess.cpuu;
                 result.list[listPos].cpus = resultProcess.cpus;
+                result.list[listPos].cpuCore = resultProcess.cpuCore ?? null;
+                result.list[listPos].threads = resultProcess.threads ?? null;
               }
 
               // save new values

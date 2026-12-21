@@ -1001,6 +1001,8 @@ export type ProcStatData = {
   cpuu: number;
   cpus: number;
   mem?: number;
+  threads?: number | null;
+  cpuCore?: number | null;
 };
 
 export type ProcessCpuStatData = {
@@ -1038,6 +1040,8 @@ export type ProcessesProcessData = {
   cpuu: number;
   cpus: number;
   cpuTime: number | null;
+  cpuCore: number | null;
+  threads: number | null;
   mem: number;
   priority: number;
   memVsz: number;

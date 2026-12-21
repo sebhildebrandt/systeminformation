@@ -46,6 +46,9 @@ export const calcProcStatLinux = (line: string, all: number, _cpu_old: ProcessCp
       const pid = toInt(line.substring(0, open));
       const utime = toInt(parts[12]);
       const stime = toInt(parts[13]);
+      // parts[i] is stat field i + 2: num_threads (20), processor (39)
+      const threads = parts.length > 18 ? toInt(parts[18]) : null;
+      const cpuCore = parts.length > 37 ? toInt(parts[37]) : null;
       // calc - child times (cutime/cstime) are deliberately left out: reaping a child adds its
       // whole lifetime in one interval, which is what produced the >100% spikes in #1007.
       // top, htop and Task Manager exclude them too.
@@ -67,7 +70,9 @@ export const calcProcStatLinux = (line: string, all: number, _cpu_old: ProcessCp
         utime: utime,
         stime: stime,
         cpuu: clamped.cpuu,
-        cpus: clamped.cpus
+        cpus: clamped.cpus,
+        threads,
+        cpuCore
       };
     }
   }

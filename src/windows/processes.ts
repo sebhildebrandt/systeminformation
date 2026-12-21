@@ -79,7 +79,7 @@ export const processes = async (): Promise<ProcessesData> => {
     try {
       const [processList, states] = await Promise.all([
         ps.exec(
-          `Get-CimInstance Win32_Process | select-Object ProcessId,ParentProcessId,Caption,CommandLine,ExecutablePath,UserModeTime,KernelModeTime,WorkingSetSize,Priority,PageFileUsage,
+          `Get-CimInstance Win32_Process | select-Object ProcessId,ParentProcessId,Caption,CommandLine,ExecutablePath,UserModeTime,KernelModeTime,WorkingSetSize,Priority,PageFileUsage,ThreadCount,
         @{n="CreationDate";e={$_.CreationDate.ToString("yyyy-MM-dd HH:mm:ss")}} | ConvertTo-Json -compress`
         ),
         getWindowsProcessStates()
@@ -127,6 +127,8 @@ export const processes = async (): Promise<ProcessesData> => {
             cpus: 0,
             // Win32_Process reports 100-nanosecond units
             cpuTime: (utime + stime) / 1e7,
+            cpuCore: null,
+            threads: element.ThreadCount ?? null,
             mem: (memw / totalmem()) * 100,
             priority: element.Priority || 0,
             memVsz: element.PageFileUsage || null,
