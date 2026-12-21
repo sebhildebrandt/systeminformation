@@ -28,7 +28,10 @@ const pickResult = (data: any, value: string) => {
     keys = (keys.split(')')[1] || '').trim();
   }
   if (keys.indexOf('|') >= 0) {
-    filterParts = (keys.split('|')[1] || '').trim().split(':');
+    // split at the first ':' only - MAC / IPv6 addresses, times or 'eth0:1' contain ':' themselves
+    const filter = (keys.split('|')[1] || '').trim();
+    const pos = filter.indexOf(':');
+    filterParts = pos >= 0 ? [filter.substring(0, pos), filter.substring(pos + 1)] : [];
     keys = (keys.split('|')[0] || '').trim();
   }
   const keyList = keys.replace(/,/g, ' ').replace(/ +/g, ' ').trim().split(' ');
