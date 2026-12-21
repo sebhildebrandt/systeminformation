@@ -1,6 +1,6 @@
 import { readdir, stat } from 'node:fs/promises';
 import { execOptsWin, LINUX, WINDIR, WINDOWS } from './const';
-import { execFile } from './exec';
+import { execSecure, shareInflight } from './exec';
 import { isSafePathSegment } from './security';
 import type { GpuData, GpuNvidiaData } from './types';
 
@@ -46,18 +46,18 @@ export const getNvidiaSmi = async () => {
   return _nvidiaSmiPath;
 };
 
-export const nvidiaSmi = async () => {
-  const nvidiaSmiExe = await getNvidiaSmi();
-  if (nvidiaSmiExe) {
-    const nvidiaSmiOpts =
-      '--query-gpu=driver_version,pci.sub_device_id,name,pci.bus_id,fan.speed,memory.total,memory.used,memory.free,utilization.gpu,utilization.memory,temperature.gpu,temperature.memory,power.draw,power.limit,clocks.gr,clocks.mem --format=csv,noheader,nounits';
-    try {
-      const { stdout } = await execFile(nvidiaSmiExe, nvidiaSmiOpts.split(' '), execOptsWin);
-      return String(stdout);
-    } catch {}
-  }
-  return '';
-};
+// a wedged driver can block nvidia-smi for minutes: execSecure settles on the timeout even then.
+// gpu() and graphics() running in parallel share one call
+export const nvidiaSmi = () =>
+  shareInflight('nvidia-smi', async () => {
+    const nvidiaSmiExe = await getNvidiaSmi();
+    if (nvidiaSmiExe) {
+      const nvidiaSmiOpts =
+        '--query-gpu=driver_version,pci.sub_device_id,name,pci.bus_id,fan.speed,memory.total,memory.used,memory.free,utilization.gpu,utilization.memory,temperature.gpu,temperature.memory,power.draw,power.limit,clocks.gr,clocks.mem --format=csv,noheader,nounits';
+      return execSecure(nvidiaSmiExe, nvidiaSmiOpts.split(' '), { ...execOptsWin, timeout: 10000 });
+    }
+    return '';
+  });
 
 const safeParseNumber = (value: any) => {
   if ([null, undefined].includes(value)) {
