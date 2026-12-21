@@ -1,5 +1,5 @@
 import { EOL } from 'node:os';
-import { getValue, nextTick, toInt } from '../common';
+import { decodeHexEscapes, getValue, nextTick, toInt } from '../common';
 import { execOptsLinux } from '../common/const';
 import { exec, timeout } from '../common/exec';
 import { wifiDBFromQuality, wifiQualityFromDB } from '../common/network';
@@ -60,7 +60,7 @@ const getWifiNetworkListIw = async (networkInterface: string) => {
         const db = dbParts.length > 1 ? toInt(dbParts[1]) : 0;
         const quality = db ? wifiQualityFromDB(db) : 0;
         // iwlist quotes the ESSID: ESSID:"name"
-        const ssid = getValue(lines, 'essid', ':', true).replace(/^"(.*)"$/, '$1');
+        const ssid = decodeHexEscapes(getValue(lines, 'essid', ':', true).replace(/^"(.*)"$/, '$1'));
 
         // security and wpa-flags
         const isWpa = element.indexOf(' WPA ') >= 0;

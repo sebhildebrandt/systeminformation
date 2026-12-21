@@ -2,7 +2,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import { DARWIN, execOptsLinux, execOptsWin, FREEBSD, LINUX, NETBSD, WINDOWS } from './const';
 import { initDiskIo, initFsBlockDevice, initFsStats } from './defaults';
 import { exec, execSecure } from './exec';
-import { cloneObj, getValue, sortByKey, toInt, unique } from './index';
+import { cloneObj, decodeHexEscapes, getValue, sortByKey, toInt, unique } from './index';
 import { isSafePathSegment } from './security';
 import type { FsBlockDevicesData } from './types';
 
@@ -244,7 +244,7 @@ export const blkStdoutToObject = (stdout: string) =>
       const disk: { [key: string]: string } = {};
       for (const [, key, value] of line.matchAll(/([A-Z]+)="([^"]*)"/g)) {
         if (BLK_KEYS[key]) {
-          disk[BLK_KEYS[key]] = value.replace(/(?:\\x[0-9a-fA-F]{2})+/g, (hex) => Buffer.from(hex.replace(/\\x/g, ''), 'hex').toString('utf8'));
+          disk[BLK_KEYS[key]] = decodeHexEscapes(value);
         }
       }
       return Object.keys(disk).length ? JSON.stringify(disk) : '';

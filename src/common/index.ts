@@ -32,6 +32,9 @@ export const getValue = (lines: string[], property: string, separator = ':', tri
 };
 
 // array params are joined to the comma separated form the string sanitizers expect
+// \xHH byte escapes (blkid, lsblk, iwlist) decoded as UTF-8
+export const decodeHexEscapes = (str: string): string => str.replace(/(?:\\x[0-9a-fA-F]{2})+/g, (hex) => Buffer.from(hex.replace(/\\x/g, ''), 'hex').toString('utf8'));
+
 export const joinList = (value: string | string[]): string => (Array.isArray(value) ? value.filter((item) => typeof item === 'string').join(',') : value);
 
 export const nextTick = () =>
