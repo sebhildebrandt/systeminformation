@@ -25,7 +25,13 @@ export const wifiNetworks = async () => {
         const bssidLine = bssidLines[0].split(':').splice(1);
         const bssid = bssidLine.join(':').trim().toLowerCase();
         if (bssid && bssidLines && bssidLines.length > 3) {
-          const channel = toInt((bssidLines[3].split(':').pop() || '').trim());
+          // windows 11 adds "Band : 5 GHz" before the channel - take the first plain number (any language)
+          const channel = toInt(
+            bssidLines
+              .slice(3, 5)
+              .map((line) => (line.split(':').pop() || '').trim())
+              .find((value) => /^\d+$/.test(value)) || ''
+          );
           const quality = (bssidLines[1].split(':').pop() || '').trim();
           const securityStr = (ssidLines[2].split(':').pop() || '').trim();
           const wpaStr = (ssidLines[3].split(':').pop() || '').trim();

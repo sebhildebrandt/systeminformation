@@ -146,6 +146,25 @@ test('netsh wlan show interfaces: two adapters (windows)', async () => {
   }
 });
 
+test('netsh wlan show networks: channel with and without Band line (windows)', async () => {
+  const { ps } = require('../dist/common/windows.js');
+  const { EOL } = require('node:os');
+  const net = (ssid, bssid, band) =>
+    [`SSID 1 : ${ssid}`, '    Network type            : Infrastructure', '    Authentication          : WPA2-Personal', '    Encryption              : CCMP', `    BSSID 1                 : ${bssid}`, '         Signal             : 80%', '         Radio type         : 802.11ax']
+      .concat(band ? ['         Band               : 5 GHz'] : [])
+      .concat(['         Channel            : 36', '         Basic rates (Mbps) : 6 12 24', '         Other rates (Mbps) : 9 18 36'])
+      .join(EOL);
+  const stdout = ['Interface name : Wi-Fi', 'There are 2 networks currently visible.', '', net('A', 'aa:aa:aa:aa:aa:aa', true), '', net('B', 'bb:bb:bb:bb:bb:bb', false), ''].join(EOL);
+  const orig = ps.exec;
+  ps.exec = async () => stdout;
+  try {
+    const r = await require('../dist/windows/wifi-networks.js').wifiNetworks();
+    assert.deepStrictEqual(r.map((n) => [n.ssid, n.channel, n.frequency]), [['A', 36, 5180], ['B', 36, 5180]]);
+  } finally {
+    ps.exec = orig;
+  }
+});
+
 test('darwinWifiSecurity: system_profiler security modes (macOS)', () => {
   const { darwinWifiSecurity } = require('../dist/common/darwin.js');
   const cases = {
