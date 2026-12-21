@@ -101,10 +101,11 @@ const parseLine = async (line: string): Promise<ProcessesProcessData | null> => 
   const rss = toInt(rssValue);
   const nice = toInt(niceValue) || 0;
   const started = !SUNOS ? parseElapsedTime(timeValue) : parseTimeUnix(timeValue);
+  // I: idle - BSD processes sleeping longer than about 20 s, idle kernel threads on linux
   const state =
     stateValue[0] === 'R'
       ? 'running'
-      : stateValue[0] === 'S'
+      : stateValue[0] === 'S' || stateValue[0] === 'I'
         ? 'sleeping'
         : stateValue[0] === 'T'
           ? 'stopped'
