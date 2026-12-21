@@ -1,7 +1,7 @@
 import { readdir, readlink } from 'node:fs/promises';
 import { getValue, nextTick, toInt } from '../common';
 import { execOptsLinux } from '../common/const';
-import { exec, execSave } from '../common/exec';
+import { exec, execSave, execSecure, shareInflight } from '../common/exec';
 import { readSysfs } from '../common/files';
 import { mergeControllerNvidia, nvidiaDevices } from '../common/nvidia';
 import { getRpiGpu, isRaspberry } from '../common/raspberry';
@@ -471,6 +471,15 @@ const parseLinesLinuxClinfo = (controllers: GpuData[], lines: string[]) => {
   return controllers;
 };
 
+// static device data, but every run initializes all OpenCL platforms - and hangs like nvidia-smi with a stuck driver
+let _clinfo = '';
+const clinfoRaw = async (): Promise<string> => {
+  if (!_clinfo) {
+    _clinfo = await shareInflight('clinfo', () => execSecure('clinfo', ['--raw'], { ...execOptsLinux, timeout: 10000 }));
+  }
+  return _clinfo;
+};
+
 export const gpu = async () => {
   await nextTick();
   let result: GpuData[] = [];
@@ -519,7 +528,7 @@ export const gpu = async () => {
       }
 
       try {
-        ({ stdout } = await execSave('clinfo --raw'));
+        stdout = await clinfoRaw();
         const lines = stdout.split('\n');
         result = parseLinesLinuxClinfo(result, lines);
       } catch {}
