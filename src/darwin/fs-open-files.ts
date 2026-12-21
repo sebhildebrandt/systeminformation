@@ -8,11 +8,11 @@ import type { FsOpenFilesData } from '../common/types';
 export const fsOpenFiles = async (): Promise<FsOpenFilesData> => {
   await nextTick();
   try {
-    const { stdout, stderr } = await exec('sysctl -i kern.maxfiles kern.num_files kern.open_files', { maxBuffer: MAX_BUFFER_SIZE });
+    const { stdout, stderr } = await exec('sysctl -i kern.maxfiles kern.num_files kern.open_files kern.openfiles', { maxBuffer: MAX_BUFFER_SIZE });
     if (!stderr) {
       const lines = stdout.split('\n');
       const max = toInt(getValue(lines, 'kern.maxfiles', ':'));
-      const allocated = toInt(getValue(lines, 'kern.num_files', ':')) || toInt(getValue(lines, 'kern.open_files', ':'));
+      const allocated = toInt(getValue(lines, 'kern.num_files', ':')) || toInt(getValue(lines, 'kern.open_files', ':')) || toInt(getValue(lines, 'kern.openfiles', ':'));
       return {
         max,
         allocated,
