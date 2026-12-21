@@ -9,7 +9,7 @@ import { cpuFlags } from './cpu-flags';
 
 export const cpu = async () => {
   await nextTick();
-  let result = cloneObj(initCpuResult);
+  const result = cloneObj(initCpuResult);
   const flags = await cpuFlags();
   result.flags = flags;
   result.virtualization = flags.indexOf('vmx') > -1 || flags.indexOf('svm') > -1;
@@ -41,7 +41,9 @@ export const cpu = async () => {
     result.speedMin = result.speed;
     result.speedMax = Math.round(parseFloat(getValue(lines, 'max speed').replace(/Mhz/g, '')) / 10.0) / 100 || result.speed;
 
-    result = cpuBrandManufacturer(result);
+    const brandManufacturer = cpuBrandManufacturer(result.brand);
+    result.brand = brandManufacturer.brand;
+    result.manufacturer = brandManufacturer.manufacturer;
     result.vendor = cpuManufacturer(getValue(lines, 'manufacturer'));
     const sig = getValue(lines, 'signature');
     const sigParts = sig.split(',');
