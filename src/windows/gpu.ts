@@ -120,26 +120,30 @@ export const gpu = async () => {
       .split(/\n\s*\n/);
     result = parseLinesWindowsControllers(csections, vsections, await windowsPciBusAddresses());
     result = result.map((controller) => {
-      // match by subDeviceId
       if (controller.vendor.toLowerCase() === 'nvidia') {
+        // bus address first: two identical cards share the subDeviceId
+        const busAddress = (controller.busAddress || '').toLowerCase();
+        const byBus = busAddress ? nvidiaData.find((device) => (device?.pciBus || '').toLowerCase().endsWith(busAddress)) : undefined;
         return mergeControllerNvidia(
           controller,
-          nvidiaData.find((device) => {
-            let windowsSubDeviceId = (controller.subDeviceId || '').toLowerCase();
-            const nvidiaSubDeviceIdParts = (device ? device.subDeviceId || '' : '').split('x');
-            let nvidiaSubDeviceId = nvidiaSubDeviceIdParts.length > 1 ? nvidiaSubDeviceIdParts[1].toLowerCase() : nvidiaSubDeviceIdParts[0].toLowerCase();
-            const lengthDifference = Math.abs(windowsSubDeviceId.length - nvidiaSubDeviceId.length);
-            if (windowsSubDeviceId.length > nvidiaSubDeviceId.length) {
-              for (let i = 0; i < lengthDifference; i++) {
-                nvidiaSubDeviceId = `0${nvidiaSubDeviceId}`;
+          byBus ||
+            nvidiaData.find((device) => {
+              let windowsSubDeviceId = (controller.subDeviceId || '').toLowerCase();
+              const nvidiaSubDeviceIdParts = (device ? device.subDeviceId || '' : '').split('x');
+              let nvidiaSubDeviceId = nvidiaSubDeviceIdParts.length > 1 ? nvidiaSubDeviceIdParts[1].toLowerCase() : nvidiaSubDeviceIdParts[0].toLowerCase();
+              const lengthDifference = Math.abs(windowsSubDeviceId.length - nvidiaSubDeviceId.length);
+              if (windowsSubDeviceId.length > nvidiaSubDeviceId.length) {
+                for (let i = 0; i < lengthDifference; i++) {
+                  nvidiaSubDeviceId = `0${nvidiaSubDeviceId}`;
+                }
+              } else if (windowsSubDeviceId.length < nvidiaSubDeviceId.length) {
+                for (let i = 0; i < lengthDifference; i++) {
+                  windowsSubDeviceId = `0${windowsSubDeviceId}`;
+                }
               }
-            } else if (windowsSubDeviceId.length < nvidiaSubDeviceId.length) {
-              for (let i = 0; i < lengthDifference; i++) {
-                windowsSubDeviceId = `0${windowsSubDeviceId}`;
-              }
-            }
-            return windowsSubDeviceId === nvidiaSubDeviceId;
-          }) || {}
+              return windowsSubDeviceId === nvidiaSubDeviceId;
+            }) ||
+            {}
         );
       } else {
         return controller;
