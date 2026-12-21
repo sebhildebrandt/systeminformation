@@ -44,20 +44,27 @@ export const audioTypeLabel = (type: string, input = false, output = false) => {
   }
 };
 
+// transport first, then the name: "coreaudio_device_type_usb ... hdmi" is USB
 export const audioDarwinChannelLabel = (str: string) => {
   switch (true) {
-    case str.indexOf('builtin') >= 0:
-      return 'Built-In';
-    case str.indexOf('extern') >= 0:
-      return 'Audio-Jack';
-    case str.indexOf('hdmi') >= 0:
-      return 'HDMI';
-    case str.indexOf('displayport') >= 0:
-      return 'Display-Port';
-    case str.indexOf('usb') >= 0:
-      return 'USB';
+    case str.indexOf('bluetooth') >= 0:
+      return 'Bluetooth';
+    case str.indexOf('airplay') >= 0:
+      return 'AirPlay';
+    case str.indexOf('thunderbolt') >= 0:
+      return 'Thunderbolt';
     case str.indexOf('pci') >= 0:
       return 'PCIe';
+    case str.indexOf('usb') >= 0:
+      return 'USB';
+    case str.indexOf('displayport') >= 0:
+      return 'Display-Port';
+    case str.indexOf('hdmi') >= 0:
+      return 'HDMI';
+    case str.indexOf('extern') >= 0:
+      return 'Audio-Jack';
+    case str.indexOf('builtin') >= 0:
+      return 'Built-In';
     default:
       return '';
   }

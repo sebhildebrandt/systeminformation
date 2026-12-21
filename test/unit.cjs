@@ -182,6 +182,13 @@ test('audioTypeLabel: most specific match wins', () => {
   assert.strictEqual(audioTypeLabel('Microsoft Teams Audio', false, true), 'Speaker');
 });
 
+test('audioDarwinChannelLabel: transport wins over the name (macOS)', () => {
+  const { audioDarwinChannelLabel } = require('../dist/common/mappings.js');
+  assert.strictEqual(audioDarwinChannelLabel('coreaudio_device_type_bluetooth airpods pro'), 'Bluetooth');
+  assert.strictEqual(audioDarwinChannelLabel('coreaudio_device_type_usb dell hdmi'), 'USB');
+  assert.strictEqual(audioDarwinChannelLabel('coreaudio_device_type_builtin macbook'), 'Built-In');
+});
+
 test('darwinWifiSecurity: system_profiler security modes (macOS)', () => {
   const { darwinWifiSecurity } = require('../dist/common/darwin.js');
   const cases = {
