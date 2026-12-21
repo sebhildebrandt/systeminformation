@@ -91,6 +91,15 @@ test('ioreg block statistics read by key (macOS)', () => {
   assert.strictEqual(r[1]['Bytes (Read)'], 2);
 });
 
+test('pruneNetworkStats drops gone interfaces, keeps all on an empty list', () => {
+  const { pruneNetworkStats } = require('../dist/common/network.js');
+  const cache = { eth0: {}, veth1: {}, veth2: {} };
+  pruneNetworkStats(cache, []);
+  assert.deepStrictEqual(Object.keys(cache), ['eth0', 'veth1', 'veth2']);
+  pruneNetworkStats(cache, ['eth0', 'lo']);
+  assert.deepStrictEqual(Object.keys(cache), ['eth0']);
+});
+
 test('networkConnections: ss pid (linux)', async () => {
   const { networkConnections } = require('../dist/linux/network-connections.js');
   const r = await withExecSave([['ss -tunap', 'tcp ESTAB 0 0 127.0.0.1:3000 127.0.0.1:51234 users:(("node",pid=244,fd=20))']], networkConnections);

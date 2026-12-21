@@ -138,6 +138,18 @@ export type NetworkCounters = {
   operstate: string;
 };
 
+// networkStats('*'): drop baselines of interfaces that are gone (e.g. veth of removed containers),
+// otherwise the cache grows with every interface name ever seen. An empty list (lookup failed) keeps all
+export const pruneNetworkStats = (_network: any, ifaces: string[]) => {
+  if (ifaces.length) {
+    for (const key of Object.keys(_network)) {
+      if (!ifaces.includes(key)) {
+        delete _network[key];
+      }
+    }
+  }
+};
+
 export const calcNetworkSpeed = (counters: NetworkCounters, _network: any): NetworkStatsData => {
   const { iface, rx_bytes, tx_bytes, rx_packets, tx_packets, rx_dropped, rx_errors, tx_dropped, tx_errors, operstate } = counters;
   // a concurrent call refreshed the baseline while this one waited for its command - reuse its

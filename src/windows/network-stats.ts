@@ -1,7 +1,7 @@
 import { getValue, nextTick, toInt } from '../common';
 import { initNetworkSpeed } from '../common/defaults';
 import { shareInflight } from '../common/exec';
-import { cachedNetworkStats, calcNetworkSpeed } from '../common/network';
+import { cachedNetworkStats, calcNetworkSpeed, pruneNetworkStats } from '../common/network';
 import { sanitizeInterfacesString } from '../common/security';
 import type { NetworkStatsData } from '../common/types';
 import { ps } from '../common/windows';
@@ -140,6 +140,7 @@ export const networkStats = async (interfaces = ''): Promise<NetworkStatsData[]>
     for (const iface of allIFaces || []) {
       interfacesArray.push(iface.iface);
     }
+    pruneNetworkStats(_network, interfacesArray);
   } else {
     interfacesArray = interfacesSanitized.split('|');
   }
