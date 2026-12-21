@@ -46,6 +46,7 @@
     "testDeno": "SI_RUNNER='deno run -A ./test/si.ts' node ./test/test.cjs",
     "testBun": "SI_RUNNER='bun ./test/si.ts' node ./test/test.cjs",
     "ci": "node ./test/ci.cjs",
+    "unit": "node ./test/unit.cjs",
     "ciDeno": "deno run -A ./test/ci.ts",
     "ciBun": "bun ./test/ci.ts",
     "smoke": "bash ./test/smoke.sh",

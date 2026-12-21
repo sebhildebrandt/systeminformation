@@ -1,0 +1,139 @@
+// Host independent checks of sanitizers and parsers against fixed sample output - run after `npm run build`
+const assert = require('node:assert');
+const security = require('../dist/common/security.js');
+const filesys = require('../dist/common/filesys.js');
+const parse = require('../dist/common/parse.js');
+const exec = require('../dist/common/exec.js');
+const { parseWinCache } = require('../dist/windows/cpu-cache.js');
+const si = require('../dist/index.js');
+
+const tests = [];
+const test = (name, fn) => tests.push({ name, fn });
+
+// mocked execSave: returns the stdout of the first matching command
+const withExecSave = async (outputs, fn) => {
+  const orig = exec.execSave;
+  exec.execSave = async (cmd) => ({ stdout: (outputs.find(([match]) => cmd.includes(match)) || ['', ''])[1], stderr: '' });
+  try {
+    return await fn();
+  } finally {
+    exec.execSave = orig;
+  }
+};
+
+test('sanitizeHost / sanitizeUrl', () => {
+  assert.strictEqual(security.sanitizeHost('example.com'), 'example.com');
+  assert.strictEqual(security.sanitizeHost('-c9'), '');
+  assert.strictEqual(security.sanitizeHost('file:x'), '');
+  assert.ok(!/[;&|$`]/.test(security.sanitizeHost('8.8.8.8; rm -rf /')));
+  // a manipulated String.prototype must fail closed
+  const orig = String.prototype.toLowerCase;
+  String.prototype.toLowerCase = function () {
+    const r = orig.call(this);
+    return r === 'a' ? 'aa' : r;
+  };
+  try {
+    assert.strictEqual(security.sanitizeUrl('file:x'), '');
+  } finally {
+    String.prototype.toLowerCase = orig;
+  }
+});
+
+test('isSafePathSegment', () => {
+  assert.strictEqual(security.isSafePathSegment('sda'), true);
+  for (const s of ['', '.', '..', '../sda', 'a/b', 'a\0b']) {
+    assert.strictEqual(security.isSafePathSegment(s), false, JSON.stringify(s));
+  }
+});
+
+test('lsblk -P parsing (escaped values, quotes, empty fields)', () => {
+  const stdout = [
+    'NAME="sda" TYPE="disk" SIZE="1000" FSTYPE="" MOUNTPOINT="" UUID="" ROTA="0" RO="0" RM="0" TRAN="sata" SERIAL="S1" LABEL="" MODEL="Disk\\x20A" OWNER=""',
+    'NAME="sda1" TYPE="part" SIZE="500" FSTYPE="ext4" MOUNTPOINT="/mnt/my\\x20disk" UUID="u1" ROTA="0" RO="0" RM="0" TRAN="" SERIAL="" LABEL="Gr\\xc3\\xbcn\\x22x" MODEL="" OWNER=""'
+  ].join('\n');
+  const r = filesys.parseLinuxBlk(filesys.blkStdoutToObject(stdout).split('\n'));
+  assert.strictEqual(r.length, 2);
+  assert.strictEqual(r[0].model, 'Disk A');
+  assert.strictEqual(r[1].mount, '/mnt/my disk');
+  assert.strictEqual(r[1].label, 'Grün"x');
+});
+
+test('calcProcStatLinux: comm with ") " and CPU baseline per pid', () => {
+  // pid (comm) state ppid ... utime(14) stime(15) ... num_threads(20) ... processor(39)
+  const fields = (utime) => ['S', '1', ...Array(9).fill('0'), String(utime), '5', ...Array(4).fill('0'), '7', ...Array(18).fill('0'), '3'];
+  const line = (utime) => `42 (a) b) ${fields(utime).join(' ')}`;
+  const first = parse.calcProcStatLinux(line(100), 1000, { all: 0, list: {} });
+  assert.strictEqual(first.pid, 42);
+  assert.strictEqual(first.threads, 7);
+  assert.strictEqual(first.cpuCore, 3);
+  // the pid baseline keeps its own 'all': 50 jiffies of 1000 since then = 5 %
+  const list = parse.mergeCpuBaseline({}, { 42: { utime: 100, stime: 5, all: 1000 } });
+  const second = parse.calcProcStatLinux(line(150), 2000, { all: 1900, list });
+  assert.strictEqual(Math.round(second.cpuu), 5);
+});
+
+test('parseWinCache: unified L1 in bytes', () => {
+  const r = parseWinCache({ L2CacheSize: 2048, L3CacheSize: 16384 }, [{ CacheType: 5, Level: 3, InstalledSize: 512 }]);
+  assert.strictEqual(r.l1d, 256 * 1024);
+  assert.strictEqual(r.l1i, 256 * 1024);
+});
+
+test('networkConnections: ss pid (linux)', async () => {
+  const { networkConnections } = require('../dist/linux/network-connections.js');
+  const r = await withExecSave([['ss -tunap', 'tcp ESTAB 0 0 127.0.0.1:3000 127.0.0.1:51234 users:(("node",pid=244,fd=20))']], networkConnections);
+  assert.strictEqual(r.length, 1);
+  assert.strictEqual(r[0].pid, 244);
+  assert.strictEqual(r[0].process, 'node');
+  assert.strictEqual(r[0].state, 'ESTABLISHED');
+});
+
+test('networkConnections: netstat header lines skipped (windows)', async () => {
+  const { networkConnections } = require('../dist/windows/network-connections.js');
+  const stdout = [
+    '',
+    'Active Connections',
+    '',
+    '  Proto  Local Address          Foreign Address        State           PID',
+    '  TCP    0.0.0.0:135            0.0.0.0:0              LISTENING       1004',
+    '  UDP    0.0.0.0:5353           *:*                                    2264'
+  ].join('\r\n');
+  const r = await withExecSave([['netstat -nao', stdout]], networkConnections);
+  assert.deepStrictEqual(
+    r.map((c) => [c.protocol, c.localPort, c.pid]),
+    [
+      ['tcp', '135', 1004],
+      ['udp', '5353', 2264]
+    ]
+  );
+});
+
+test('inetChecksite: only http(s), no network for other schemes', async () => {
+  for (const url of ['file:///etc/passwd', 'gopher://x', 'javascript:alert(1)', '']) {
+    const r = await si.inetChecksite(url);
+    assert.strictEqual(r.ok, false, url);
+    assert.strictEqual(r.status, 404, url);
+  }
+});
+
+test('get(): filter value containing ":"', async () => {
+  const nic = (await si.networkInterfaces()).find((n) => n.mac && n.mac !== '00:00:00:00:00:00');
+  if (!nic) return 'skipped (no interface with MAC)';
+  const r = await si.get({ networkInterfaces: `iface, mac | mac:${nic.mac}` });
+  assert.ok(r.networkInterfaces.length >= 1);
+  assert.ok(r.networkInterfaces.every((n) => n.mac === nic.mac));
+});
+
+(async () => {
+  let failed = 0;
+  for (const { name, fn } of tests) {
+    try {
+      const note = await fn();
+      console.log(`ok   ${name}${note ? ` - ${note}` : ''}`);
+    } catch (e) {
+      failed++;
+      console.log(`FAIL ${name}\n     ${e.message.split('\n').join('\n     ')}`);
+    }
+  }
+  console.log(`\n${tests.length - failed} / ${tests.length} passed`);
+  process.exit(failed ? 1 : 0);
+})();
