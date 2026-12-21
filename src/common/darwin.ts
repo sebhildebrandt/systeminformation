@@ -200,15 +200,6 @@ export const plistParser = (xmlStr: string, items = true) => {
   return items && metaData[0].data.length && metaData[0].data[0]._items ? metaData[0].data[0]._items : metaData[0].data;
 };
 
-export const formatBssid = (s: string) => {
-  const matchStrings =
-    s
-      .replace(/</g, '')
-      .replace(/>/g, '')
-      .match(/.{1,2}/g) || [];
-  return matchStrings.join(':');
-};
-
 const strIsNumeric = (str: any) => {
   return typeof str === 'string' && !Number.isNaN(Number(str)) && !Number.isNaN(parseFloat(str));
 };

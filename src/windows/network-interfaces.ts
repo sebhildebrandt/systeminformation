@@ -44,7 +44,6 @@ const parseLinesWindowsNics = (sections: any[], nconfigsections: any[]) => {
               model: getValue(lines, 'ProductName', ':') || getValue(lines, 'Description', ':'),
               name: ifacename,
               iface,
-              netEnabled: netEnabled === 'TRUE',
               speed: Number.isNaN(speed) ? null : speed,
               operstate: getValue(lines, 'NetConnectionStatus', ':') === '2' ? 'up' : 'down',
               type: adapterType

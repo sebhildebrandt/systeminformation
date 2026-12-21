@@ -105,15 +105,6 @@ export const calcProcStatLinux = (line: string, all: number, _cpu_old: ProcessCp
   };
 };
 
-export const parseJsonArray = (data: string): any[] => {
-  try {
-    const jsonData = JSON.parse(data);
-    return Array.isArray(jsonData) ? jsonData : [jsonData];
-  } catch {
-    return [];
-  }
-};
-
 export const cleanDefaults = (str: string): string => {
   const cmpStr = str.toLowerCase();
   if (cmpStr.indexOf('o.e.m.') === -1 && cmpStr.indexOf('default string') === -1 && cmpStr !== 'default') {

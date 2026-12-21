@@ -132,8 +132,6 @@ export const processLoad = async (processNames: string): Promise<ProcessLoadData
         _process_cpu.all_utime = allcpuu;
         _process_cpu.all_stime = allcpus;
         _process_cpu.list = Object.assign({}, list_new);
-        _process_cpu.ms = Date.now();
-        _process_cpu.result = JSON.parse(JSON.stringify(result));
       } catch {}
     }
   }

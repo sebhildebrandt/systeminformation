@@ -2,6 +2,23 @@ import { toInt } from './index';
 import { wifiFrequencies } from './mappings';
 import type { NetworkInterfaceData, NetworkStatsData } from './types';
 
+// result of the last measurement, for calls within 500 ms of it
+export const cachedNetworkStats = (defaults: NetworkStatsData, last: any): NetworkStatsData => ({
+  ...defaults,
+  rx_bytes: last.rx_bytes,
+  tx_bytes: last.tx_bytes,
+  rx_packets: last.rx_packets,
+  tx_packets: last.tx_packets,
+  rx_sec: last.rx_sec,
+  tx_sec: last.tx_sec,
+  rx_dropped: last.rx_dropped,
+  tx_dropped: last.tx_dropped,
+  rx_errors: last.rx_errors,
+  tx_errors: last.tx_errors,
+  ms: last.last_ms,
+  operstate: last.operstate
+});
+
 export const wifiDBFromQuality = (quality: string) => {
   const qual = parseFloat(quality);
   if (Number.isNaN(qual)) {

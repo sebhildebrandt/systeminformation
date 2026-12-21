@@ -2,7 +2,6 @@ import { existsSync } from 'node:fs';
 
 export const PLATFORM = process.platform;
 
-export const AIX = PLATFORM === 'aix';
 export const DARWIN = PLATFORM === 'darwin';
 export const FREEBSD = PLATFORM === 'freebsd';
 export const LINUX = PLATFORM === 'linux';

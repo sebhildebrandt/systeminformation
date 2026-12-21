@@ -135,8 +135,6 @@ const calcServicesCpuLinux = async (result: ServiceData[]) => {
   // store old values
   _services_cpu.all = all;
   _services_cpu.list = mergeCpuBaseline(_services_cpu.list, list_new);
-  _services_cpu.ms = Date.now();
-  _services_cpu.result = Object.assign({}, result);
 };
 
 type SystemdUnit = { name: string; running: boolean; startmode: string; lastChanged: Date | null; mainPid: number };

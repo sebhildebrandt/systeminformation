@@ -17,7 +17,6 @@ import type {
   FsBlockDevicesData,
   FsOpenFilesData,
   FsStatsData,
-  InetChecksiteData,
   MemData,
   NetworkInterfaceData,
   NetworkStatsData,
@@ -124,13 +123,6 @@ export const initCpuTemperature: CpuTemperatureData = {
   max: null,
   socket: [],
   chipset: null
-};
-
-export const initCheckSite: InetChecksiteData = {
-  url: '',
-  ok: false,
-  status: 404,
-  ms: 0
 };
 
 export const initMemData = (): MemData => {

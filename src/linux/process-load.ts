@@ -168,8 +168,6 @@ export const processLoad = async (processNames: string): Promise<ProcessLoadData
 
           _process_cpu.all = all;
           _process_cpu.list = mergeCpuBaseline(_process_cpu.list, list_new);
-          _process_cpu.ms = Date.now();
-          _process_cpu.result = Object.assign({}, result);
           return result;
         } else {
           return result;

@@ -1,7 +1,7 @@
 import { nextTick, toInt } from '../common';
 import { initNetworkSpeed } from '../common/defaults';
 import { execSecure, shareInflight } from '../common/exec';
-import { calcNetworkSpeed } from '../common/network';
+import { cachedNetworkStats, calcNetworkSpeed } from '../common/network';
 import { sanitizeInterfacesString } from '../common/security';
 import type { NetworkStatsData } from '../common/types';
 import { networkInterfaceDefault, networkInterfaces } from '../darwin';
@@ -62,23 +62,8 @@ const networkStatsSingle = async (iface: string): Promise<NetworkStatsData> => {
       }
     }
     return defaults;
-  } else {
-    return {
-      ...defaults,
-      rx_bytes: _network[iface].rx_bytes,
-      tx_bytes: _network[iface].tx_bytes,
-      rx_packets: _network[iface].rx_packets,
-      tx_packets: _network[iface].tx_packets,
-      rx_sec: _network[iface].rx_sec,
-      tx_sec: _network[iface].tx_sec,
-      rx_dropped: _network[iface].rx_dropped,
-      tx_dropped: _network[iface].tx_dropped,
-      rx_errors: _network[iface].rx_errors,
-      tx_errors: _network[iface].tx_errors,
-      ms: _network[iface].last_ms,
-      operstate: _network[iface].operstate
-    };
   }
+  return cachedNetworkStats(defaults, _network[iface]);
 };
 
 export const networkStats = async (interfaces = ''): Promise<NetworkStatsData[]> => {

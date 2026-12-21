@@ -266,22 +266,3 @@ export const getRpiGpu = async (cpuinfo?: string[]) => {
   }
   return 'VideoCore IV';
 };
-
-let _is_raspbian: boolean | null = null;
-
-export const isRaspbian = async () => {
-  if (_is_raspbian !== null) {
-    return _is_raspbian;
-  }
-
-  let osrelease = [];
-  try {
-    osrelease = (await readFile('/etc/os-release', { encoding: 'utf8' })).split('\n');
-  } catch {
-    _is_raspbian = false;
-    return _is_raspbian;
-  }
-  const id = getValue(osrelease, 'id', '=');
-  _is_raspbian = id !== '' && id.indexOf('raspbian') > -1;
-  return _is_raspbian;
-};
