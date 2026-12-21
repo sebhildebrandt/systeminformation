@@ -8,6 +8,16 @@ const deviceId = (id: string) => {
   return id.split(' < ')[0];
 };
 
+// current macOS reports "85%" strings per part - earbuds only left / right: the lower one counts
+const batteryPercent = (bluetoothObject: any): number | null => {
+  const main = Number.parseInt(bluetoothObject.device_batteryLevelMain ?? bluetoothObject.device_batteryPercent, 10);
+  if (!Number.isNaN(main)) {
+    return main;
+  }
+  const parts = [bluetoothObject.device_batteryLevelLeft, bluetoothObject.device_batteryLevelRight].map((value) => Number.parseInt(value, 10)).filter((value) => !Number.isNaN(value));
+  return parts.length ? Math.min(...parts) : null;
+};
+
 const parseBluetoothObjects = (bluetoothObject: any, macAddr2: string | null): BluetoothDeviceData => {
   const typeStr = (
     (bluetoothObject.device_minorClassOfDevice_string || bluetoothObject.device_majorClassOfDevice_string || bluetoothObject.device_minorType || '') + (bluetoothObject.device_name || '')
@@ -18,7 +28,7 @@ const parseBluetoothObjects = (bluetoothObject: any, macAddr2: string | null): B
     manufacturer: bluetoothObject.device_manufacturer || bluetoothManufacturer(bluetoothObject.device_name || '') || parseBluetoothVendor(bluetoothObject.device_vendorID) || '',
     macDevice: (bluetoothObject.device_addr || bluetoothObject.device_address || '').toLowerCase().replace(/-/g, ':'),
     macHost: macAddr2,
-    batteryPercent: bluetoothObject.device_batteryPercent || null,
+    batteryPercent: batteryPercent(bluetoothObject),
     type: bluetoothTypeLabel(typeStr),
     connected: bluetoothObject.device_isconnected === 'attrib_Yes' || false
   };
