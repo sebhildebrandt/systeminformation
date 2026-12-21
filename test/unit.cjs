@@ -103,6 +103,8 @@ test('mergeControllerNvidia keeps 0 readings, drops NaN', () => {
 });
 
 test('drm: same connector name on two gpus (linux)', async () => {
+  // fake sysfs needs ':' in directory names and symlinks
+  if (process.platform === 'win32') return 'skipped (windows)';
   const fs = require('node:fs');
   const path = require('node:path');
   const { drmConnectorInfo, drmDisplays } = require('../dist/linux/displays.js');
