@@ -439,7 +439,7 @@ const parseLinesLinuxClinfo = (controllers: GpuData[], lines: string[]) => {
           const b = bus & 0xff;
           const d = (slot >> 3) & 0xff;
           const f = slot & 0x07;
-          busAddress = `${b.toString().padStart(2, '0')}:${d.toString().padStart(2, '0')}.${f}`;
+          busAddress = `${b.toString(16).padStart(2, '0')}:${d.toString(16).padStart(2, '0')}.${f}`;
         }
       }
       if (busAddress) {
