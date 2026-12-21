@@ -13,7 +13,8 @@ export const networkConnections = async (): Promise<NetworkConnectionData[]> => 
 
     lineParts.forEach((line: string) => {
       const lineParts = line.trim().replace(/ +/g, ' ').split(' ');
-      if (lineParts.length >= 4) {
+      // only connection lines - skips the title and the column header (Proto Local Address ...)
+      if (lineParts.length >= 4 && /^(tcp|udp)$/i.test(lineParts[0])) {
         let localip = lineParts[1];
         let localport = '';
         const localaddress = lineParts[1].split(':');
