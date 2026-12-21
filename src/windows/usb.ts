@@ -24,7 +24,7 @@ function parseUsb(lines: string[], id: number): UsbData | null {
 export const usb = async () => {
   await nextTick();
   const result: UsbData[] = [];
-  const stdout = await ps.exec('Get-CimInstance CIM_LogicalDevice | where { $_.Description -match "USB"} | select Name,CreationClassName,DeviceId,Manufacturer | fl');
+  const stdout = await ps.exec('Get-CimInstance CIM_LogicalDevice | where { $_.Description -match "USB"} | select Name,CreationClassName,DeviceId,Manufacturer | fl').catch(() => '');
   const parts = stdout.toString().split(/\n\s*\n/);
   for (let i = 0; i < parts.length; i++) {
     const usb = parseUsb(parts[i].split('\n'), i);

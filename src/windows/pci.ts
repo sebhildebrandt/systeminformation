@@ -31,7 +31,9 @@ const parsePci = (devices: any[]): PciData[] =>
 export const pci = async (): Promise<PciData[]> => {
   await nextTick();
   const devices = psArray(
-    await ps.exec("@(Get-CimInstance Win32_PnPEntity | Where-Object { $_.DeviceID -like 'PCI*' } | Select-Object Name,DeviceID,Manufacturer,Service,PNPClass) | ConvertTo-Json -Depth 3")
+    await ps
+      .exec("@(Get-CimInstance Win32_PnPEntity | Where-Object { $_.DeviceID -like 'PCI*' } | Select-Object Name,DeviceID,Manufacturer,Service,PNPClass) | ConvertTo-Json -Depth 3")
+      .catch(() => '')
   );
   return parsePci(devices);
 };

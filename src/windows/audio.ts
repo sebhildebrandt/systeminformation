@@ -157,7 +157,7 @@ export const audio = async (): Promise<AudioData[]> => {
   await nextTick();
   const defaults = cloneObj(initAudioResult);
   const [deviceList, endpoints] = await Promise.all([
-    ps.exec('Get-CimInstance Win32_SoundDevice | Select-Object DeviceID,PNPDeviceID,StatusInfo,Name,Manufacturer | ConvertTo-Json -Depth 5'),
+    ps.exec('Get-CimInstance Win32_SoundDevice | Select-Object DeviceID,PNPDeviceID,StatusInfo,Name,Manufacturer | ConvertTo-Json -Depth 5').catch(() => ''),
     getWindowsAudioEndpoints()
   ]);
   const defaultNames = pickDefaultAudioNames(endpoints);

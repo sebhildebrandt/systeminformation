@@ -23,7 +23,7 @@ const parsePrinters = (lines: string[], id: number): PrinterData => {
 export const printer = async () => {
   await nextTick();
   const result: PrinterData[] = [];
-  const stdout = await ps.exec('Get-CimInstance Win32_Printer | select PrinterStatus,Name,DriverName,Local,Default,Shared | fl');
+  const stdout = await ps.exec('Get-CimInstance Win32_Printer | select PrinterStatus,Name,DriverName,Local,Default,Shared | fl').catch(() => '');
   const parts = stdout.toString().split(/\n\s*\n/);
   for (let i = 0; i < parts.length; i++) {
     const printer = parsePrinters(parts[i].split('\n'), i);

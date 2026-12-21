@@ -13,7 +13,7 @@ const matchId = (deviceId: string, key: string): string => {
 
 export const npu = async (): Promise<NpuData[]> => {
   await nextTick();
-  const devices = psArray(await psStatic('@(Get-CimInstance Win32_PnPEntity | Select-Object Name,DeviceID,Manufacturer,Service) | ConvertTo-Json -Depth 3'));
+  const devices = psArray(await psStatic('@(Get-CimInstance Win32_PnPEntity | Select-Object Name,DeviceID,Manufacturer,Service) | ConvertTo-Json -Depth 3').catch(() => ''));
   return devices
     .filter((data: any) => NPU_MATCH.test(data.Name || ''))
     .map((data: any) => {
