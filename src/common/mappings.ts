@@ -82,37 +82,38 @@ export const audioWindowsStatus = (statusInfo: number | string): string => {
   }
 };
 
+// most specific first: 'headphone' and 'microphone' contain 'phone', a combo keyboard contains 'mouse'
 export const bluetoothTypeLabel = (str: string) => {
   str = str.toLowerCase();
   switch (true) {
-    case str.indexOf('keyboard') >= 0:
-      return 'Keyboard';
-    case str.indexOf('mouse') >= 0:
-      return 'Mouse';
-    case str.indexOf('trackpad') >= 0:
-      return 'Trackpad';
-    case str.indexOf('speaker') >= 0:
-      return 'Speaker';
-    case str.indexOf('headset') >= 0:
-      return 'Headset';
-    case str.indexOf('phone') >= 0:
-      return 'Phone';
-    case str.indexOf('macbook') >= 0:
-      return 'Computer';
-    case str.indexOf('imac') >= 0:
-      return 'Computer';
-    case str.indexOf('ipad') >= 0:
-      return 'Tablet';
-    case str.indexOf('watch') >= 0:
-      return 'Watch';
     case str.indexOf('headphone') >= 0:
       return 'Headset';
+    case str.indexOf('watch') >= 0:
+      return 'Watch';
+    case str.indexOf('ipad') >= 0:
+      return 'Tablet';
+    case str.indexOf('imac') >= 0:
+      return 'Computer';
+    case str.indexOf('macbook') >= 0:
+      return 'Computer';
     case str.indexOf('microph') >= 0:
       return 'Microphone';
-    case str.indexOf('audio') >= 0:
-      return 'Audio';
+    case str.indexOf('phone') >= 0:
+      return 'Phone';
+    case str.indexOf('headset') >= 0:
+      return 'Headset';
+    case str.indexOf('speaker') >= 0:
+      return 'Speaker';
     case str.indexOf('sound') >= 0:
       return 'Audio';
+    case str.indexOf('audio') >= 0:
+      return 'Audio';
+    case str.indexOf('trackpad') >= 0:
+      return 'Trackpad';
+    case str.indexOf('mouse') >= 0:
+      return 'Mouse';
+    case str.indexOf('keyboard') >= 0:
+      return 'Keyboard';
     default:
       return '';
   }

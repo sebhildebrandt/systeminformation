@@ -165,6 +165,14 @@ test('netsh wlan show networks: channel with and without Band line (windows)', a
   }
 });
 
+test('bluetoothTypeLabel: most specific match wins', () => {
+  const { bluetoothTypeLabel } = require('../dist/common/mappings.js');
+  assert.strictEqual(bluetoothTypeLabel('Headphones'), 'Headset');
+  assert.strictEqual(bluetoothTypeLabel('Microphone'), 'Microphone');
+  assert.strictEqual(bluetoothTypeLabel('iPhone'), 'Phone');
+  assert.strictEqual(bluetoothTypeLabel('Keyboard and Mouse Combo'), 'Mouse');
+});
+
 test('darwinWifiSecurity: system_profiler security modes (macOS)', () => {
   const { darwinWifiSecurity } = require('../dist/common/darwin.js');
   const cases = {
