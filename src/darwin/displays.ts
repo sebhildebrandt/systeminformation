@@ -68,19 +68,6 @@ const getDisplayPositionDarwin = async (displays: DisplayData[]): Promise<Displa
     );
     const output = (stdout || '').toString();
     const obj: any = plistReader(output);
-    if (obj.DisplayAnyUserSets?.Configs?.[0]?.DisplayConfig) {
-      const current = obj.DisplayAnyUserSets.Configs[0].DisplayConfig;
-      let i = 0;
-      current.forEach((o: any) => {
-        if (o.CurrentInfo && o.CurrentInfo.OriginX !== undefined && displays[i]) {
-          displays[i].positionX = o.CurrentInfo.OriginX;
-        }
-        if (o.CurrentInfo && o.CurrentInfo.OriginY !== undefined && displays[i]) {
-          displays[i].positionY = o.CurrentInfo.OriginY;
-        }
-        i++;
-      });
-    }
     if (obj.DisplayAnyUserSets && obj.DisplayAnyUserSets.length > 0 && obj.DisplayAnyUserSets[0].length > 0 && obj.DisplayAnyUserSets[0][0].DisplayID) {
       const current = obj.DisplayAnyUserSets[0];
       let i = 0;
@@ -121,6 +108,9 @@ const getWorkAreaDarwin = async (displays: DisplayData[]): Promise<DisplayData[]
     screens.forEach((parts) => {
       const display = displays.find((element) => toInt(element.displayId || '') === parts[0]);
       if (display) {
+        // newer windowserver plists keep every display set ever connected - the live frame is the reliable position
+        display.positionX = Math.round(parts[1]);
+        display.positionY = Math.round(main[4] - (parts[2] + parts[4]));
         display.workAreaResolutionX = Math.round(parts[7]);
         display.workAreaResolutionY = Math.round(parts[8]);
         display.workAreaPositionX = Math.round(parts[5]);
