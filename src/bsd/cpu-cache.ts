@@ -14,7 +14,8 @@ export const cpuCache = async () => {
     const cacheType = cacheTypeParts.length ? cacheTypeParts[0] : '';
     const sizeParts = getValue(lines, 'Installed Size').split(' ');
     let size = parseInt(sizeParts[0], 10);
-    const unit = sizeParts.length > 1 ? sizeParts[1] : 'kb';
+    // dmidecode writes kB (older versions KB)
+    const unit = (sizeParts.length > 1 ? sizeParts[1] : 'kb').toLowerCase();
     size = size * (unit === 'kb' ? 1024 : unit === 'mb' ? 1024 * 1024 : unit === 'gb' ? 1024 * 1024 * 1024 : 1);
     if (cacheType) {
       switch (true) {
