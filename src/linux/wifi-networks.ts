@@ -59,7 +59,8 @@ const getWifiNetworkListIw = async (networkInterface: string) => {
         const dbParts = qualityString.toLowerCase().split('signal level=');
         const db = dbParts.length > 1 ? toInt(dbParts[1]) : 0;
         const quality = db ? wifiQualityFromDB(db) : 0;
-        const ssid = getValue(lines, 'essid', ':', true);
+        // iwlist quotes the ESSID: ESSID:"name"
+        const ssid = getValue(lines, 'essid', ':', true).replace(/^"(.*)"$/, '$1');
 
         // security and wpa-flags
         const isWpa = element.indexOf(' WPA ') >= 0;
