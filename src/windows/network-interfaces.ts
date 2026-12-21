@@ -2,7 +2,7 @@ import { networkInterfaces as osNetworkInterfaces } from 'node:os';
 import { getValue, nextTick, toInt } from '../common';
 import { execOptsWin } from '../common/const';
 import { initNetworkInterface } from '../common/defaults';
-import { exec, execFile } from '../common/exec';
+import { exec, execFile, shareInflight } from '../common/exec';
 import { cloneObj } from '../common/index';
 import { filterDefaultInterface, testVirtualNic } from '../common/network';
 import { sanitizeString } from '../common/security';
@@ -244,8 +244,11 @@ export const networkInterfaces = async (filter = '', rescan = true): Promise<Net
   if (JSON.stringify(interfaces) === JSON.stringify(_interfaces) && !rescan) {
     return filterDefaultInterface(_networkInterfaces, filter);
   }
-  _interfaces = cloneObj(interfaces);
+  // concurrent calls share one scan - the cache only counts as valid once it is filled
+  return filterDefaultInterface(await shareInflight('networkInterfaces', () => scanInterfaces(interfaces)), filter);
+};
 
+const scanInterfaces = async (interfaces: any): Promise<NetworkInterfaceData[]> => {
   const result: NetworkInterfaceData[] = [];
 
   try {
@@ -362,6 +365,7 @@ export const networkInterfaces = async (filter = '', rescan = true): Promise<Net
       });
     }
   } catch {}
+  _interfaces = cloneObj(interfaces);
   _networkInterfaces = result;
-  return filterDefaultInterface(result, filter);
+  return result;
 };

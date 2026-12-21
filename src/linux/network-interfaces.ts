@@ -4,7 +4,7 @@ import { basename, dirname, join } from 'node:path';
 import { getValue, grep, nextTick, toInt } from '../common';
 import { execOptsLinux } from '../common/const';
 import { initNetworkInterface } from '../common/defaults';
-import { exec, execFile, execSecure } from '../common/exec';
+import { exec, execFile, execSecure, shareInflight } from '../common/exec';
 import { fileExists, readFileLines, readSysfs, readSysfsMany } from '../common/files';
 import { cloneObj } from '../common/index';
 import { filterDefaultInterface, testVirtualNic } from '../common/network';
@@ -273,8 +273,11 @@ export const networkInterfaces = async (filter = '', rescan = true): Promise<Net
   if (JSON.stringify(interfaces) === JSON.stringify(_interfaces) && !rescan) {
     return filterDefaultInterface(_networkInterfaces, filter);
   }
-  _interfaces = cloneObj(interfaces);
+  // concurrent calls share one scan - the cache only counts as valid once it is filled
+  return filterDefaultInterface(await shareInflight('networkInterfaces', () => scanInterfaces(interfaces)), filter);
+};
 
+const scanInterfaces = async (interfaces: any): Promise<NetworkInterfaceData[]> => {
   const result: NetworkInterfaceData[] = [];
 
   try {
@@ -445,6 +448,7 @@ export const networkInterfaces = async (filter = '', rescan = true): Promise<Net
       result.push(...(await Promise.all(devices.slice(i, i + SCAN_CONCURRENCY).map(scanInterface))));
     }
   } catch {}
+  _interfaces = cloneObj(interfaces);
   _networkInterfaces = result;
-  return filterDefaultInterface(result, filter);
+  return result;
 };

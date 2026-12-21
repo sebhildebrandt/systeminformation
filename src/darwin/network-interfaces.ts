@@ -1,7 +1,7 @@
 import { networkInterfaces as osNetworkInterfaces } from 'node:os';
 import { getValue, nextTick, toInt } from '../common';
 import { DARWIN, MAX_BUFFER_SIZE } from '../common/const';
-import { exec } from '../common/exec';
+import { exec, shareInflight } from '../common/exec';
 import { cloneObj } from '../common/index';
 import { filterDefaultInterface, testVirtualNic } from '../common/network';
 import { isPrototypePolluted, mathMin, sanitizeShellString } from '../common/security';
@@ -206,7 +206,11 @@ export const networkInterfaces = async (filter = '', rescan = true): Promise<Net
   if (JSON.stringify(interfaces) === JSON.stringify(_interfaces) && !rescan) {
     return filterDefaultInterface(_networkInterfaces, filter);
   }
-  _interfaces = cloneObj(interfaces);
+  // concurrent calls share one scan - the cache only counts as valid once it is filled
+  return filterDefaultInterface(await shareInflight('networkInterfaces', () => scanInterfaces(interfaces)), filter);
+};
+
+const scanInterfaces = async (interfaces: any): Promise<NetworkInterfaceData[]> => {
   const result: NetworkInterfaceData[] = [];
 
   try {
@@ -286,9 +290,8 @@ export const networkInterfaces = async (filter = '', rescan = true): Promise<Net
         bridgeMembers: nic.bridgeMembers
       });
     }
+    _interfaces = cloneObj(interfaces);
     _networkInterfaces = result;
-    // filtering has to happen after all interfaces are collected - otherwise the result depends on the position of the default interface
-    return filterDefaultInterface(result, filter);
   } catch {}
   return result;
 };
