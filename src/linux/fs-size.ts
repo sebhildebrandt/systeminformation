@@ -9,6 +9,8 @@ import type { FsSizeData } from '../common/types';
 let macOsDisks: string[] = [];
 let macOsFsTypes = new Map<string, string>();
 let osMounts: any = Object.create(null);
+// OpenBSD / NetBSD df has no -T - the type comes from mount
+let bsdMountTypes: Record<string, string> = Object.create(null);
 
 // macOS df has no type column, so the type used to be guessed from diskutil - which only ever
 // produced APFS, HFS or NFS and therefore never recognised zfs, exfat, msdos or smbfs. mount
@@ -69,12 +71,12 @@ const dfLineNoType = /^(.+?)\s+(\d+)\s+(\d+)\s+(\d+)\s+(?:\d+%|-)\s+(.+)$/;
 
 const parseNixFsSize = (lines: string[]) => {
   const data: FsSizeData[] = [];
-  const withType = LINUX || FREEBSD || NETBSD || OPENBSD;
+  const withType = LINUX || FREEBSD;
   lines.forEach((line) => {
     const match = line.trim().match(withType ? dfLineWithType : dfLineNoType);
     if (match) {
       const fs = match[1].trim();
-      const fsType = withType ? match[2] : macOsFsType(fs);
+      const fsType = withType ? match[2] : DARWIN ? macOsFsType(fs) : bsdMountTypes[fs] || '';
       const mount = (withType ? match[6] : match[5]).trim();
       if (fs.startsWith('/') || mount === '/' || fs.indexOf('/') > 0 || fs.indexOf(':') === 1 || (!DARWIN && !isLinuxTmpFs(fsType))) {
         const used = toInt(match[withType ? 4 : 3]) * 1024;
@@ -299,10 +301,17 @@ export const fsSize = async (drives: string[]) => {
   }
   if (FREEBSD || NETBSD || OPENBSD) {
     try {
-      cmd = 'df -kPT';
+      cmd = FREEBSD ? 'df -kPT' : 'df -kP';
       ({ stdout } = await exec('mount', execOptsLinux));
+      bsdMountTypes = Object.create(null);
       stdout.split('\n').forEach((line) => {
-        osMounts[line.split(' on ')[0]] = line.toLowerCase().indexOf('read-only') === -1;
+        const fs = line.split(' on ')[0];
+        osMounts[fs] = line.toLowerCase().indexOf('read-only') === -1;
+        // "/dev/sd0a on / type ffs (local)"
+        const type = line.match(/ type (\S+)/);
+        if (type) {
+          bsdMountTypes[fs] = type[1];
+        }
       });
     } catch {}
   }
