@@ -20,6 +20,29 @@ const isProtoKey = (key: string) => key === '__proto__' || key === 'constructor'
 
 // macOS 27 moved the USB device tree from SPUSBDataType to SPUSBHostDataType,
 // so USB sections are requested (and read) under both names.
+// system_profiler security mode, e.g. spairport_security_mode_wpa2_personal - the transition mode is
+// spelled pairport_security_mode_wpa3_transition by macOS, so only the part after the prefix counts
+export const darwinWifiSecurity = (securityMode: string): string => {
+  const mode = String(securityMode || '').split('security_mode_')[1] || '';
+  const eap = mode.includes('enterprise') ? ' EAP' : '';
+  switch (true) {
+    case mode.startsWith('wep'):
+      return 'WEP';
+    case mode.startsWith('wpa3_transition'):
+      return 'WPA2/WPA3';
+    case mode.startsWith('wpa3'):
+      return `WPA3${eap}`;
+    case mode.startsWith('wpa2') && mode.includes('mixed'):
+      return `WPA/WPA2${eap}`;
+    case mode.startsWith('wpa2'):
+      return `WPA2${eap}`;
+    case mode.startsWith('wpa'):
+      return `WPA${eap}`;
+    default:
+      return '';
+  }
+};
+
 export const USB_DATA_TYPES = ['SPUSBDataType', 'SPUSBHostDataType'];
 
 // Picks the _items of the given system_profiler data types (order preserved, missing types skipped).

@@ -1,5 +1,5 @@
 import { nextTick } from '../common';
-import { plistParser } from '../common/darwin';
+import { darwinWifiSecurity, plistParser } from '../common/darwin';
 import { exec } from '../common/exec';
 import { wifiFrequencyFromChannel, wifiQualityFromDB } from '../common/network';
 import type { WifiNetworkData } from '../common/types';
@@ -9,19 +9,8 @@ const parseWifiNetworks = (wifiObj: any) => {
   try {
     wifiObj = wifiObj[0].spairport_airport_interfaces[0].spairport_airport_other_local_wireless_networks;
     wifiObj.forEach((wifiItem: any) => {
-      const security: string[] = [];
-      const sm = wifiItem.spairport_security_mode || '';
-      if (sm === 'spairport_security_mode_wep') {
-        security.push('WEP');
-      } else if (sm === 'spairport_security_mode_wpa2_personal') {
-        security.push('WPA2');
-      } else if (sm.startsWith('spairport_security_mode_wpa2_enterprise')) {
-        security.push('WPA2 EAP');
-      } else if (sm.startsWith('pairport_security_mode_wpa3_transition')) {
-        security.push('WPA2/WPA3');
-      } else if (sm.startsWith('pairport_security_mode_wpa3')) {
-        security.push('WPA3');
-      }
+      const sm = darwinWifiSecurity(wifiItem.spairport_security_mode);
+      const security: string[] = sm ? [sm] : [];
       const channel = Number.parseInt(`${wifiItem.spairport_network_channel}`.split(' ')[0], 10) || 0;
       const signalLevel = wifiItem.spairport_signal_noise || null;
 

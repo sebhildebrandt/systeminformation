@@ -124,6 +124,23 @@ test('drm: same connector name on two gpus (linux)', async () => {
   }
 });
 
+test('darwinWifiSecurity: system_profiler security modes (macOS)', () => {
+  const { darwinWifiSecurity } = require('../dist/common/darwin.js');
+  const cases = {
+    spairport_security_mode_wpa2_personal: 'WPA2',
+    spairport_security_mode_wpa2_personal_mixed: 'WPA/WPA2',
+    pairport_security_mode_wpa3_transition: 'WPA2/WPA3',
+    spairport_security_mode_wpa3_personal: 'WPA3',
+    spairport_security_mode_wpa2_enterprise: 'WPA2 EAP',
+    spairport_security_mode_wep: 'WEP',
+    spairport_security_mode_none: '',
+    '': ''
+  };
+  for (const [mode, expected] of Object.entries(cases)) {
+    assert.strictEqual(darwinWifiSecurity(mode), expected, mode);
+  }
+});
+
 test('pruneNetworkStats drops gone interfaces, keeps all on an empty list', () => {
   const { pruneNetworkStats } = require('../dist/common/network.js');
   const cache = { eth0: {}, veth1: {}, veth2: {} };

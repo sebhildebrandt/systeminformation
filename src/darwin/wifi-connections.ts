@@ -1,5 +1,5 @@
 import { nextTick } from '../common';
-import { plistParser } from '../common/darwin';
+import { darwinWifiSecurity, plistParser } from '../common/darwin';
 import { exec } from '../common/exec';
 import { wifiFrequencyFromChannel, wifiQualityFromDB } from '../common/network';
 import type { WifiConnectionData } from '../common/types';
@@ -25,19 +25,7 @@ export const wifiConnections = async () => {
     const channel = Number.parseInt(`${airportWifiObj.spairport_network_channel}`.split(' ')[0], 10) || 0;
     const signalLevel = airportWifiObj.spairport_signal_noise || null;
 
-    let security = '';
-    const sm = airportWifiObj.spairport_security_mode || '';
-    if (sm === 'spairport_security_mode_wep') {
-      security = 'WEP';
-    } else if (sm === 'spairport_security_mode_wpa2_personal') {
-      security = 'WPA2';
-    } else if (sm.startsWith('spairport_security_mode_wpa2_enterprise')) {
-      security = 'WPA2 EAP';
-    } else if (sm.startsWith('spairport_security_mode_wpa3_transition')) {
-      security = 'WPA2/WPA3';
-    } else if (sm.startsWith('spairport_security_mode_wpa3')) {
-      security = 'WPA3';
-    }
+    const security = darwinWifiSecurity(airportWifiObj.spairport_security_mode);
 
     result.push({
       id: networkWifiObj._name || 'Wi-Fi',
