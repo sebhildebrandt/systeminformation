@@ -70,6 +70,19 @@ export const smartMonToolsInstalled = async () => {
 export const _fs_speed: any = {};
 
 export const calcFsSpeed = (rx: number, wx: number) => {
+  // a concurrent call refreshed the baseline while this one waited for its command - reuse its
+  // result, a delta over a few ms gives NaN / Infinity
+  if (_fs_speed?.ms && Date.now() - _fs_speed.ms < 500) {
+    return {
+      ms: _fs_speed.last_ms,
+      rx: _fs_speed.bytes_read,
+      wx: _fs_speed.bytes_write,
+      tx: _fs_speed.bytes_read + _fs_speed.bytes_write,
+      rx_sec: _fs_speed.rx_sec,
+      wx_sec: _fs_speed.wx_sec,
+      tx_sec: _fs_speed.tx_sec
+    };
+  }
   const result = cloneObj(initFsStats);
 
   if (_fs_speed?.ms) {
@@ -108,6 +121,26 @@ export const _disk_io: any = {};
 
 // busyTime: cumulative ms with IO in flight, averaged per disk (null where the OS does not provide it)
 export const calcDiskIO = (rIO: number, wIO: number, rWaitTime: number, wWaitTime: number, tWaitTime: number, busyTime: number | null = null) => {
+  // concurrent call: reuse its result (see calcFsSpeed)
+  if (_disk_io?.ms && Date.now() - _disk_io.ms < 500) {
+    return {
+      rIO: _disk_io.rIO,
+      wIO: _disk_io.wIO,
+      tIO: _disk_io.rIO + _disk_io.wIO,
+      ms: _disk_io.last_ms,
+      rIO_sec: _disk_io.rIO_sec,
+      wIO_sec: _disk_io.wIO_sec,
+      tIO_sec: _disk_io.tIO_sec,
+      rWaitTime: _disk_io.rWaitTimeDelta,
+      wWaitTime: _disk_io.wWaitTimeDelta,
+      tWaitTime: _disk_io.tWaitTimeDelta,
+      rWaitPercent: _disk_io.rWaitPercent,
+      wWaitPercent: _disk_io.wWaitPercent,
+      tWaitPercent: _disk_io.tWaitPercent,
+      busyPercent: _disk_io.busyPercent,
+      idlePercent: _disk_io.idlePercent
+    };
+  }
   const result = cloneObj(initDiskIo);
   if (_disk_io?.ms) {
     result.rIO = rIO;

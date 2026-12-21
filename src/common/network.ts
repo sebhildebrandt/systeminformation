@@ -123,6 +123,26 @@ export type NetworkCounters = {
 
 export const calcNetworkSpeed = (counters: NetworkCounters, _network: any): NetworkStatsData => {
   const { iface, rx_bytes, tx_bytes, rx_packets, tx_packets, rx_dropped, rx_errors, tx_dropped, tx_errors, operstate } = counters;
+  // a concurrent call refreshed the baseline while this one waited for its command - reuse its
+  // result, a delta over a few ms gives 0 or a meaningless rate
+  const last = _network[iface];
+  if (last?.ms && Date.now() - last.ms < 500) {
+    return {
+      iface,
+      operstate: last.operstate,
+      rx_bytes: last.rx_bytes,
+      rx_packets: last.rx_packets,
+      rx_dropped: last.rx_dropped,
+      rx_errors: last.rx_errors,
+      tx_bytes: last.tx_bytes,
+      tx_packets: last.tx_packets,
+      tx_dropped: last.tx_dropped,
+      tx_errors: last.tx_errors,
+      rx_sec: last.rx_sec,
+      tx_sec: last.tx_sec,
+      ms: last.last_ms
+    };
+  }
 
   let rx_sec: number | null = null;
   let tx_sec: number | null = null;
