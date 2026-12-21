@@ -1,6 +1,6 @@
 import { nextTick } from '../common';
 import { execOptsLinux } from '../common/const';
-import { exec } from '../common/exec';
+import { exec, execSave } from '../common/exec';
 import { readSysfs } from '../common/files';
 import { blkStdoutToObject, parseLinuxBlk } from '../common/filesys';
 import { diskVendorFromModel } from '../common/mappings';
@@ -98,14 +98,16 @@ export const diskLayout = async (): Promise<DiskLayoutData[]> => {
     }
     // check S.M.A.R.T. status
     try {
-      ({ stdout } = await exec(cmdFullSmart, execOptsLinux));
+      // smartctl exit codes are a bit mask (e.g. 64 / 128: entries in the error / self-test log) - its JSON is valid anyway
+      ({ stdout } = await execSave(cmdFullSmart, execOptsLinux));
       const data = JSON.parse(`[${stdout}]`);
       data.forEach((disk: any) => {
-        const bsdName = disk.smartctl.argv[disk.smartctl.argv.length - 1];
+        const argv = disk.smartctl?.argv || [];
+        const bsdName = argv[argv.length - 1];
 
         for (let i = 0; i < result.length; i++) {
           if (result[i].bsdName === bsdName) {
-            result[i].smartStatus = disk.smart_status.passed ? 'Ok' : disk.smart_status.passed === false ? 'Predicted Failure' : 'unknown';
+            result[i].smartStatus = disk.smart_status?.passed ? 'Ok' : disk.smart_status?.passed === false ? 'Predicted Failure' : 'unknown';
             if (disk.temperature?.current) {
               result[i].temperature = disk.temperature.current;
             }
@@ -113,7 +115,10 @@ export const diskLayout = async (): Promise<DiskLayoutData[]> => {
           }
         }
       });
-      cmd = '';
+      // smartctl -H below only for disks the JSON gave no status for (no output, USB bridges)
+      if (result.every((disk) => disk.smartStatus !== 'unknown')) {
+        cmd = '';
+      }
     } catch {}
     if (cmd) {
       cmd = `${cmd}printf "\n"`;

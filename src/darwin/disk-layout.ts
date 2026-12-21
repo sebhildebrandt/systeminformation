@@ -193,11 +193,12 @@ export const diskLayout = async (): Promise<DiskLayoutData[]> => {
       ({ stdout } = await execSave(cmdFullSmart, { maxBuffer: MAX_BUFFER_SIZE }));
       const data = JSON.parse(`[${stdout}]`);
       data.forEach((disk: any) => {
-        const bsdName = disk.smartctl.argv[disk.smartctl.argv.length - 1];
+        const argv = disk.smartctl?.argv || [];
+        const bsdName = argv[argv.length - 1];
 
         for (let i = 0; i < result.length; i++) {
           if (result[i].bsdName === bsdName) {
-            result[i].smartStatus = disk.smart_status.passed ? 'Ok' : disk.smart_status.passed === false ? 'Predicted Failure' : 'unknown';
+            result[i].smartStatus = disk.smart_status?.passed ? 'Ok' : disk.smart_status?.passed === false ? 'Predicted Failure' : 'unknown';
             if (disk.temperature?.current) {
               result[i].temperature = disk.temperature.current;
             }
@@ -205,7 +206,10 @@ export const diskLayout = async (): Promise<DiskLayoutData[]> => {
           }
         }
       });
-      cmd = '';
+      // smartctl -H below only for disks the JSON gave no status for (no output, USB bridges)
+      if (result.every((disk) => disk.smartStatus !== 'unknown')) {
+        cmd = '';
+      }
     } catch {}
     if (cmd) {
       cmd = `${cmd}printf "\n"`;
