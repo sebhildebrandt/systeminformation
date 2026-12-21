@@ -91,6 +91,7 @@ For major (breaking) changes - **version 4, 3 and 2** - see end of page.
 
 | Version | Date       | Comment                                                                                             |
 | ------- | ---------- | --------------------------------------------------------------------------------------------------- |
+| 5.33.38 | 2026-12-21 | code hardening, many small fixes of edge cases, concurrent calls and parsing (all platforms, BSD) |
 | 5.33.37 | 2026-12-20 | `versions()`, `getStaticData()`, `getAllData()` commands now run with a fixed working directory (linux, macOS, BSD, security) |
 | 5.33.36 | 2026-12-19 | `system()` fixed and added Apple model detection (macOS)                                      |
 | 5.33.35 | 2026-12-18 | `processLoad()`, `services()`, `processes()` fixed parsing of process names containing `)` (linux), `versions()` fixed hang on `systemOpenssl`, added command timeouts |
