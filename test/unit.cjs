@@ -189,6 +189,19 @@ test('audioDarwinChannelLabel: transport wins over the name (macOS)', () => {
   assert.strictEqual(audioDarwinChannelLabel('coreaudio_device_type_builtin macbook'), 'Built-In');
 });
 
+test('networkConnections: netstat -na format (bsd)', () => {
+  const { parseBsdNetstat } = require('../dist/linux/network-connections.js');
+  const r = parseBsdNetstat(['tcp4       0      0 192.168.1.10.22        192.168.1.2.54321      ESTABLISHED', 'tcp6       0      0 *.22                   *.*                    LISTEN', 'tcp6       0      0 fe80::1%lo0.631        *.*                    LISTEN'].join('\n'));
+  assert.deepStrictEqual(
+    r.map((c) => [c.localAddress, c.localPort, c.peerAddress, c.peerPort, c.state]),
+    [
+      ['192.168.1.10', '22', '192.168.1.2', '54321', 'ESTABLISHED'],
+      ['*', '22', '*', '*', 'LISTEN'],
+      ['fe80::1%lo0', '631', '*', '*', 'LISTEN']
+    ]
+  );
+});
+
 test('darwinWifiSecurity: system_profiler security modes (macOS)', () => {
   const { darwinWifiSecurity } = require('../dist/common/darwin.js');
   const cases = {

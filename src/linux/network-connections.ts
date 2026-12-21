@@ -3,6 +3,25 @@ import { FREEBSD, MAX_BUFFER_SIZE, NETBSD, OPENBSD } from '../common/const';
 import { execSave } from '../common/exec';
 import type { NetworkConnectionData } from '../common/types';
 
+// BSD netstat -na: "tcp4 0 0 192.168.1.10.22 192.168.1.2.54321 ESTABLISHED" - the port follows the last dot
+const splitBsdAddress = (address: string) => {
+  const pos = address.lastIndexOf('.');
+  return pos > 0 ? [address.substring(0, pos), address.substring(pos + 1)] : [address, ''];
+};
+
+export const parseBsdNetstat = (stdout: string): NetworkConnectionData[] => {
+  const result: NetworkConnectionData[] = [];
+  for (const line of stdout.split('\n')) {
+    const lineParts = line.trim().replace(/ +/g, ' ').split(' ');
+    if (lineParts.length >= 6 && /^(tcp|udp)/.test(lineParts[0])) {
+      const [localAddress, localPort] = splitBsdAddress(lineParts[3]);
+      const [peerAddress, peerPort] = splitBsdAddress(lineParts[4]);
+      result.push({ protocol: lineParts[0], localAddress, localPort, peerAddress, peerPort, state: lineParts[5], pid: null, process: '' });
+    }
+  }
+  return result;
+};
+
 export const networkConnections = async (): Promise<NetworkConnectionData[]> => {
   await nextTick();
   const result: NetworkConnectionData[] = [];
@@ -14,6 +33,9 @@ export const networkConnections = async (): Promise<NetworkConnectionData[]> => 
     cmd = 'export LC_ALL=C; netstat -na | grep "ESTABLISHED\\|SYN_SENT\\|SYN_RECV\\|FIN_WAIT1\\|FIN_WAIT2\\|TIME_WAIT\\|CLOSE\\|CLOSE_WAIT\\|LAST_ACK\\|LISTEN\\|CLOSING\\|UNKNOWN"; unset LC_ALL';
   }
   ({ stdout, stderr } = await execSave(cmd, { maxBuffer: MAX_BUFFER_SIZE }));
+  if (FREEBSD || NETBSD || OPENBSD) {
+    return parseBsdNetstat(stdout);
+  }
   const lines = stdout.split('\n');
   if (!stderr && (lines.length > 1 || lines[0] !== '')) {
     lines.forEach((line: string) => {
