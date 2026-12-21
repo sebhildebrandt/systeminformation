@@ -2,7 +2,7 @@ import { nextTick } from '../common';
 import { LINUX } from '../common/const';
 import { execSecure } from '../common/exec';
 import { readProcStats } from '../common/files';
-import { calcProcStatLinux, parseProcStat } from '../common/parse';
+import { calcProcStatLinux, mergeCpuBaseline, parseProcStat } from '../common/parse';
 import { isPrototypePolluted, sanitizeServiceString } from '../common/security';
 import type { ProcessLoadData, ProcStatData, ProcStatsData } from '../common/types';
 
@@ -156,7 +156,8 @@ export const processLoad = async (processNames: string): Promise<ProcessLoadData
                 cpuu: resultProcess.cpuu,
                 cpus: resultProcess.cpus,
                 utime: resultProcess.utime,
-                stime: resultProcess.stime
+                stime: resultProcess.stime,
+                all
               };
             }
           });
@@ -166,7 +167,7 @@ export const processLoad = async (processNames: string): Promise<ProcessLoadData
           });
 
           _process_cpu.all = all;
-          _process_cpu.list = Object.assign({}, list_new);
+          _process_cpu.list = mergeCpuBaseline(_process_cpu.list, list_new);
           _process_cpu.ms = Date.now();
           _process_cpu.result = Object.assign({}, result);
           return result;

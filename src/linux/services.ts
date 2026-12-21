@@ -2,7 +2,7 @@ import { getValue, nextTick, toInt } from '../common';
 import { DARWIN, execOptsLinux, LINUX } from '../common/const';
 import { exec, execSecure } from '../common/exec';
 import { readProcStats } from '../common/files';
-import { calcProcStatLinux, parseProcStat } from '../common/parse';
+import { calcProcStatLinux, mergeCpuBaseline, parseProcStat } from '../common/parse';
 import { isPrototypePolluted, sanitizeServiceString, stringReplace, stringSplit, stringStartWith, stringSubstr, stringSubstring, stringToLower, stringToString, stringTrim } from '../common/security';
 import type { ServiceData } from '../common/types';
 
@@ -126,14 +126,15 @@ const calcServicesCpuLinux = async (result: ServiceData[]) => {
         cpuu: resultProcess.cpuu,
         cpus: resultProcess.cpus,
         utime: resultProcess.utime,
-        stime: resultProcess.stime
+        stime: resultProcess.stime,
+        all
       };
     }
   });
 
   // store old values
   _services_cpu.all = all;
-  _services_cpu.list = Object.assign({}, list_new);
+  _services_cpu.list = mergeCpuBaseline(_services_cpu.list, list_new);
   _services_cpu.ms = Date.now();
   _services_cpu.result = Object.assign({}, result);
 };

@@ -33,6 +33,23 @@ export const clampCpuPair = (cpuu: number, cpus: number) => {
   return { cpuu, cpus };
 };
 
+// processLoad() / services(): keep the baselines of pids an other call asked for (e.g. processLoad('nginx')
+// and processLoad('postgres') alternating), drop entries not refreshed for a minute so the list stays bounded
+const CPU_BASELINE_TTL = 60000;
+export const mergeCpuBaseline = (list: { [pid: string]: any }, fresh: { [pid: string]: any }) => {
+  const now = Date.now();
+  const result: { [pid: string]: any } = {};
+  for (const pid of Object.keys(list)) {
+    if (now - (list[pid].ms || 0) < CPU_BASELINE_TTL) {
+      result[pid] = list[pid];
+    }
+  }
+  for (const pid of Object.keys(fresh)) {
+    result[pid] = { ...fresh[pid], ms: now };
+  }
+  return result;
+};
+
 export const calcProcStatLinux = (line: string, all: number, _cpu_old: ProcessCpuStatData): ProcStatData => {
   // comm may contain ')' and is written unescaped: it ends at the LAST ')' (as in procps)
   const open = line.indexOf('(');
@@ -54,8 +71,10 @@ export const calcProcStatLinux = (line: string, all: number, _cpu_old: ProcessCp
       // top, htop and Task Manager exclude them too.
       let cpuu = 0;
       let cpus = 0;
-      if (_cpu_old.all > 0 && _cpu_old.list[pid]) {
-        const delta = all - _cpu_old.all;
+      // a pid baseline can be older than the last call (see mergeCpuBaseline) - it carries its own 'all'
+      const baseAll = _cpu_old.list[pid]?.all ?? _cpu_old.all;
+      if (baseAll > 0 && _cpu_old.list[pid]) {
+        const delta = all - baseAll;
         cpuu = delta > 0 ? ((utime - _cpu_old.list[pid].utime) / delta) * 100 : 0; // user
         cpus = delta > 0 ? ((stime - _cpu_old.list[pid].stime) / delta) * 100 : 0; // system
       } else {
