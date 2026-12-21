@@ -359,11 +359,20 @@ const _psStatic = new Map<string, Promise<any>>();
 export const psStatic = (script: string): Promise<any> => {
   let result = _psStatic.get(script);
   if (!result) {
-    // empty is a valid result (e.g. no Win32_CacheMemory instances) - only failures are retried
-    result = ps.exec(script).catch((err) => {
-      _psStatic.delete(script);
-      throw err;
-    });
+    // WMI not ready yet (e.g. right after boot) gives null (JSON) or error text - query again next
+    // time. Also hit by a JSON query with no instances: that is re-run, but stays correct
+    result = ps.exec(script).then(
+      (value) => {
+        if (value == null || (typeof value === 'string' && value.includes('FullyQualifiedErrorId'))) {
+          _psStatic.delete(script);
+        }
+        return value;
+      },
+      (err) => {
+        _psStatic.delete(script);
+        throw err;
+      }
+    );
     _psStatic.set(script, result);
   }
   return result;
