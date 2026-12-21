@@ -66,6 +66,8 @@ export const execSecure = (cmd: string, args: any, options?: any) => {
               done();
             }, timeoutMs);
           }
+          // decode as one stream: a multi-byte character split across two chunks must not turn into U+FFFD
+          child.stdout.setEncoding('utf8');
           child.stdout.on('data', (data) => {
             // the ceiling exec()/execSave() get from maxBuffer, which spawn() has no equivalent
             // for. Keep draining past it so the child can still finish instead of blocking
