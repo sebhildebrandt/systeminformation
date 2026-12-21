@@ -7,48 +7,27 @@ export const checkWebsite = (url: string, timeout = 5000) => {
   const client = url.startsWith('https:') || url.indexOf(':443/') > 0 || url.indexOf(':8443/') > 0 ? https : http;
   const t = Date.now();
   return new Promise<{ url: string; statusCode: number; ok: boolean; message: string; ms: number }>((resolve) => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const done = (statusCode: number, message: string) => {
+      clearTimeout(timer);
+      resolve({ url, statusCode, ok: statusCode >= 200 && statusCode <= 399, message, ms: Date.now() - t });
+    };
     try {
+      // the status line is all we need: never download the body (large files, endless streams)
       const request = client
         .get(url, (res: any) => {
-          res.on('data', () => {});
-          res.on('end', () => {
-            resolve({
-              url,
-              statusCode: res.statusCode,
-              ok: res.statusCode >= 200 && res.statusCode <= 399,
-              message: res.statusMessage,
-              ms: Date.now() - t
-            });
-          });
+          done(res.statusCode, res.statusMessage);
+          res.destroy();
         })
-        .on('error', (e: any) => {
-          resolve({
-            url,
-            statusCode: 404,
-            ok: false,
-            message: e.message,
-            ms: Date.now() - t
-          });
-        })
-        .setTimeout(timeout, () => {
-          request.destroy();
-          resolve({
-            url,
-            statusCode: 408,
-            ok: false,
-            message: 'Request Timeout',
-            ms: Date.now() - t
-          });
-        });
+        .on('error', (e: any) => done(404, e.message));
+      // overall deadline - the socket timeout alone never fires while a server keeps sending
+      timer = setTimeout(() => {
+        request.destroy();
+        done(408, 'Request Timeout');
+      }, timeout);
     } catch (e: any) {
       // client.get() throws synchronously on invalid URLs
-      resolve({
-        url,
-        statusCode: 404,
-        ok: false,
-        message: e.message,
-        ms: Date.now() - t
-      });
+      done(404, e.message);
     }
   });
 };
