@@ -23,7 +23,8 @@ export const wifiConnections = async () => {
   for (let i = 0; i < allLines.length; i++) {
     allLines[i] = allLines[i].trim();
   }
-  const parts = allLines.join('\r\n').split(':\r\n\r\n').splice(1);
+  // adapters are separated by a blank line only - the header and short fragments fail the line count check
+  const parts = allLines.join('\r\n').split('\r\n\r\n');
   parts.forEach((part: string) => {
     const lines = part.split('\r\n');
     if (lines.length >= 5) {

@@ -124,6 +124,28 @@ test('drm: same connector name on two gpus (linux)', async () => {
   }
 });
 
+test('netsh wlan show interfaces: two adapters (windows)', async () => {
+  const { ps } = require('../dist/common/windows.js');
+  const block = (name, desc, guid, mac, state, ssid) =>
+    [`    Name                   : ${name}`, `    Description            : ${desc}`, `    GUID                   : ${guid}`, `    Physical address       : ${mac}`, `    State                  : ${state}`]
+      .concat(ssid ? [`    SSID                   : ${ssid}`, '    BSSID                  : 11:22:33:44:55:66', '    Radio type             : 802.11ax', '    Channel                : 36', '    Signal                 : 80%'] : [])
+      .join('\r\n');
+  const stdout = ['', 'There are 2 interfaces on the system:', '', block('Wi-Fi', 'Intel AX200', 'g1', 'aa:aa:aa:aa:aa:aa', 'disconnected'), '', block('Wi-Fi 2', 'USB Adapter', 'g2', 'bb:bb:bb:bb:bb:bb', 'connected', 'Net'), '', '    Hosted network status  : Not available', ''].join('\r\n');
+  const orig = ps.exec;
+  ps.exec = async () => stdout;
+  try {
+    const ifaces = await require('../dist/windows/wifi-interfaces.js').wifiInterfaces();
+    assert.deepStrictEqual(ifaces.map((i) => i.networkInterface), ['Wi-Fi', 'Wi-Fi 2']);
+    const conns = await require('../dist/windows/wifi-connections.js').wifiConnections();
+    assert.strictEqual(conns.length, 1);
+    assert.strictEqual(conns[0].networkInterface, 'Wi-Fi 2');
+    assert.strictEqual(conns[0].model, 'USB Adapter');
+    assert.strictEqual(conns[0].channel, 36);
+  } finally {
+    ps.exec = orig;
+  }
+});
+
 test('darwinWifiSecurity: system_profiler security modes (macOS)', () => {
   const { darwinWifiSecurity } = require('../dist/common/darwin.js');
   const cases = {
