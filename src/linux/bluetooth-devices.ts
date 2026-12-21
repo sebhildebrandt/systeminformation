@@ -3,7 +3,7 @@ import * as path from 'node:path';
 
 import { getValue, nextTick } from '../common';
 import { execOptsLinux } from '../common/const';
-import { exec } from '../common/exec';
+import { exec, execSecure } from '../common/exec';
 import { getFilesInPath } from '../common/files';
 import { bluetoothTypeLabel } from '../common/mappings';
 import type { BluetoothDeviceData } from '../common/types';
@@ -48,6 +48,14 @@ export const bluetoothDevices = async () => {
         element.connected = true;
       }
     }
-  } catch {}
+  } catch {
+    // hcitool is deprecated and missing on current distributions - ask bluez per device, unknown stays null
+    for (const element of result) {
+      const mac = String(element.macDevice || '');
+      const info = /^([0-9a-f]{2}:){5}[0-9a-f]{2}$/i.test(mac) ? await execSecure('bluetoothctl', ['info', mac], { timeout: 3000 }) : '';
+      const connected = getValue(info.split('\n'), 'Connected').toLowerCase();
+      element.connected = connected === 'yes' ? true : connected === 'no' ? false : null;
+    }
+  }
   return result;
 };
