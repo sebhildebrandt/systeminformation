@@ -176,20 +176,22 @@ export const sanitizeUrl = (url: string): string => {
     }
   }
 
-  if (urlSanitized && !isPrototypePolluted()) {
-    Object.setPrototypeOf(urlSanitized, { startsWith: stringStartWith });
-    if (
-      // a host never starts with a dash - as an argument ping would read it as an option
-      urlSanitized.startsWith('-') ||
-      urlSanitized.startsWith('file:') ||
-      urlSanitized.startsWith('gopher:') ||
-      urlSanitized.startsWith('telnet:') ||
-      urlSanitized.startsWith('mailto:') ||
-      urlSanitized.startsWith('news:') ||
-      urlSanitized.startsWith('nntp:')
-    ) {
-      return '';
-    }
+  // fail closed: with a manipulated String.prototype the checks below can not be trusted
+  if (!urlSanitized || isPrototypePolluted()) {
+    return '';
+  }
+  Object.setPrototypeOf(urlSanitized, { startsWith: stringStartWith });
+  if (
+    // a host never starts with a dash - as an argument ping would read it as an option
+    urlSanitized.startsWith('-') ||
+    urlSanitized.startsWith('file:') ||
+    urlSanitized.startsWith('gopher:') ||
+    urlSanitized.startsWith('telnet:') ||
+    urlSanitized.startsWith('mailto:') ||
+    urlSanitized.startsWith('news:') ||
+    urlSanitized.startsWith('nntp:')
+  ) {
+    return '';
   }
   return urlSanitized;
 };
