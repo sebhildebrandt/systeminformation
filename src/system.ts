@@ -1,10 +1,10 @@
 import { cloneObj } from './common';
-import { ANDROID, DARWIN, LINUX, WINDOWS } from './common/const';
+import { ANDROID, DARWIN, FREEBSD, LINUX, NETBSD, OPENBSD, WINDOWS } from './common/const';
 import type { SystemData } from './common/types';
 
 export const system = async (): Promise<SystemData> => {
   switch (true) {
-    case LINUX || ANDROID:
+    case LINUX || ANDROID || FREEBSD || NETBSD || OPENBSD:
       return (await import('./linux/system.js')).system();
     case DARWIN:
       return (await import('./darwin/system.js')).system();
