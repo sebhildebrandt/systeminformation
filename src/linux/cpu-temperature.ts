@@ -129,8 +129,9 @@ export const cpuTemperature = async () => {
           result.chipset = Number.parseFloat(temps);
         }
       }
-      // cpu temp
-      if ((firstPart.includes('PHYSICAL') || firstPart.includes('PACKAGE') || (section === 'coreAMD' && firstPart.includes('TDIE')) || firstPart.includes('TEMP')) && temps) {
+      // cpu temp - a generic tempN only counts in a cpu block, not e.g. iwlwifi, nvme or acpitz
+      const cpuSection = section === 'core' || section === 'coreAMD';
+      if ((firstPart.includes('PHYSICAL') || firstPart.includes('PACKAGE') || (section === 'coreAMD' && firstPart.includes('TDIE')) || (cpuSection && firstPart.includes('TEMP'))) && temps) {
         result.main = Number.parseFloat(temps);
       }
       if (firstPart.includes('CORE ') && temps) {
