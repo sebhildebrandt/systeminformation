@@ -913,7 +913,7 @@ export namespace Systeminformation {
     batteryPercent: number;
     manufacturer: string;
     type: string;
-    connected: boolean;
+    connected: boolean | null;
   }
 
   // 10. "Get All at once" - functions
