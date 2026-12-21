@@ -29,6 +29,8 @@ export class DockerSocket {
           socket.write(`GET ${endpoint}${args.length > 0 ? `?${args.map(([name, value]) => `${name}=${value}`).join('&')}` : ''} HTTP/1.0\r\n\r\n`);
         });
 
+        // decode as one stream: a multi-byte character split across two chunks must not turn into U+FFFD
+        socket.setEncoding('utf8');
         socket.on('data', (data) => {
           alldata = alldata + data.toString();
         });
