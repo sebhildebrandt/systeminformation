@@ -40,8 +40,14 @@ export const getFQDN = async () => {
 // macOS 26+ (and hardened linux kernels) mask MACs in getifaddrs(), so node reports these placeholders
 const MASKED_MACS = ['00:00:00:00:00:00', '02:00:00:00:00:00'];
 
+let macCache: { time: number; macs: Record<string, string> } | null = null;
+
 // Reads MAC addresses per interface from ifconfig / ip, used when node reports masked values.
+// Cached for 60 s: the call is synchronous and uuid() may be polled.
 const getMacAddressesSync = (): Record<string, string> => {
+  if (macCache && Date.now() - macCache.time < 60000) {
+    return macCache.macs;
+  }
   const result: Record<string, string> = {};
   let iface = '';
   let mac = '';
@@ -79,6 +85,7 @@ const getMacAddressesSync = (): Record<string, string> => {
       }
     }
   } catch {}
+  macCache = { time: Date.now(), macs: result };
   return result;
 };
 
@@ -90,7 +97,7 @@ export const getUniqueMacAddresses = () => {
     for (const dev in interfaces) {
       if (Object.keys(interfaces).includes(dev)) {
         interfaces[dev]?.forEach((details: any) => {
-          if (details?.mac) {
+          if (details?.mac && !details.internal) {
             let mac = details.mac.toLowerCase();
             if (MASKED_MACS.includes(mac)) {
               if (fallbackMacs === null) {
