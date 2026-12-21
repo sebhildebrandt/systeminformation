@@ -10,13 +10,15 @@ export const battery = async (): Promise<BatteryData[]> => {
   const lines = stdout.toString().split('\n');
   const batteries = toInt(`0${getValue(lines, 'hw.acpi.battery.units')}`);
   const percent = toInt(`0${getValue(lines, 'hw.acpi.battery.life')}`);
-  const isCharging = getValue(lines, 'hw.acpi.acline') !== '1';
+  // acline 1 = on AC power; battery.state is a bit mask: 1 discharging, 2 charging, 4 critical
+  const acConnected = getValue(lines, 'hw.acpi.acline') === '1';
+  const isCharging = (toInt(getValue(lines, 'hw.acpi.battery.state')) & 2) !== 0;
   return batteries > 0
     ? [
         {
           ...defaults,
           isCharging,
-          acConnected: isCharging,
+          acConnected,
           capacityUnit: 'unknown',
           percent: batteries ? percent : null
         }
