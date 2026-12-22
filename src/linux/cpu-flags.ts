@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { getValue, nextTick } from '../common';
 import { execOptsLinux } from '../common/const';
 import { exec } from '../common/exec';
+import { procPath } from '../common/files';
 
 export const cpuFlags = async () => {
   await nextTick();
@@ -15,7 +16,7 @@ export const cpuFlags = async () => {
       }
     });
     if (!result) {
-      stdout = (await readFile('/proc/cpuinfo')).toString();
+      stdout = (await readFile(procPath('cpuinfo'))).toString();
       const lines = stdout.toString().split('\n');
       result = getValue(lines, 'features', ':', true).toLowerCase();
       return result;

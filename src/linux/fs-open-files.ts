@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { nextTick, toInt } from '../common';
 import { initFsOpenFiles } from '../common/defaults';
+import { procPath } from '../common/files';
 import { cloneObj } from '../common/index';
 import type { FsOpenFilesData } from '../common/types';
 
@@ -11,7 +12,7 @@ export const fsOpenFiles = async (): Promise<FsOpenFilesData> => {
   let available = defaults.available;
   let max = defaults.max;
   try {
-    const lines = (await readFile('/proc/sys/fs/file-nr')).toString().split('\n');
+    const lines = (await readFile(procPath('sys/fs/file-nr'))).toString().split('\n');
     if (lines[0]) {
       const parts = lines[0].replace(/\s+/g, ' ').split(' ');
       if (parts.length === 3) {
@@ -25,7 +26,7 @@ export const fsOpenFiles = async (): Promise<FsOpenFilesData> => {
     }
   } catch {
     try {
-      const lines = (await readFile('/proc/sys/fs/file-max')).toString().split('\n');
+      const lines = (await readFile(procPath('sys/fs/file-max'))).toString().split('\n');
       if (lines[0]) {
         max = toInt(lines[0]);
       }

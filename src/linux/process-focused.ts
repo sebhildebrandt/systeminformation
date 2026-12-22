@@ -1,6 +1,7 @@
 import { readFile, readlink } from 'node:fs/promises';
 import { toInt } from '../common';
 import { execSecure } from '../common/exec';
+import { procPath } from '../common/files';
 import type { ProcessFocusedData } from '../common/types';
 
 // xprop blocks until the window owner answers the property request - an unresponsive x client
@@ -30,7 +31,7 @@ export const processFocused = async (): Promise<ProcessFocusedData | null> => {
   if (!pid) {
     return null;
   }
-  const path = await readlink(`/proc/${pid}/exe`).catch(() => '');
-  const name = path ? path.split('/').pop() || '' : (await readFile(`/proc/${pid}/comm`, 'utf8').catch(() => '')).trim();
+  const path = await readlink(procPath(`${pid}/exe`)).catch(() => '');
+  const name = path ? path.split('/').pop() || '' : (await readFile(procPath(`${pid}/comm`), 'utf8').catch(() => '')).trim();
   return { pid, name, path };
 };

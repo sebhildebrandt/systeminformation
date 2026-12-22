@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { nextTick } from '../common';
+import { procPath } from '../common/files';
 import type { KeyboardData } from '../common/types';
 
 const parseKeyboard = (stdout: string): KeyboardData[] => {
@@ -49,7 +50,7 @@ const parseKeyboard = (stdout: string): KeyboardData[] => {
 export const keyboard = async (): Promise<KeyboardData[]> => {
   await nextTick();
   try {
-    const stdout = (await readFile('/proc/bus/input/devices')).toString();
+    const stdout = (await readFile(procPath('bus/input/devices'))).toString();
     return parseKeyboard(stdout);
   } catch {
     return [];

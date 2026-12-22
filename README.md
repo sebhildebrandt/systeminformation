@@ -181,6 +181,33 @@ Variants 2-4 keep bundles small: only the imported function (and, for the plain
 function import, only the platform actually running) is pulled in, so unused OS
 implementations can be tree-shaken away.
 
+#### Alternative procfs root (containers)
+
+Inside a container, Linux functions that read `/proc` only see the container's own
+processes, CPUs, memory and mounts. Mount the host's procfs into the container and
+set `HOST_PROC` (the same variable gopsutil and other collectors use) to its path:
+
+```bash
+docker run -v /proc:/host/proc:ro -e HOST_PROC=/host/proc ...
+```
+
+```js
+const si = require("systeminformation");
+const load = await si.cpuCurrentLoad(); // load of the host CPUs, read from /host/proc/stat
+```
+
+Direct procfs reads follow `HOST_PROC`: `cpuCurrentLoad()`, `cpuCurrentSpeed()`,
+`cpuFlags()`, `cpu()`, `mem()`, `memLayout()`, `fsSize()`, `fsStats()`,
+`fsOpenFiles()`, `networkRoutes()`, `networkInterfaces()` (wireless data),
+`audio()`, `keyboard()`, `mouse()`, `uuid()`, `system()`, `baseboard()`,
+`osInfo()` (install date), `processFocused()` (`exe`/`comm`) and the
+`/proc/<pid>/stat` columns used by `processes()` and `services()`.
+Relative paths are ignored and `/proc` stays the root.
+
+Files read from `/sys` (DMI, hwmon, PCI, ...) are not affected, and functions that
+run external tools (`ps`, `df`, `ip`, `lscpu`, `systemctl`, `dmidecode`, ...) still
+see the procfs those tools were started with.
+
 ## News and Changes
 
 ### Latest Activity

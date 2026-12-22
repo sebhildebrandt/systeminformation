@@ -5,7 +5,7 @@ import { execOptsLinux } from '../common/const';
 import { setCpuSpeed } from '../common/cpu';
 import { initCpuCacheResult, initCpuResult } from '../common/defaults';
 import { exec } from '../common/exec';
-import { readSysfs } from '../common/files';
+import { procPath, readSysfs } from '../common/files';
 import { cpuBrandManufacturer, cpuManufacturer, getAMDSpeed } from '../common/mappings';
 import { kFactor } from '../common/parse';
 import { isRaspberry } from './../common/raspberry';
@@ -104,7 +104,7 @@ export const cpu = async () => {
   // Test RISC-V
   if (getValue(lines, 'architecture') === 'riscv64') {
     try {
-      const linesRiscV = (await readFile('/proc/cpuinfo')).toString().split('\n');
+      const linesRiscV = (await readFile(procPath('cpuinfo'))).toString().split('\n');
       const uarch = getValue(linesRiscV, 'uarch') || '';
       if (uarch.indexOf(',') > -1) {
         const split = uarch.split(',');

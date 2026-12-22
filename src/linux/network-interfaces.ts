@@ -5,7 +5,7 @@ import { getValue, grep, nextTick, toInt } from '../common';
 import { execOptsLinux } from '../common/const';
 import { initNetworkInterface } from '../common/defaults';
 import { exec, execFile, execSecure, shareInflight } from '../common/exec';
-import { fileExists, readFileLines, readSysfs, readSysfsMany } from '../common/files';
+import { fileExists, procPath, readFileLines, readSysfs, readSysfsMany } from '../common/files';
 import { cloneObj } from '../common/index';
 import { filterDefaultInterface, testVirtualNic } from '../common/network';
 import { isSafePathSegment, sanitizeString } from '../common/security';
@@ -290,7 +290,7 @@ const scanInterfaces = async (interfaces: any): Promise<NetworkInterfaceData[]> 
       readdir('/sys/class/net', { withFileTypes: true })
         .then((entries) => entries.filter((e) => e.isSymbolicLink()).map((e) => e.name))
         .catch(() => [] as string[]),
-      readFileLines('/proc/net/wireless')
+      readFileLines(procPath('net/wireless'))
     ]);
     // os.networkInterfaces() only lists interfaces with an assigned address - sysfs knows the others too (#903, #355)
     const devices = Object.keys(interfaces);

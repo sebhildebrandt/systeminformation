@@ -1,6 +1,6 @@
 import { nextTick } from '../common';
 import { execFile } from '../common/exec';
-import { readFileLines } from '../common/files';
+import { procPath, readFileLines } from '../common/files';
 import type { NetworkRouteData } from '../common/types';
 
 const EXEC_OPTS = { timeout: 5000, maxBuffer: 1024 * 1024 * 16 };
@@ -71,5 +71,5 @@ export const networkRoutes = async (): Promise<NetworkRouteData[]> => {
     }
   } catch {}
   // no iproute2 (busybox, minimal containers) or no JSON support
-  return parseProcRoutes(await readFileLines('/proc/net/route'));
+  return parseProcRoutes(await readFileLines(procPath('net/route')));
 };

@@ -4,7 +4,7 @@ import { cloneObj, getValue, nextTick } from '../common';
 import { execOptsLinux, FREEBSD, NETBSD, OPENBSD } from '../common/const';
 import { initSystem } from '../common/defaults';
 import { exec } from '../common/exec';
-import { DMI_PATH, fileExists, readSysfsMany } from '../common/files';
+import { DMI_PATH, fileExists, procPath, readSysfsMany } from '../common/files';
 import { cleanDefaults } from '../common/parse';
 import { decodePiCpuinfo, isRaspberry } from '../common/raspberry';
 
@@ -147,7 +147,7 @@ export const system = async () => {
   let hypervisorFlag = false;
   try {
     // x86: the CPU sets this flag only when running as a guest
-    hypervisorFlag = /^flags\s*:.*\bhypervisor\b/m.test((await readFile('/proc/cpuinfo')).toString());
+    hypervisorFlag = /^flags\s*:.*\bhypervisor\b/m.test((await readFile(procPath('cpuinfo'))).toString());
   } catch {}
   let guestLines = '';
   try {
@@ -178,7 +178,7 @@ export const system = async () => {
   if (result.manufacturer === '' && result.model === 'Computer' && result.version === '') {
     // Check Raspberry Pi
     try {
-      stdout = (await readFile('/proc/cpuinfo')).toString();
+      stdout = (await readFile(procPath('cpuinfo'))).toString();
     } catch {
       stdout = '';
     }

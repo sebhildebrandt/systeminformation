@@ -2,7 +2,7 @@ import { stat, statfs } from 'node:fs/promises';
 import { nextTick, toInt } from '../common';
 import { DARWIN, execOptsLinux, FREEBSD, LINUX, NETBSD, OPENBSD } from '../common/const';
 import { exec, execSave } from '../common/exec';
-import { readFileLines } from '../common/files';
+import { procPath, readFileLines } from '../common/files';
 import { zfsDatasets } from '../common/filesys';
 import type { FsSizeData } from '../common/types';
 
@@ -145,7 +145,7 @@ const statfsSafeTypes = [
 // linux: /proc/mounts + statfs() replace `df` - returns null if a requested mount needs `df` to be sized correctly
 const linuxFsSize = async (drives: string[]): Promise<FsSizeData[] | null> => {
   const data: { dev: number; entry: FsSizeData; trusted: boolean }[] = [];
-  const mounts = await readFileLines('/proc/mounts');
+  const mounts = await readFileLines(procPath('mounts'));
   if (!mounts.length) {
     return null;
   }
@@ -282,7 +282,7 @@ export const fsSize = async (drives: string[]) => {
     } catch {}
   }
   if (LINUX) {
-    for (const line of await readFileLines('/proc/mounts')) {
+    for (const line of await readFileLines(procPath('mounts'))) {
       if (!line.startsWith('/')) {
         continue;
       }

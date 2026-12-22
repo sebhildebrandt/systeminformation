@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { freemem, totalmem } from 'node:os';
 import { getValue, nextTick, toInt } from '../common';
 import { initMemData } from '../common/defaults';
-import { readFileLines } from '../common/files';
+import { procPath, readFileLines } from '../common/files';
 import type { MemData } from '../common/types';
 
 // ZFS keeps its ARC outside the page cache - the data buffers are raw pages, so no /proc/meminfo
@@ -30,7 +30,7 @@ const _swap = { pswpin: 0, pswpout: 0, ms: 0, swapin_sec: null as number | null,
 
 // pages swapped in / out per second since the previous call - pswpin / pswpout are cumulative since boot
 const swapActivity = async () => {
-  const lines = await readFileLines('/proc/vmstat');
+  const lines = await readFileLines(procPath('vmstat'));
   const pswpin = toInt(getValue(lines, 'pswpin', ' '));
   const pswpout = toInt(getValue(lines, 'pswpout', ' '));
   const now = Date.now();
@@ -51,7 +51,7 @@ export const mem = async (): Promise<MemData> => {
   await nextTick();
   const defaults = initMemData();
   try {
-    const stdout = await readFile('/proc/meminfo');
+    const stdout = await readFile(procPath('meminfo'));
     const lines = stdout.toString().split('\n');
     let total = toInt(getValue(lines, 'memtotal'));
     total = total ? total * 1024 : totalmem();
@@ -70,7 +70,7 @@ export const mem = async (): Promise<MemData> => {
     let available = toInt(getValue(lines, 'memavailable'));
     available = available ? available * 1024 : free + buffcache;
     // file is missing without zfs - readFileLines returns [] and the correction is 0
-    available = Math.min(total, available + parseArcstats(await readFileLines('/proc/spl/kstat/zfs/arcstats')));
+    available = Math.min(total, available + parseArcstats(await readFileLines(procPath('spl/kstat/zfs/arcstats'))));
     const active = total - available;
 
     let swaptotal = toInt(getValue(lines, 'swaptotal'));

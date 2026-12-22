@@ -302,6 +302,134 @@ test('get(): filter value containing ":"', async () => {
   assert.ok(r.networkInterfaces.every((n) => n.mac === nic.mac));
 });
 
+// HOST_PROC (#777): containers can mount the host's procfs and point the library at it
+const withProcFixtures = async (files, fn) => {
+  if (process.platform === 'win32') return 'skipped (windows)';
+  const fs = require('node:fs');
+  const os = require('node:os');
+  const path = require('node:path');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'si-proc-'));
+  const saved = process.env.HOST_PROC;
+  try {
+    for (const [name, content] of Object.entries(files)) {
+      const file = path.join(root, name);
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      fs.writeFileSync(file, content);
+    }
+    process.env.HOST_PROC = root;
+    return await fn(root);
+  } finally {
+    if (saved === undefined) delete process.env.HOST_PROC;
+    else process.env.HOST_PROC = saved;
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+};
+
+test('HOST_PROC: procPath resolves custom proc root, rejects relative paths', () => {
+  const { getProcRoot, procPath } = require('../dist/common/files.js');
+  const saved = process.env.HOST_PROC;
+  try {
+    delete process.env.HOST_PROC;
+    assert.strictEqual(getProcRoot(), '/proc');
+    assert.strictEqual(procPath('stat'), '/proc/stat');
+    assert.strictEqual(procPath('/net/route'), '/proc/net/route');
+    process.env.HOST_PROC = '/host/proc/';
+    assert.strictEqual(getProcRoot(), '/host/proc');
+    assert.strictEqual(procPath('meminfo'), '/host/proc/meminfo');
+    process.env.HOST_PROC = '  /mnt/host/proc//  ';
+    assert.strictEqual(procPath('/cpuinfo'), '/mnt/host/proc/cpuinfo');
+    process.env.HOST_PROC = 'host/proc';
+    assert.strictEqual(procPath('stat'), '/proc/stat');
+  } finally {
+    if (saved === undefined) delete process.env.HOST_PROC;
+    else process.env.HOST_PROC = saved;
+  }
+});
+
+test('HOST_PROC: readProcStats reads stat and pid stats from the custom root', async () => {
+  const { readProcStats } = require('../dist/common/files.js');
+  return withProcFixtures(
+    {
+      stat: 'cpu  10 0 5 85 0 0 0 0 0 0\ncpu0 5 0 2 43 0 0 0 0 0 0\n',
+      '4242/stat': '4242 (node) S 1 2 3 4 5 6 7 8 9 10 11 12\n'
+    },
+    async () => {
+      const r = await readProcStats([4242, '', '1/../2']);
+      assert.strictEqual(r.all, 'cpu  10 0 5 85 0 0 0 0 0 0');
+      assert.deepStrictEqual(r.procs, ['4242 (node) S 1 2 3 4 5 6 7 8 9 10 11 12']);
+    }
+  );
+});
+
+test('HOST_PROC: mem() reads meminfo and zfs arcstats from the custom root (linux)', async () => {
+  const { mem } = require('../dist/linux/mem.js');
+  const kb = 1024;
+  const meminfo = [
+    'MemTotal:        2048000 kB',
+    'MemFree:          512000 kB',
+    'MemAvailable:    1024000 kB',
+    'Buffers:           10000 kB',
+    'Cached:           200000 kB',
+    'Slab:              40000 kB',
+    'SReclaimable:      30000 kB',
+    'SwapTotal:       1048576 kB',
+    'SwapFree:         524288 kB',
+    'Writeback:            16 kB',
+    'Dirty:                32 kB',
+    ''
+  ].join('\n');
+  const arcstats = ['size 9 80000000', 'c_min 9 10000000', ''].join('\n');
+  return withProcFixtures({ meminfo, 'spl/kstat/zfs/arcstats': arcstats, vmstat: 'pswpin 11\npswpout 22\n' }, async () => {
+    const r = await mem();
+    assert.strictEqual(r.total, 2048000 * kb);
+    assert.strictEqual(r.free, 512000 * kb);
+    assert.strictEqual(r.used, 1536000 * kb);
+    // MemAvailable plus the part of the ZFS ARC above c_min
+    assert.strictEqual(r.available, 1024000 * kb + 70000000);
+    assert.strictEqual(r.active, r.total - r.available);
+    assert.strictEqual(r.buffcache, 250000 * kb);
+    assert.strictEqual(r.swaptotal, 1048576 * kb);
+    assert.strictEqual(r.swapused, 524288 * kb);
+    assert.strictEqual(r.writeback, 16 * kb);
+    assert.strictEqual(r.dirty, 32 * kb);
+  });
+});
+
+test('HOST_PROC: fsOpenFiles() reads file-nr from the custom root (linux)', async () => {
+  const { fsOpenFiles } = require('../dist/linux/fs-open-files.js');
+  return withProcFixtures({ 'sys/fs/file-nr': '1234\t0\t56789\n' }, async () => {
+    const r = await fsOpenFiles();
+    assert.deepStrictEqual([r.allocated, r.available, r.max], [1234, 55555, 56789]);
+  });
+});
+
+test('HOST_PROC: keyboard() and mouse() read input devices from the custom root (linux)', async () => {
+  const { keyboard } = require('../dist/linux/keyboard.js');
+  const { mouse } = require('../dist/linux/mouse.js');
+  const devices = [
+    'I: Bus=0003 Vendor=046d Product=c52b Version=0111',
+    'N: Name="USB Keyboard"',
+    'U: Uniq=kb-serial',
+    'H: Handlers=sysrq kbd leds event5',
+    'B: PROP=0',
+    'B: EV=120013',
+    '',
+    'I: Bus=0003 Vendor=046d Product=c077 Version=0111',
+    'N: Name="Gaming Mouse"',
+    'U: Uniq=mouse-serial',
+    'H: Handlers=mouse0 event6',
+    'B: PROP=0',
+    'B: EV=17',
+    ''
+  ].join('\n');
+  return withProcFixtures({ 'bus/input/devices': devices }, async () => {
+    const kb = await keyboard();
+    const ms = await mouse();
+    assert.deepStrictEqual(kb, [{ name: 'USB Keyboard', vendor: '046d', model: 'c52b', serial: 'kb-serial', connection: 'usb' }]);
+    assert.deepStrictEqual(ms, [{ name: 'Gaming Mouse', type: 'Mouse', vendor: '046d', model: 'c077', serial: 'mouse-serial', connection: 'usb' }]);
+  });
+});
+
 (async () => {
   let failed = 0;
   for (const { name, fn } of tests) {

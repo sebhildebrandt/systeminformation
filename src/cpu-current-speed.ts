@@ -2,7 +2,7 @@ import { arch, cpus } from 'node:os';
 import { nextTick } from './common';
 import { DARWIN, LINUX } from './common/const';
 import { getCpuSpeed } from './common/cpu';
-import { readFileLines } from './common/files';
+import { procPath, readFileLines } from './common/files';
 import type { CpuCurrentSpeedData } from './common/types';
 
 export const getCpuCurrentSpeed = async (): Promise<CpuCurrentSpeedData> => {
@@ -19,7 +19,7 @@ export const getCpuCurrentSpeed = async (): Promise<CpuCurrentSpeedData> => {
     }
   } else if (LINUX) {
     try {
-      const speedStrings = (await readFileLines('/proc/cpuinfo'))
+      const speedStrings = (await readFileLines(procPath('cpuinfo')))
         .filter((line) => line.toLowerCase().startsWith('cpu mhz'))
         .map((line) => (line.split(':')[1] || '').trim())
         .filter((line) => line.length > 0);

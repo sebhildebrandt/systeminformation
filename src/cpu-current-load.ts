@@ -1,7 +1,7 @@
 import { arch, loadavg, cpus as oscpu } from 'node:os';
 import { nextTick } from './common';
 import { DARWIN, LINUX, WINDOWS } from './common/const';
-import { readFileLines } from './common/files';
+import { procPath, readFileLines } from './common/files';
 import type { CpuTopologyData, CurrentLoadData } from './common/types';
 
 const JIFFY_MS = 10;
@@ -160,7 +160,7 @@ export const cpuCurrentLoad = async (): Promise<CurrentLoadData> => {
     // linux: try to get other cpu stats
     if (LINUX) {
       try {
-        const lines = (await readFileLines('/proc/stat')).filter((line) => line.startsWith('cpu'));
+        const lines = (await readFileLines(procPath('stat'))).filter((line) => line.startsWith('cpu'));
         if (lines.length > 1) {
           lines.shift();
           if (lines.length === cpus.length) {

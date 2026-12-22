@@ -4,7 +4,7 @@ import { cloneObj, getValue, nextTick, toInt } from '../common';
 import { execOptsLinux } from '../common/const';
 import { initBaseboard } from '../common/defaults';
 import { execSave } from '../common/exec';
-import { DMI_PATH, readSysfsMany } from '../common/files';
+import { DMI_PATH, procPath, readSysfsMany } from '../common/files';
 import { cleanDefaults } from '../common/parse';
 import { decodePiCpuinfo, isRaspberry } from '../common/raspberry';
 
@@ -46,7 +46,7 @@ export const baseboard = async () => {
   // raspberry
   let linesRpi: string[] = [];
   try {
-    linesRpi = (await readFile('/proc/cpuinfo')).toString().split('\n');
+    linesRpi = (await readFile(procPath('cpuinfo'))).toString().split('\n');
   } catch {}
   if (linesRpi.length && (await isRaspberry(linesRpi))) {
     const rpi = decodePiCpuinfo(linesRpi);

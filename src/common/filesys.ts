@@ -2,6 +2,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import { DARWIN, execOptsLinux, execOptsWin, FREEBSD, LINUX, NETBSD, WINDOWS } from './const';
 import { initDiskIo, initFsBlockDevice, initFsStats } from './defaults';
 import { exec, execSecure } from './exec';
+import { procPath } from './files';
 import { cloneObj, decodeHexEscapes, getValue, sortByKey, toInt, unique } from './index';
 import { isSafePathSegment } from './security';
 import type { FsBlockDevicesData } from './types';
@@ -546,7 +547,7 @@ export const zfsPoolsLinux = async (data: FsBlockDevicesData[]): Promise<PoolInf
       return result;
     }
     const sizes = parseZpoolList(await execSecure('zpool', ['list', '-Hp', '-o', 'name,size'], { timeout: 5000 }));
-    const mountpoints = parseZfsMountpoints(await readFile('/proc/mounts', 'utf8').catch(() => ''));
+    const mountpoints = parseZfsMountpoints(await readFile(procPath('mounts'), 'utf8').catch(() => ''));
     for (const [name, info] of status) {
       const members = data.filter((element) => info.members.includes(element.name));
       result.push({
