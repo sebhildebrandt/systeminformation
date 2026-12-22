@@ -1011,7 +1011,7 @@ On Linux, `si.gpu()` also covers the integrated GPU of NVIDIA Tegra / Jetson boa
 |                                 | [0].options         | X                                   | X   | X   | X   | X   | options                                                                                                              |
 |                                 | [0].scope           | X                                   | X   | X   | X   | X   | scope                                                                                                                |
 |                                 | [0].created         | X                                   | X   | X   | X   | X   | created at                                                                                                           |
-| si.dockerAll()                  | {...}               | X                                   | X   | X   | X   | X   | list of all containers including their stats<br>and processes in one single array                                    |
+| si.dockerAll()                  | {...}               | X                                   | X   | X   | X   | X   | list of all containers including their stats<br>and processes in one single array<br>(stats 0 if stopped)            |
 
 #### 16. Virtual Box
 

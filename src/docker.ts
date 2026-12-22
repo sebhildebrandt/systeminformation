@@ -1,11 +1,9 @@
 import { cloneObj, joinList, nextTick } from './common';
 import { WINDOWS } from './common/const';
-import { nanoSeconds } from './common/datetime';
 import { isPrototypePolluted, sanitizeContainerID, sanitizeImageID } from './common/security';
 import type { DockerContainerData, DockerContainerProcessData, DockerContainerStatsData, DockerImageData, DockerInfoData, DockerVolumeData } from './common/types';
 import { DockerSocket } from './docker-socket';
 
-const _docker_cpu_last_read: { [index: string]: number } = {};
 let _docker_socket: DockerSocket;
 
 // --------------------------
@@ -149,15 +147,6 @@ const dockerImagesInspect = async (imageID: string, payload: any): Promise<Docke
   }
 };
 
-// drop CPU baselines of containers that are gone
-const gcDockerCpuLastRead = (containers: any[]) => {
-  for (const key of Object.keys(_docker_cpu_last_read)) {
-    if (!containers.some((obj: any) => obj.Id && obj.Id.indexOf(key) === 0)) {
-      delete _docker_cpu_last_read[key];
-    }
-  }
-};
-
 export const dockerContainers = async (all = false): Promise<DockerContainerData[]> => {
   const result: DockerContainerData[] = [];
   await nextTick();
@@ -171,8 +160,6 @@ export const dockerContainers = async (all = false): Promise<DockerContainerData
   try {
     docker_containers = data;
     if (docker_containers && Object.prototype.toString.call(docker_containers) === '[object Array]' && docker_containers.length > 0) {
-      gcDockerCpuLastRead(docker_containers);
-
       docker_containers.forEach((element) => {
         if (element.Names && Object.prototype.toString.call(element.Names) === '[object Array]' && element.Names.length > 0) {
           element.Name = element.Names[0].replace(/^\/|\/$/g, '');
@@ -246,16 +233,18 @@ const dockerContainerInspect = async (containerId: string, payload: any) => {
 // --------------------------
 // helper functions for calculation of docker stats
 
-const docker_calcCPUPercent = (cpu_stats: any, precpu_stats: any, id: string) => {
+const docker_calcCPUPercent = (stats: any) => {
+  const cpu_stats = stats.cpu_stats;
+  const precpu_stats = stats.precpu_stats;
   if (!cpu_stats?.cpu_usage || !precpu_stats) {
     return 0;
   }
   const precpuTotal = precpu_stats.cpu_usage?.total_usage ? precpu_stats.cpu_usage.total_usage : 0;
+  // calculate the change for the cpu usage of the container in between readings
+  const cpuDelta = cpu_stats.cpu_usage.total_usage - precpuTotal;
 
   if (!WINDOWS) {
     let cpuPercent = 0.0;
-    // calculate the change for the cpu usage of the container in between readings
-    const cpuDelta = cpu_stats.cpu_usage.total_usage - precpuTotal;
     // calculate the change for the entire system between readings
     const systemDelta = cpu_stats.system_cpu_usage - (precpu_stats.system_cpu_usage || 0);
 
@@ -270,18 +259,9 @@ const docker_calcCPUPercent = (cpu_stats: any, precpu_stats: any, id: string) =>
 
     return cpuPercent;
   } else {
-    const nanoSecNow = nanoSeconds();
-    let cpuPercent = 0.0;
-    const lastRead = _docker_cpu_last_read[id] || 0;
-    if (lastRead > 0) {
-      const possIntervals = nanoSecNow - lastRead;
-      const intervalsUsed = cpu_stats.cpu_usage.total_usage - precpuTotal;
-      if (possIntervals > 0) {
-        cpuPercent = (100.0 * intervalsUsed) / possIntervals;
-      }
-    }
-    _docker_cpu_last_read[id] = nanoSecNow;
-    return cpuPercent;
+    // as docker CLI: total_usage in 100 ns intervals, read / preread interval of this sample
+    const possIntervals = (((Date.parse(stats.read) - Date.parse(stats.preread)) * 1e6) / 100) * (stats.num_procs || 0);
+    return possIntervals > 0 && cpuDelta > 0 ? (cpuDelta / possIntervals) * 100.0 : 0;
   }
 };
 
@@ -369,7 +349,6 @@ export const dockerContainerStats = async (containerIds: string | string[] = '*'
     }
     const list: any = await _docker_socket.listContainers(false);
     if (Array.isArray(list)) {
-      gcDockerCpuLastRead(list);
       for (const container of list) {
         if (container?.Id && container.State === 'running') {
           containerArray.push(String(container.Id).substring(0, 12));
@@ -437,7 +416,7 @@ const dockerContainerStatsSingle = async (containerId: string) => {
             memUsage: stats.memory_stats?.usage ? stats.memory_stats.usage : 0,
             memLimit: stats.memory_stats?.limit ? stats.memory_stats.limit : 0,
             memPercent: stats.memory_stats?.usage && stats.memory_stats.limit ? (stats.memory_stats.usage / stats.memory_stats.limit) * 100.0 : 0,
-            cpuPercent: stats.cpu_stats && stats.precpu_stats ? docker_calcCPUPercent(stats.cpu_stats, stats.precpu_stats, containerId) : 0,
+            cpuPercent: docker_calcCPUPercent(stats),
             pids: stats.pids_stats?.current ? stats.pids_stats.current : 0,
             restartCount: dataInspect.RestartCount ? dataInspect.RestartCount : 0,
             netIO: stats.networks ? docker_calcNetworkIO(stats.networks) : result.netIO,
@@ -561,23 +540,35 @@ export const dockerAll = async () => {
   if (result && Object.prototype.toString.call(result) === '[object Array]' && result.length > 0) {
     await Promise.all(
       result.map(async (element: any) => {
-        const res = await dockerContainerStats(element.id);
-        // include stats in array
-        if (res?.[0]) {
-          element.memUsage = res[0].memUsage;
-          element.memLimit = res[0].memLimit;
-          element.memPercent = res[0].memPercent;
-          element.cpuPercent = res[0].cpuPercent;
-          element.pids = res[0].pids;
-          element.netIO = res[0].netIO;
-          element.blockIO = res[0].blockIO;
-          element.cpuStats = res[0].cpuStats;
-          element.precpuStats = res[0].precpuStats;
-          element.memoryStats = res[0].memoryStats;
-          element.networks = res[0].networks;
-        }
+        // stats and processes only exist for running and paused containers
+        const running = element.state === 'running' || element.state === 'paused';
+        const res = running ? await dockerContainerStats(element.id) : [];
+        const stats: any = res?.[0] || {
+          memUsage: 0,
+          memLimit: 0,
+          memPercent: 0,
+          cpuPercent: 0,
+          pids: 0,
+          netIO: { rx: 0, wx: 0 },
+          blockIO: { r: 0, w: 0 },
+          cpuStats: {},
+          precpuStats: {},
+          memoryStats: {},
+          networks: {}
+        };
+        element.memUsage = stats.memUsage;
+        element.memLimit = stats.memLimit;
+        element.memPercent = stats.memPercent;
+        element.cpuPercent = stats.cpuPercent;
+        element.pids = stats.pids;
+        element.netIO = stats.netIO;
+        element.blockIO = stats.blockIO;
+        element.cpuStats = stats.cpuStats;
+        element.precpuStats = stats.precpuStats;
+        element.memoryStats = stats.memoryStats;
+        element.networks = stats.networks;
 
-        element.processes = await dockerContainerProcesses(element.id);
+        element.processes = running ? await dockerContainerProcesses(element.id) : [];
       })
     );
     return result;

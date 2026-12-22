@@ -274,6 +274,26 @@ test('inetChecksite: only http(s), no network for other schemes', async () => {
   }
 });
 
+test('docker cpuPercent: read / preread interval and num_procs (windows)', async () => {
+  // platform is fixed at module load - run in a child process as win32
+  const dist = require('node:path').join(__dirname, '..', 'dist');
+  const script = `
+    Object.defineProperty(process, 'platform', { value: 'win32' });
+    const { DockerSocket } = require(${JSON.stringify(`${dist}/docker-socket.js`)});
+    const stats = { read: '2026-12-21T10:00:01.000000000Z', preread: '2026-12-21T10:00:00.000000000Z', num_procs: 4, cpu_stats: { cpu_usage: { total_usage: 30000000 } }, precpu_stats: { cpu_usage: { total_usage: 10000000 } } };
+    DockerSocket.prototype.getStats = async () => stats;
+    DockerSocket.prototype.getInspect = async () => ({});
+    const d = require(${JSON.stringify(`${dist}/docker.js`)});
+    (async () => {
+      const a = (await d.dockerContainerStats('abc123abc123'))[0].cpuPercent;
+      stats.num_procs = 0;
+      const b = (await d.dockerContainerStats('abc123abc123'))[0].cpuPercent;
+      console.log(JSON.stringify([a, b]));
+    })();`;
+  const out = require('node:child_process').execFileSync(process.execPath, ['-e', script], { encoding: 'utf8' });
+  assert.deepStrictEqual(JSON.parse(out), [50, 0]);
+});
+
 test('get(): filter value containing ":"', async () => {
   const nic = (await si.networkInterfaces()).find((n) => n.mac && n.mac !== '00:00:00:00:00:00');
   if (!nic) return 'skipped (no interface with MAC)';
