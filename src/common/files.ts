@@ -56,6 +56,32 @@ export const readSysfsMany = async (dir: string, names: string[]) => {
   return Promise.all(names.map(async (name) => `${name}: ${await readSysfs(join(dir, name))}`));
 };
 
+// containers can mount the host's procfs and point the library at it with HOST_PROC
+// (docker: -v /proc:/host/proc:ro -e HOST_PROC=/host/proc) - the same variable gopsutil and
+// other collectors use. Anything but an absolute path keeps the real /proc (#777).
+let procRootEnv: string | undefined;
+let procRoot = '/proc';
+
+const resolveProcRoot = (value: string | undefined) => {
+  const root = (value || '').trim().replace(/\/+$/, '');
+  if (!root.startsWith('/') || /[\0\r\n]/.test(root)) {
+    return '/proc';
+  }
+  return root || '/proc';
+};
+
+export const getProcRoot = () => {
+  const env = process.env.HOST_PROC || '';
+  if (env !== procRootEnv) {
+    procRootEnv = env;
+    procRoot = resolveProcRoot(env);
+  }
+  return procRoot;
+};
+
+// path of a file below the procfs root, e.g. procPath('net/route') -> /proc/net/route
+export const procPath = (file: string) => `${getProcRoot()}/${file.replace(/^\/+/, '')}`;
+
 // reading every pid at once holds one fd per process - busy hosts hit EMFILE well below
 // the number of processes `ps` reports
 const PROC_READ_BATCH = 64;
@@ -67,10 +93,10 @@ export const readProcStats = async (pids: any[]) => {
     // bind once - the guard and the path must not evaluate a foreign toString() twice
     const id = String(pid);
     if (/^\d+$/.test(id)) {
-      paths.push(`/proc/${id}/stat`);
+      paths.push(procPath(`${id}/stat`));
     }
   }
-  const statLines = await readFileLines('/proc/stat');
+  const statLines = await readFileLines(procPath('stat'));
   const procs: string[] = [];
   for (let i = 0; i < paths.length; i += PROC_READ_BATCH) {
     procs.push(...(await Promise.all(paths.slice(i, i + PROC_READ_BATCH).map((path) => readSysfs(path)))));

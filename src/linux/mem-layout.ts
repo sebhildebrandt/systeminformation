@@ -2,7 +2,7 @@ import { totalmem } from 'node:os';
 import { getValue, nextTick, toInt } from '../common';
 import { execOptsLinux } from '../common/const';
 import { exec } from '../common/exec';
-import { readFileLines } from '../common/files';
+import { procPath, readFileLines } from '../common/files';
 import { getMemManufacturer, raspberryClockSpeed } from '../common/mappings';
 import { isRaspberry } from '../common/raspberry';
 import type { MemLayoutData } from '../common/types';
@@ -81,7 +81,7 @@ export const memLayout = async () => {
       });
 
       // Try Raspberry PI
-      let lines = await readFileLines('/proc/cpuinfo');
+      let lines = await readFileLines(procPath('cpuinfo'));
       const version = getValue(lines, 'revision', ':', true).toLowerCase();
 
       if (await isRaspberry(lines)) {

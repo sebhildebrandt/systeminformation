@@ -2,7 +2,7 @@ import { nextTick, toInt } from '../common';
 import { execOptsLinux } from '../common/const';
 import { initFsStats } from '../common/defaults';
 import { exec } from '../common/exec';
-import { readFileLines } from '../common/files';
+import { procPath, readFileLines } from '../common/files';
 import { _fs_speed, calcFsSpeed } from '../common/filesys';
 import { cloneObj } from '../common/index';
 import { sanitizeShellString } from '../common/security';
@@ -35,7 +35,7 @@ export const fsStats = async (): Promise<FsStatsData> => {
       });
 
       try {
-        (await readFileLines('/proc/diskstats')).forEach((line) => {
+        (await readFileLines(procPath('diskstats'))).forEach((line) => {
           const lineParts = line.trim().split(/\s+/);
           if (fs_filter.indexOf(lineParts[2]) >= 0) {
             rx += toInt(lineParts[5]) * 512;

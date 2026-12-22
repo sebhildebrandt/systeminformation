@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises';
+import { procPath } from './files';
 import { getValue, hex2bin } from './index';
 import type { RaspberryFullRevisionData } from './types';
 
@@ -228,7 +229,7 @@ export const isRaspberry = async (cpuinfo?: string[]) => {
     cpuinfo = _rpi_cpuinfo;
   } else if (cpuinfo === undefined) {
     try {
-      cpuinfo = (await readFile('/proc/cpuinfo', { encoding: 'utf8' })).split('\n');
+      cpuinfo = (await readFile(procPath('cpuinfo'), { encoding: 'utf8' })).split('\n');
       _rpi_cpuinfo = cpuinfo;
     } catch {
       _is_raspberry = false;
@@ -250,7 +251,7 @@ export const getRpiGpu = async (cpuinfo?: string[]) => {
     cpuinfo = _rpi_cpuinfo;
   } else {
     try {
-      cpuinfo = (await readFile('/proc/cpuinfo', { encoding: 'utf8' })).split('\n');
+      cpuinfo = (await readFile(procPath('cpuinfo'), { encoding: 'utf8' })).split('\n');
       _rpi_cpuinfo = cpuinfo;
     } catch {
       return '';

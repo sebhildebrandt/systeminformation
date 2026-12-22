@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { getValue, nextTick } from '../common';
 import { initUUID } from '../common/defaults';
-import { DMI_PATH, readSysfs } from '../common/files';
+import { DMI_PATH, procPath, readSysfs } from '../common/files';
 import type { UuidData } from '../common/types';
 import { diskLayout } from './disk-layout';
 
@@ -13,7 +13,7 @@ export const uuid = async () => {
     let hardware = (await readSysfs('/sys/class/dmi/id/product_uuid')).toLowerCase();
     const systemuuid = (await readSysfs(`${DMI_PATH}/product_uuid`)).toLowerCase();
     if (!hardware) {
-      const lines = (await readFile('/proc/cpuinfo')).toString().split('\n');
+      const lines = (await readFile(procPath('cpuinfo'))).toString().split('\n');
       const serial = getValue(lines, 'serial');
       hardware = serial || systemuuid || '';
     }

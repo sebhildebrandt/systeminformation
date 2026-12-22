@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { nextTick } from '../common';
+import { procPath } from '../common/files';
 import type { MouseData } from '../common/types';
 
 const parseMouse = (stdout: string): MouseData[] => {
@@ -60,7 +61,7 @@ const parseMouse = (stdout: string): MouseData[] => {
 export const mouse = async (): Promise<MouseData[]> => {
   await nextTick();
   try {
-    const stdout = (await readFile('/proc/bus/input/devices')).toString();
+    const stdout = (await readFile(procPath('bus/input/devices'))).toString();
     return parseMouse(stdout);
   } catch {
     return [];
