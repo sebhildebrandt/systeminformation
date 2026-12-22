@@ -54,7 +54,7 @@
     "proto": "tsup ./src/prototest.ts",
     "buildMin": "tsup src/index.ts --dts",
     "build": "tsc",
-    "prepublishOnly": "npm run build",
+    "prepublishOnly": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && npm run build",
     "watch": "tsup src --watch src",
     "info": "node ./test/info.js",
     "format": "npx @biomejs/biome format --write ./src"
