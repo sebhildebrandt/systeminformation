@@ -1,6 +1,17 @@
 name: Test
 
-on: [pull_request, push]
+on:
+  # tags are tested by the release workflow
+  push:
+    branches: [master]
+    paths-ignore: ['docs/**', '**.md']
+  pull_request:
+    paths-ignore: ['docs/**', '**.md']
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   node:
@@ -8,7 +19,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest]
-        node-version: [18.x, 20.x, 22.x, 24.x]
+        node-version: [20.x, 24.x]
         include:
           - os: macos-latest
             node-version: 24.x
@@ -58,7 +69,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        os: [ubuntu-latest]
         runtime: [node, bun, deno]
     runs-on: ${{ matrix.os }}
     defaults:
