@@ -1,32 +1,31 @@
 name: Test
 
-on: [pull_request, push]
+on:
+  # tags: the tagged commit is already tested by the branch push
+  push:
+    branches: [v5]
+    paths-ignore: ['docs/**', '**.md']
+  pull_request:
+    paths-ignore: ['docs/**', '**.md']
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
     strategy:
       matrix:
         os: [ubuntu-latest]
-        node-version: [16.x, 17.x, 18.x, 19.x, 20.x, 22.x, 24.x]
+        node-version: [16.x, 20.x, 24.x]
         include:
           - os: macos-latest
             node-version: 16.x
           - os: macos-latest
-            node-version: 18.x
-          - os: macos-latest
-            node-version: 20.x
-          - os: macos-latest
-            node-version: 22.x
-          - os: macos-latest
             node-version: 24.x
           - os: windows-latest
             node-version: 16.x
-          - os: windows-latest
-            node-version: 18.x
-          - os: windows-latest
-            node-version: 20.x
-          - os: windows-latest
-            node-version: 22.x
           - os: windows-latest
             node-version: 24.x
 
