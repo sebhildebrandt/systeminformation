@@ -171,7 +171,8 @@ For major (breaking) changes - **version 6, 5, 4, 3 and 2** - see end of page.
 
 | Version | Date       | Comment                                                                                             |
 | ------- | ---------- | --------------------------------------------------------------------------------------------------- |
-| 6.3.0      | 2026-12-23 | `fsSize()` added `inodes`, `inodesUsed`, `inodesUse` (linux, macOS, BSD); `networkInterfaces()` DHCP detection without shell (macOS) |
+| 6.3.1      | 2026-12-23 | `networkInterfaces()` DHCP detection without shell (macOS) |
+| 6.3.0      | 2026-12-23 | `fsSize()` added `inodes`, `inodesUsed`, `inodesUse` (linux, macOS, BSD) |
 | 6.2.1      | 2026-12-22 | `dockerContainerStats()` fixed cpuPercent (windows), `dockerAll()` no stats and processes queries for stopped containers |
 | 6.2.0      | 2026-12-21 | `processes()` added `cpuCore` (linux) and `threads` (linux, windows); code hardening, many small fixes of edge cases, concurrent calls and parsing (all platforms, BSD) |
 | 6.1.1      | 2026-12-20 | `versions()`, `getStaticData()`, `getAllData()` commands now run with a fixed working directory (linux, macOS, BSD, security) |
