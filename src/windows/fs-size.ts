@@ -23,7 +23,10 @@ const parseFsSize = (stdout: string) => {
         available: free,
         use: parseFloat(((100.0 * (size - free)) / size).toFixed(2)),
         mount: caption,
-        rw
+        rw,
+        inodes: null,
+        inodesUsed: null,
+        inodesUse: null
       });
     }
   });

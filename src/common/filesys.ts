@@ -6,6 +6,15 @@ import { cloneObj, decodeHexEscapes, getValue, sortByKey, toInt, unique } from '
 import { isSafePathSegment } from './security';
 import type { FsBlockDevicesData } from './types';
 
+// file systems without inode limit (e.g. btrfs, vfat) report 0 files
+export const inodeUsage = (files: number, ffree: number) => {
+  if (!(files > 0 && ffree >= 0 && ffree <= files)) {
+    return { inodes: null, inodesUsed: null, inodesUse: null };
+  }
+  const inodesUsed = files - ffree;
+  return { inodes: files, inodesUsed, inodesUse: parseFloat(((100.0 * inodesUsed) / files).toFixed(2)) };
+};
+
 let _smartMonToolsInstalled: boolean | null = null;
 
 // ZFS datasets share the pool, so df and statfs only report what a dataset references itself -

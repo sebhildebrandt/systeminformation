@@ -3,7 +3,7 @@ import { nextTick, toInt } from '../common';
 import { DARWIN, execOptsLinux, FREEBSD, LINUX, NETBSD, OPENBSD } from '../common/const';
 import { exec, execSave } from '../common/exec';
 import { readFileLines } from '../common/files';
-import { zfsDatasets } from '../common/filesys';
+import { inodeUsage, zfsDatasets } from '../common/filesys';
 import type { FsSizeData } from '../common/types';
 
 let macOsDisks: string[] = [];
@@ -95,7 +95,8 @@ const parseNixFsSize = (lines: string[]) => {
             available,
             use,
             mount,
-            rw
+            rw,
+            ...inodeUsage(0, 0)
           });
         }
       }
@@ -142,12 +143,16 @@ const statfsSafeTypes = [
   'zfs'
 ];
 
-// linux: /proc/mounts + statfs() replace `df` - returns null if a requested mount needs `df` to be sized correctly
-const linuxFsSize = async (drives: string[]): Promise<FsSizeData[] | null> => {
+// linux: statfs() on a dead mount of these types blocks a thread of the pool - only the killable `df` touches them
+const linuxNetworkFs = /^(nfs4?|cifs|smb3|ceph|fuse\.(sshfs|glusterfs))$/;
+
+// linux: /proc/mounts + statfs() replace `df` - not complete if a requested mount needs `df` to be sized correctly
+const linuxFsSize = async (drives: string[]): Promise<{ entries: FsSizeData[]; complete: boolean }> => {
+  let complete = true;
   const data: { dev: number; entry: FsSizeData; trusted: boolean }[] = [];
   const mounts = await readFileLines('/proc/mounts');
   if (!mounts.length) {
-    return null;
+    return { entries: [], complete: false };
   }
   // rw stays null ("unknown") when no mount could be classified at all
   const osMountsKnown = Object.keys(osMounts).length > 0;
@@ -163,6 +168,10 @@ const linuxFsSize = async (drives: string[]): Promise<FsSizeData[] | null> => {
       continue;
     }
     if (!(fs.startsWith('/') || mount === '/' || fs.indexOf('/') > 0 || fs.indexOf(':') === 1 || !isLinuxTmpFs(type))) {
+      continue;
+    }
+    if (linuxNetworkFs.test(type)) {
+      complete = complete && !matchesDrives(fs, mount, drives);
       continue;
     }
     try {
@@ -187,7 +196,8 @@ const linuxFsSize = async (drives: string[]): Promise<FsSizeData[] | null> => {
           available,
           use: parseFloat((100.0 * (used / (used + available))).toFixed(2)),
           mount,
-          rw: osMountsKnown ? osMounts[fs] || false : null
+          rw: osMountsKnown ? osMounts[fs] || false : null,
+          ...inodeUsage(stats.files, stats.ffree)
         },
         trusted: statfsSafeTypes.includes(type)
       };
@@ -205,14 +215,12 @@ const linuxFsSize = async (drives: string[]): Promise<FsSizeData[] | null> => {
   }
   // nothing collected at all means statfs() is unusable here (e.g. node < 18.15) - let df take over
   if (!data.length) {
-    return null;
+    return { entries: [], complete: false };
   }
   // dedupe first, filter second - same order as `df` output feeding filterDrives
   const requested = data.filter((item) => matchesDrives(item.entry.fs, item.entry.mount, drives));
-  if (requested.some((item) => !item.trusted)) {
-    return null;
-  }
-  return requested.map((item) => item.entry);
+  const trusted = requested.filter((item) => item.trusted);
+  return { entries: trusted.map((item) => item.entry), complete: complete && trusted.length === requested.length };
 };
 
 const matchesDrives = (fs: string, mount: string, drives: string[]) => {
@@ -247,6 +255,26 @@ const applyZfsUsage = async (data: FsSizeData[]) => {
   return data;
 };
 
+// macOS, BSD: statfs() has no timeout, a stale network or FUSE mount would block a thread of the pool
+const statfsMayHang = /nfs|smb|cifs|afp|webdav|fuse/i;
+
+// `df -i` cannot be combined with -P on OpenBSD / NetBSD, so df entries get their inodes from statfs()
+const applyInodes = async (data: FsSizeData[]) => {
+  await Promise.all(
+    data.map(async (item) => {
+      // linux: `df` just answered for these mounts
+      if (!LINUX && (statfsMayHang.test(item.type) || item.fs.startsWith('//'))) {
+        return;
+      }
+      try {
+        const { files, ffree } = await statfs(item.mount);
+        Object.assign(item, inodeUsage(files, ffree));
+      } catch {}
+    })
+  );
+  return data;
+};
+
 const filterDrives = (data: FsSizeData[], drives: string[]) => data.filter((item) => matchesDrives(item.fs, item.mount, drives));
 
 export const fsSize = async (drives: string[]) => {
@@ -256,6 +284,8 @@ export const fsSize = async (drives: string[]) => {
   let stdout = '';
   let stderr = '';
   let lines: string[] = [];
+  let linuxEntries: FsSizeData[] = [];
+  let dfOpts: any = execOptsLinux;
   macOsDisks = [];
   macOsFsTypes = new Map();
   osMounts = Object.create(null);
@@ -292,12 +322,15 @@ export const fsSize = async (drives: string[]) => {
         osMounts[fs] = line.toLowerCase().indexOf('rw,') >= 0 || line.toLowerCase().indexOf(' rw ') >= 0;
       }
     }
-    const linuxData = await linuxFsSize(drives);
-    if (linuxData) {
-      return await applyZfsUsage(linuxData);
+    const { entries, complete } = await linuxFsSize(drives);
+    if (complete) {
+      return await applyZfsUsage(entries);
     }
+    linuxEntries = entries;
     // fallback for mounts statfs() cannot size reliably
-    cmd = 'export LC_ALL=C.UTF-8; df -kPTx squashfs; unset LC_ALL';
+    // exec: the timeout has to kill df itself, not only the shell
+    cmd = 'export LC_ALL=C.UTF-8; exec df -kPTx squashfs';
+    dfOpts = { ...execOptsLinux, timeout: 5000, killSignal: 'SIGKILL' };
   }
   if (FREEBSD || NETBSD || OPENBSD) {
     try {
@@ -317,15 +350,19 @@ export const fsSize = async (drives: string[]) => {
   }
 
   // df may be unavailable (restricted container) - never throw out of fsSize because of it
-  ({ stdout, stderr } = await execSave(cmd, execOptsLinux));
+  ({ stdout, stderr } = await execSave(cmd, dfOpts));
 
   if (!stderr) {
     lines = filterFsLines(stdout);
     data = parseNixFsSize(lines);
   } else {
-    ({ stdout } = await execSave('df -kPT  2>/dev/null', execOptsLinux));
+    ({ stdout } = await execSave('exec df -kPT 2>/dev/null', dfOpts));
     lines = filterFsLines(stdout);
     data = parseNixFsSize(lines);
   }
-  return await applyZfsUsage(filterDrives(data, drives));
+  // df timed out on a dead network mount or is missing - keep what statfs() could size
+  if (!data.length && linuxEntries.length) {
+    return await applyZfsUsage(linuxEntries);
+  }
+  return await applyZfsUsage(await applyInodes(filterDrives(data, drives)));
 };

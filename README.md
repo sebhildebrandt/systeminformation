@@ -658,6 +658,9 @@ On Linux, `si.gpu()` also covers the integrated GPU of NVIDIA Tegra / Jetson boa
 |                            | [0].use               | X     | X   | X   | X   |     | used in %                                                                                                           |
 |                            | [0].mount             | X     | X   | X   | X   |     | mount point                                                                                                         |
 |                            | [0].rw                | X     | X   | X   | X   |     | read and write (false if read only)                                                                                 |
+|                            | [0].inodes            | X     | X   | X   |     |     | number of inodes; null if not available                                                                             |
+|                            | [0].inodesUsed        | X     | X   | X   |     |     | used inodes; null if not available                                                                                  |
+|                            | [0].inodesUse         | X     | X   | X   |     |     | used inodes in %; null if not available                                                                             |
 | si.fsOpenFiles()           | {...}                 | X     | X   | X   | X   |     | count max/allocated file descriptors                                                                                |
 |                            | max                   | X     | X   | X   |     |     | max file descriptors                                                                                                |
 |                            | allocated             | X     | X   | X   | X   |     | current open files count (win: system-wide handle count)                                                            |

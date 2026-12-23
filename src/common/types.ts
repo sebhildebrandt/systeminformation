@@ -704,6 +704,9 @@ export type FsSizeData = {
   use: number;
   mount: string;
   rw: boolean | null;
+  inodes: number | null;
+  inodesUsed: number | null;
+  inodesUse: number | null;
 };
 
 export type FsOpenFilesData = {

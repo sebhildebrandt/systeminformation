@@ -81,6 +81,93 @@ test('parseWinCache: unified L1 in bytes', () => {
   assert.strictEqual(r2.l1d, 512 * 1024);
 });
 
+test('inodeUsage: null without or with implausible inode counts', () => {
+  const none = { inodes: null, inodesUsed: null, inodesUse: null };
+  assert.deepStrictEqual(filesys.inodeUsage(1000, 750), { inodes: 1000, inodesUsed: 250, inodesUse: 25 });
+  assert.deepStrictEqual(filesys.inodeUsage(1000, 0), { inodes: 1000, inodesUsed: 1000, inodesUse: 100 });
+  assert.deepStrictEqual(filesys.inodeUsage(1000, 1000), { inodes: 1000, inodesUsed: 0, inodesUse: 0 });
+  assert.deepStrictEqual(filesys.inodeUsage(0, 0), none);
+  assert.deepStrictEqual(filesys.inodeUsage(10, 11), none);
+  assert.deepStrictEqual(filesys.inodeUsage(undefined, undefined), none);
+});
+
+// runs fsSize() for the given platform with mocked mounts, df and statfs - returns the result and the mounts statfs() was called for
+const mockedFsSize = async (platform, { mounts = '', df = '', drives = [] }) => {
+  const consts = require('../dist/common/const.js');
+  const files = require('../dist/common/files.js');
+  const fsp = require('node:fs/promises');
+  const { fsSize } = require('../dist/linux/fs-size.js');
+  const platforms = ['LINUX', 'DARWIN', 'FREEBSD', 'NETBSD', 'OPENBSD'];
+  const saved = [consts, files, fsp, exec].map((mod) => [mod, { ...mod }]);
+  const called = [];
+  platforms.forEach((name) => {
+    consts[name] = name === platform;
+  });
+  files.readFileLines = async () => mounts.split('\n');
+  fsp.stat = async (mount) => ({ dev: mount });
+  fsp.statfs = async (mount) => {
+    called.push(mount);
+    return { bsize: 1024, blocks: 100, bfree: 60, bavail: 60, files: 100, ffree: 60 };
+  };
+  exec.exec = async (cmd) => ({ stdout: cmd === 'mount' ? mounts : '', stderr: '' });
+  exec.execSave = async () => ({ stdout: df, stderr: '' });
+  try {
+    return { result: await fsSize(drives), called };
+  } finally {
+    platforms.forEach((name) => {
+      consts[name] = saved[0][1][name];
+    });
+    files.readFileLines = saved[1][1].readFileLines;
+    fsp.stat = saved[2][1].stat;
+    fsp.statfs = saved[2][1].statfs;
+    exec.exec = saved[3][1].exec;
+    exec.execSave = saved[3][1].execSave;
+  }
+};
+
+test('fsSize: no statfs() on network and FUSE mounts (macOS)', async () => {
+  const entries = [
+    ['/dev/disk1', '/', 'apfs'],
+    ['srv:/x', '/nfs', 'nfs'],
+    ['//u@h/s', '/smb', 'smbfs'],
+    ['/dev/disk9', '/fuse', 'macfuse_ext4']
+  ];
+  const { result, called } = await mockedFsSize('DARWIN', {
+    mounts: entries.map(([fs, mount, type]) => `${fs} on ${mount} (${type}, local)`).join('\n'),
+    df: ['Filesystem 1024-blocks Used Available Capacity Mounted on', ...entries.map(([fs, mount]) => `${fs} 100 40 60 40% ${mount}`)].join('\n')
+  });
+  assert.deepStrictEqual(called, ['/']);
+  assert.deepStrictEqual(
+    result.map((item) => item.inodesUsed),
+    [40, null, null, null]
+  );
+});
+
+test('fsSize: dead nfs mount (linux)', async () => {
+  const mounts = '/dev/sda1 / ext4 rw,relatime 0 0\nsrv:/x /nfs nfs4 rw,hard 0 0';
+  // df timed out: no output, local entries survive
+  const dead = await mockedFsSize('LINUX', { mounts });
+  assert.deepStrictEqual(dead.called, ['/']);
+  assert.deepStrictEqual(
+    dead.result.map((item) => item.mount),
+    ['/']
+  );
+  // df answered: nfs is listed with inodes
+  const df = 'Filesystem Type 1024-blocks Used Available Capacity Mounted on\n/dev/sda1 ext4 100 40 60 40% /\nsrv:/x nfs4 100 40 60 40% /nfs';
+  const alive = await mockedFsSize('LINUX', { mounts, df });
+  assert.deepStrictEqual(
+    alive.result.map((item) => [item.mount, item.inodesUsed]),
+    [
+      ['/', 40],
+      ['/nfs', 40]
+    ]
+  );
+  // nfs not requested: no df needed
+  const local = await mockedFsSize('LINUX', { mounts, df, drives: ['sda1'] });
+  assert.deepStrictEqual(local.called, ['/']);
+  assert.strictEqual(local.result.length, 1);
+});
+
 test('ioreg block statistics read by key (macOS)', () => {
   const { parseIoregBlockStatistics } = require('../dist/common/darwin.js');
   const stdout = [

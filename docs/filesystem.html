@@ -943,6 +943,33 @@ console.log(data);</code></pre>
                   <td class="os-cell" data-os="S"></td>
                   <td>Read/Write (false if read only)</td>
                 </tr>
+                <tr>
+                  <td>[0].inodes</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W"></td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>number of inodes; null if not available (* see notes)</td>
+                </tr>
+                <tr>
+                  <td>[0].inodesUsed</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W"></td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>used inodes; null if not available</td>
+                </tr>
+                <tr>
+                  <td>[0].inodesUse</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W"></td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>used inodes in %; null if not available</td>
+                </tr>
               </tbody>
             </table>
           </div>
@@ -962,7 +989,10 @@ console.log(data);</code></pre>
     available: 913434726400,
     use: 6.08,
     mount: '/',
-    rw: true
+    rw: true,
+    inodes: 60366848,
+    inodesUsed: 1207337,
+    inodesUse: 2
   },
   {
     ...
@@ -1179,6 +1209,13 @@ setInterval(async () => {
           The field stays empty when no volume entry belongs to the drive (e.g. network drives) and on all other platforms. Note that <code>uuid</code> is a different value: it keeps the file system
           serial number (<code>VolumeSerialNumber</code>) and is unchanged. Volumes without a drive letter (EFI, recovery partitions) are not part of the result, as they are not reported as logical
           disks.
+        </p>
+
+        <h3>Inodes</h3>
+
+        <p>
+          <code>fsSize()</code> returns the same inode numbers as <code>df -i</code>. File systems like APFS and ZFS allocate inodes dynamically: the total changes with the free space and
+          <code>inodesUse</code> usually stays close to 0. The values are <code>null</code> on Windows, for file systems without an inode count (e.g. btrfs, FAT on Linux) and for network and FUSE mounts on macOS and BSD.
         </p>
 
         <h3>Getting correct stats values</h3>
