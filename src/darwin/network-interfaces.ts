@@ -1,7 +1,7 @@
 import { networkInterfaces as osNetworkInterfaces } from 'node:os';
 import { getValue, nextTick, toInt } from '../common';
 import { DARWIN, MAX_BUFFER_SIZE } from '../common/const';
-import { exec, shareInflight } from '../common/exec';
+import { exec, execFile, shareInflight } from '../common/exec';
 import { cloneObj } from '../common/index';
 import { filterDefaultInterface, testVirtualNic } from '../common/network';
 import { isPrototypePolluted, mathMin, sanitizeShellString } from '../common/security';
@@ -195,15 +195,12 @@ const getBsdNicVendors = async () => {
 };
 
 const getBsdIfaceDHCPstatus = async (iface: string) => {
-  let result = false;
   try {
-    const { stdout } = await exec(`ipconfig getpacket "${iface}" 2>/dev/null | grep lease_time;`);
-    const lines = stdout.split('\n');
-    if (lines.length && lines[0].startsWith('lease_time')) {
-      result = true;
-    }
-  } catch {}
-  return result;
+    const { stdout } = await execFile('ipconfig', ['getpacket', iface]);
+    return stdout.split('\n').some((line) => line.startsWith('lease_time'));
+  } catch {
+    return false;
+  }
 };
 
 export const networkInterfaces = async (filter = '', rescan = true): Promise<NetworkInterfaceData[]> => {
