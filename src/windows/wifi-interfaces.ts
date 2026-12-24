@@ -31,6 +31,7 @@ export const wifiInterfaces = async () => {
       if (networkInterface && model && id && mac) {
         result.push({
           id,
+          iface: networkInterface,
           networkInterface,
           model,
           vendor,

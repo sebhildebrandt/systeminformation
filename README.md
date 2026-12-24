@@ -78,6 +78,9 @@ imported individually - see [Installation](#installation) and [Usage](#usage).
   importable (deep `dist/...` paths are no longer part of the public API).
 - **`osInfo().distro` reports flavors and derivatives** (e.g. `Kubuntu` instead of
   `Ubuntu`, `Raspberry Pi OS` instead of `Debian GNU/Linux`) - adapt checks on the distro name.
+- **`osInfo().platform` returns `'windows'`** instead of `'Windows'` on Windows - adapt checks like `platform === 'Windows'`.
+- **`memLayout().type`** is `null` instead of `'Unknown'` or `''` if the memory type is not known.
+- **`wifiConnections().security` (macOS)** is a string (`'WPA2'`) instead of an array (`['WPA2']`), same as on Linux and Windows.
 - **macOS (Apple Silicon): `macos-smc` replaces `macos-temperature-sensor`** as optional
   package for temperatures, fans and the current CPU frequency - see [Known Issues](#known-issues).
 - **Unsupported platforms return empty results instead of `null`**: `[]` for array results, the
@@ -360,7 +363,7 @@ Full function reference with examples can be found at [https://systeminformation
 | si.memLayout() | [{...}]               | X     | X   | X   | X   |     | Memory Layout (array)                                             |
 |                | [0].size              | X     | X   | X   | X   |     | size in bytes                                                     |
 |                | [0].bank              | X     | X   |     | X   |     | memory bank                                                       |
-|                | [0].type              | X     | X   | X   | X   |     | memory type                                                       |
+|                | [0].type              | X     | X   | X   | X   |     | memory type, null if unknown                                      |
 |                | [0].clockSpeed        | X     | X   | X   | X   |     | clock speed                                                       |
 |                | [0].formFactor        | X     | X   |     | X   |     | form factor                                                       |
 |                | [0].manufacturer      | X     | X   | X   | X   |     | manufacturer                                                      |
@@ -451,7 +454,7 @@ On Linux, `si.gpu()` also covers the integrated GPU of NVIDIA Tegra / Jetson boa
 | Function          | Result object    | Linux | BSD | Mac | Win | Sun | Comments                                                                                                                                           |
 | ----------------- | ---------------- | ----- | --- | --- | --- | --- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | si.osInfo()       | {...}            | X     | X   | X   | X   | X   | OS information                                                                                                                                     |
-|                   | platform         | X     | X   | X   | X   | X   | 'linux', 'darwin', 'win32', ...                                                                                                                    |
+|                   | platform         | X     | X   | X   | X   | X   | 'linux', 'darwin', 'windows', ...                                                                                                                  |
 |                   | distro           | X     | X   | X   | X   | X   |                                                                                                                                                    |
 |                   | release          | X     | X   | X   | X   | X   |                                                                                                                                                    |
 |                   | codename         | X     |     | X   |     |     |                                                                                                                                                    |
@@ -717,7 +720,7 @@ On Linux, `si.gpu()` also covers the integrated GPU of NVIDIA Tegra / Jetson boa
 |                  | [0].vendorId     | X     |     | X   | X   |     | vendor id (hex)                 |
 |                  | [0].productId    | X     |     | X   | X   |     | product id (hex)                |
 |                  | [0].pnpId        | X     |     |     | X   |     | stable id (by-id / DeviceID)    |
-|                  | [0].type         | X     |     | X   | X   |     | usb, onboard, pci, bluetooth    |
+|                  | [0].type         | X     |     | X   | X   |     | usb, onboard, pci, bluetooth, virtual, null if unknown |
 
 #### 11. Devices
 
@@ -763,7 +766,7 @@ On Linux, `si.gpu()` also covers the integrated GPU of NVIDIA Tegra / Jetson boa
 |               | [0].type         | X     |     | X   | X   |     | type e.g. Speaker               |
 |               | [0].in           | X     |     | X   | X   |     | is input channel                |
 |               | [0].out          | X     |     | X   | X   |     | is output channel               |
-|               | [0].status       | X     |     | X   | X   |     | status (e.g. active)            |
+|               | [0].status       | X     |     | X   | X   |     | status (e.g. online)            |
 
 #### 12. Network related functions
 
@@ -871,7 +874,7 @@ On Linux, `si.gpu()` also covers the integrated GPU of NVIDIA Tegra / Jetson boa
 |                      | [0].frequency   | X     |     | X   | X   |     | frequency in MHz                  |
 |                      | [0].signalLevel | X     |     | X   | X   |     | signal level in dB                |
 |                      | [0].quality     | X     |     | X   | X   |     | quality in %                      |
-|                      | [0].security    | X     |     | X   | X   |     | array e.g. WPA, WPA-2             |
+|                      | [0].security    | X     |     | X   | X   |     | e.g. WPA2 (macOS: WPA2/WPA3 for mixed networks) |
 |                      | [0].txRate      | X     |     | X   | X   |     | link transmit rate MBit/s         |
 |                      | [0].rxRate      | X     |     |     | X   |     | link receive rate MBit/s          |
 

@@ -74,17 +74,17 @@ export const audioWindowsStatus = (statusInfo: number | string): string => {
   const status = typeof statusInfo === 'number' ? statusInfo : Number.parseInt(statusInfo, 10);
   switch (true) {
     case status === 1:
-      return 'Other';
+      return 'other';
     case status === 2:
-      return 'Unknown';
+      return 'unknown';
     case status === 3:
-      return 'Enabled';
+      return 'enabled';
     case status === 4:
-      return 'Disabled';
+      return 'disabled';
     case status === 5:
-      return 'Not Applicable';
+      return 'not applicable';
     default:
-      return 'Unknown';
+      return '';
   }
 };
 
@@ -621,6 +621,8 @@ export const JEDEV_RAM_manufacturers: { [index: string]: any } = {
   'V-GeN': ['0A94', '8A94'],
   'Walton Chaintech': ['05D6', '7F7F7F7F7FD60000']
 };
+
+export const memType = (type?: string): string | null => (!type || type.toLowerCase() === 'unknown' ? null : type);
 
 export const getMemManufacturer = (manId: string) => {
   const manIdSearch = manId.replace('0x', '').toUpperCase();

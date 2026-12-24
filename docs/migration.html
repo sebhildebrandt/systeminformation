@@ -53,6 +53,7 @@
           <li><code>battery()</code> returns an array - no <code>hasBattery</code>, no <code>additionalBatteries</code></li>
           <li>renamed functions: <code>cpuCurrentLoad()</code>, <code>cpuFullLoad()</code>, <code>inetCheckSite()</code></li>
           <li>checks for <code>null</code> on unsupported platforms</li>
+          <li><code>osInfo().platform</code> is <code>'windows'</code> instead of <code>'Windows'</code></li>
           <li>imports: no deep <code>dist/...</code> paths, TypeScript types</li>
           <li>macOS (Apple Silicon): <code>macos-smc</code> instead of <code>macos-temperature-sensor</code></li>
         </ul>
@@ -193,6 +194,21 @@ if (batteries.length) console.log(batteries[0].percent);</code></pre>
                   <code>distro</code> reports flavors and derivatives, e.g. <code>Kubuntu</code> instead of <code>Ubuntu</code>, <code>Raspberry Pi OS</code> instead of <code>Debian GNU/Linux</code> -
                   adapt checks like
                   <code>distro === 'Ubuntu'</code>
+                </td>
+              </tr>
+              <tr>
+                <td><code>osInfo()</code></td>
+                <td>Windows: <code>platform</code> is <code>'windows'</code> instead of <code>'Windows'</code> - adapt checks like <code>platform === 'Windows'</code></td>
+              </tr>
+              <tr>
+                <td><code>memLayout()</code></td>
+                <td><code>type</code> is <code>null</code> instead of <code>'Unknown'</code> or <code>''</code> if the memory type is not known</td>
+              </tr>
+              <tr>
+                <td><code>wifiConnections()</code></td>
+                <td>
+                  macOS: <code>security</code> is a string (<code>'WPA2'</code>) instead of an array (<code>['WPA2']</code>), same as on Linux and Windows - adapt code like
+                  <code>security[0]</code>. <code>wifiNetworks()</code> still returns an array
                 </td>
               </tr>
               <tr>

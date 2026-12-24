@@ -349,7 +349,7 @@ export type FanData = {
   source: string;
 };
 
-export type SerialPortType = 'usb' | 'onboard' | 'pci' | 'bluetooth' | 'virtual' | 'unknown';
+export type SerialPortType = 'usb' | 'onboard' | 'pci' | 'bluetooth' | 'virtual';
 
 export type SerialPortData = {
   device: string;
@@ -359,7 +359,7 @@ export type SerialPortData = {
   vendorId: string | null;
   productId: string | null;
   pnpId: string | null;
-  type: SerialPortType;
+  type: SerialPortType | null;
 };
 
 export type CurrentLoadData = {
@@ -424,6 +424,7 @@ export type WifiNetworkData = {
 
 export type WifiInterfaceData = {
   id: string | null;
+  iface: string;
   networkInterface: string;
   model: string | null;
   vendor: string | null;
@@ -432,6 +433,7 @@ export type WifiInterfaceData = {
 
 export type WifiConnectionData = {
   id: string;
+  iface: string;
   networkInterface: string;
   model: string | null;
   ssid: string;
@@ -495,7 +497,7 @@ export type MemLayoutData = {
   size: number;
   bank: string | null;
   channel: string | null;
-  type: string;
+  type: string | null;
   ecc?: boolean | null;
   clockSpeed: number | null;
   formFactor: string;
@@ -508,7 +510,7 @@ export type MemLayoutData = {
 };
 
 export type OsData = {
-  platform: string;
+  platform: Exclude<NodeJS.Platform, 'win32'> | 'windows';
   distro: string;
   release: string;
   codename: string;

@@ -19,7 +19,7 @@ const parseSerial = (deviceId: string) => {
   return last && !last.includes('&') ? last : null;
 };
 
-const parseType = (deviceId: string): SerialPortType => {
+const parseType = (deviceId: string): SerialPortType | null => {
   const id = deviceId.toUpperCase();
   if (id.startsWith('USB\\') || id.startsWith('FTDIBUS\\')) {
     return 'usb';
@@ -36,7 +36,7 @@ const parseType = (deviceId: string): SerialPortType => {
   if (id.startsWith('ROOT\\') || id.startsWith('SW\\') || id.startsWith('UMB\\')) {
     return 'virtual';
   }
-  return 'unknown';
+  return null;
 };
 
 export const parseSerialPorts = (devices: any[]): SerialPortData[] => {

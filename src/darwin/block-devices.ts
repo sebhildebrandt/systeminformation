@@ -57,7 +57,7 @@ const parseDarwinDevices = (stdout: string): FsBlockDevicesData[] => {
   parts.forEach((part: string) => {
     const lines = part.split('\n');
     const label = getValue(lines, 'Volume Name', ':', true);
-    let physical = getValue(lines, 'Media Read-Only', ':', true) === 'Yes' ? 'CD/ DVD' : defaults.physical;
+    let physical = getValue(lines, 'Media Read-Only', ':', true) === 'Yes' ? 'CD/DVD' : defaults.physical;
     if (getValue(lines, 'Solid State', ':', true) === 'Yes') {
       physical = 'SSD';
     }

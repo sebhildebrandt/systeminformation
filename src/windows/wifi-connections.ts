@@ -43,6 +43,7 @@ export const wifiConnections = async () => {
       if (model && id && ssid && bssid) {
         result.push({
           id,
+          iface: networkInterface,
           networkInterface,
           model,
           ssid,

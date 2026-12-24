@@ -418,6 +418,24 @@
                 </td>
               </tr>
               <tr>
+                <td><code>osInfo()</code></td>
+                <td><code>platform: 'Windows'</code></td>
+                <td><code>platform: 'windows'</code></td>
+                <td>Windows: adapt checks like <code>platform === 'Windows'</code></td>
+              </tr>
+              <tr>
+                <td><code>memLayout()</code></td>
+                <td><code>type: 'Unknown'</code> or <code>''</code></td>
+                <td><code>type: null</code></td>
+                <td><code>null</code> if the memory type is not known</td>
+              </tr>
+              <tr>
+                <td><code>wifiConnections()</code></td>
+                <td><code>security: ['WPA2']</code></td>
+                <td><code>security: 'WPA2'</code></td>
+                <td>macOS: string instead of an array, same as on Linux and Windows</td>
+              </tr>
+              <tr>
                 <td>macOS temperature</td>
                 <td><code>macos-temperature-sensor</code></td>
                 <td><code>macos-smc</code></td>

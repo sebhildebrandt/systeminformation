@@ -70,7 +70,7 @@ export const initSerialPortResult: SerialPortData = {
   vendorId: null,
   productId: null,
   pnpId: null,
-  type: 'unknown'
+  type: null
 };
 
 export const initUsbResult: UsbData = {
@@ -385,7 +385,7 @@ export const initPciData: PciData = {
 
 export const initNetworkSpeed: NetworkStatsData = {
   iface: '',
-  operstate: '',
+  operstate: 'unknown',
   rx_bytes: 0,
   rx_packets: 0,
   rx_dropped: 0,

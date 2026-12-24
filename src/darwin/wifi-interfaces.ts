@@ -19,6 +19,7 @@ export const wifiInterfaces = async () => {
     const model = wifiData[0].hardware || '';
     result.push({
       id: 'Wi-Fi',
+      iface: networkInterface,
       networkInterface,
       model,
       vendor: model === 'AirPort' ? 'Apple' : '',

@@ -122,6 +122,9 @@ Version 6 is a complete rewrite of the library in **TypeScript**, shipping typed
 - `disksIO()` `rWaitTime`, `wWaitTime` and `tWaitTime` now report the wait time of the last interval in ms instead of the total since boot, and are `null` on the first call - same convention as `rIO_sec` (#1025). `tWaitPercent` therefore equals `tWaitTime * 100 / ms`. To keep the old behaviour, sum the interval values yourself.
 - `currentLoad()` on Linux now counts iowait ticks in the denominator - `os.cpus()` drops them entirely, so they used to be missing from every category. `currentLoadIdle` is now lower by exactly the iowait share while `currentLoad` is almost unchanged, and the categories add up to 100% again
 - `osInfo()` `distro` now reports flavors and derivatives that ship the os-release of their base distribution unchanged: Ubuntu flavors (e.g. `Kubuntu`, `Xubuntu`, `Ubuntu MATE` instead of `Ubuntu`), `Raspberry Pi OS` instead of `Debian GNU/Linux` and Fedora Atomic desktops / remixes with their variant (e.g. `Fedora Linux (Silverblue)`). Checks like `distro === "Ubuntu"` need to be adapted (Linux)
+- `osInfo()` `platform` is now `'windows'` instead of `'Windows'` - checks like `platform === 'Windows'` need to be adapted (Windows)
+- `memLayout()` `type` is now `null` instead of `'Unknown'` or `''` if the memory type is not known
+- `wifiConnections()` `security` is now a string (`'WPA2'`) instead of an array (`['WPA2']`), same as on Linux and Windows. `wifiNetworks()` still returns an array (macOS)
 - unsupported platforms: functions returning an array now return `[]`, functions returning an object return the default object (all fields present) and string results return `''` instead of `null`. `inetLatency()`, `diskSpeed()`, `inetSpeed()` and `processFocused()` still return `null` when there is no result. `dockerInfo()` returns the default object instead of `{}` when Docker is not available
 - `battery()` now returns an array with one entry per battery and `[]` when there is no battery. `hasBattery` was removed (check the array length instead), `additionalBatteries` (Windows) was removed as further batteries are now entries of the array
 - `dockerContainerProcesses()` `pidHost`, `ppid`, `pgid`, `nice`, `rss` and `vsz` are now numbers (`null` if not available) instead of strings
@@ -171,6 +174,7 @@ For major (breaking) changes - **version 6, 5, 4, 3 and 2** - see end of page.
 
 | Version | Date       | Comment                                                                                             |
 | ------- | ---------- | --------------------------------------------------------------------------------------------------- |
+| 6.3.2      | 2026-12-24 | `audio()` fixed `status` values, same as in version 5 (windows), `blockDevices()` fixed `physical` value `CD/DVD` (macOS), `diskLayout()` fixed `smartStatus` and `interfaceType` (macOS), `wifiInterfaces()`, `wifiConnections()` added missing `iface`, `networkStats()` `operstate` is `unknown` for missing interfaces as in version 5, `memLayout()` and `serialPorts()` `type` is `null` if unknown, `osInfo()` stricter type for `platform`, docs: `platform` is `windows` on Windows, `wifiConnections()` `security` is a string |
 | 6.3.1      | 2026-12-23 | `networkInterfaces()` DHCP detection without shell (macOS) |
 | 6.3.0      | 2026-12-23 | `fsSize()` added `inodes`, `inodesUsed`, `inodesUse` (linux, macOS, BSD) |
 | 6.2.1      | 2026-12-22 | `dockerContainerStats()` fixed cpuPercent (windows), `dockerAll()` no stats and processes queries for stopped containers |
@@ -993,6 +997,9 @@ For major (breaking) changes - **version 6, 5, 4, 3 and 2** - see end of page.
 - unsupported platforms: array results return `[]`, object results the default object and string results `''` instead of `null`
 - `battery()` returns an array (one entry per battery, `[]` without battery) - `hasBattery` and `additionalBatteries` removed
 - `dockerContainerProcesses()` `pidHost`, `ppid`, `pgid`, `nice`, `rss` and `vsz` are now numbers instead of strings
+- `osInfo()` `platform` is `'windows'` instead of `'Windows'` (Windows)
+- `memLayout()` `type` is `null` instead of `'Unknown'` or `''` if not known
+- `wifiConnections()` `security` is a string instead of an array (macOS)
 - `currentLoad()`, `fullLoad()` and `inetChecksite()` are deprecated - use `cpuCurrentLoad()`, `cpuFullLoad()` and `inetCheckSite()`
 - new `exports` map: only documented entry points are importable (deep `dist/...` paths are no longer part of the public API). The whole library, a single operating system (`systeminformation/linux`, `/darwin`, `/windows`, `/bsd`, `/sun`) or a single function (`systeminformation/cpu`) can now be imported individually
 

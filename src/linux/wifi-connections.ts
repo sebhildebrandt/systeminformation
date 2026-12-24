@@ -215,6 +215,7 @@ export const wifiConnections = async () => {
       const rates = await linkRatesLinux(networkInterface);
       result.push({
         id: `${interfaceDetail.id}`,
+        iface: interfaceDetail.networkInterface,
         networkInterface: interfaceDetail.networkInterface,
         model: nmiDetails.product || null,
         ssid,

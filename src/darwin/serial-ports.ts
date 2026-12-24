@@ -90,7 +90,7 @@ export const serialPorts = async (): Promise<SerialPortData[]> => {
       ...usb,
       device: path,
       name: usb?.name || name,
-      type: usb ? 'usb' : bluetoothPorts.has(path) ? 'bluetooth' : 'unknown'
+      type: usb ? 'usb' : bluetoothPorts.has(path) ? 'bluetooth' : null
     });
   }
   return result;

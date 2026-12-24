@@ -381,6 +381,50 @@ test('docker cpuPercent: read / preread interval and num_procs (windows)', async
   assert.deepStrictEqual(JSON.parse(out), [50, 0]);
 });
 
+test('audio status (windows): same values as version 5', () => {
+  const { audioWindowsStatus } = require('../dist/common/mappings.js');
+  assert.deepStrictEqual([1, 2, '3', 4, 5, undefined].map(audioWindowsStatus), ['other', 'unknown', 'enabled', 'disabled', 'not applicable', '']);
+});
+
+test('memLayout type: null if unknown', () => {
+  const { memType } = require('../dist/common/mappings.js');
+  assert.deepStrictEqual(['DDR5', 'Unknown', '', undefined].map((v) => memType(v)), ['DDR5', null, null, null]);
+});
+
+test('networkStats operstate: unknown for a missing interface', async () => {
+  assert.strictEqual((await si.networkStats('nosuchif0'))[0].operstate, 'unknown');
+});
+
+test('wifiInterfaces: iface as documented', async () => {
+  for (const w of await si.wifiInterfaces()) assert.strictEqual(w.iface, w.networkInterface);
+});
+
+test('serialPorts type: null if unknown (windows)', () => {
+  const { parseSerialPorts } = require('../dist/windows/serial-ports.js');
+  const ports = parseSerialPorts([
+    { Name: 'USB Serial (COM3)', DeviceID: 'USB\\VID_1A86&PID_7523\\5&1' },
+    { Name: 'Port (COM4)', DeviceID: 'FOO\\1' }
+  ]);
+  assert.deepStrictEqual(ports.map((p) => p.type), ['usb', null]);
+});
+
+test('smartStatus: system_profiler values (macOS)', () => {
+  const { smartStatus } = require('../dist/darwin/disk-layout.js');
+  assert.deepStrictEqual(['Verified', 'Not Supported', undefined].map(smartStatus), ['OK', 'not supported', 'unknown']);
+});
+
+test('osInfo platform is "windows" on win32', () => {
+  // platform is fixed at module load - run in a child process as win32
+  const dist = require('node:path').join(__dirname, '..', 'dist');
+  const script = `
+    Object.defineProperty(process, 'platform', { value: 'win32' });
+    require(${JSON.stringify(`${dist}/common/host.js`)}).getFQDN = async () => '';
+    require(${JSON.stringify(`${dist}/common/acceleration.js`)}).hwAcceleration = async () => [];
+    require(${JSON.stringify(`${dist}/common/defaults.js`)}).initOsInfo().then((r) => console.log(r.platform));`;
+  const out = require('node:child_process').execFileSync(process.execPath, ['-e', script], { encoding: 'utf8' });
+  assert.strictEqual(out.trim(), 'windows');
+});
+
 test('get(): filter value containing ":"', async () => {
   const nic = (await si.networkInterfaces()).find((n) => n.mac && n.mac !== '00:00:00:00:00:00');
   if (!nic) return 'skipped (no interface with MAC)';

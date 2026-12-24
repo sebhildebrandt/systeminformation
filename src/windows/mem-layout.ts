@@ -1,5 +1,5 @@
 import { nextTick } from '../common';
-import { getMemManufacturer } from '../common/mappings';
+import { getMemManufacturer, memType } from '../common/mappings';
 import { splitByNumber } from '../common/parse';
 import type { MemLayoutData } from '../common/types';
 import { psArray, psStatic } from '../common/windows';
@@ -28,7 +28,7 @@ export const memLayout = async (): Promise<MemLayoutData[]> => {
           size: Number(device.Capacity),
           bank: (device.BankLabel || '') + (tag && splitByNumber(tag)[1] ? `/${splitByNumber(tag)[1]}` : ''),
           channel: null,
-          type: memoryTypes[device.MemoryType || device.SMBIOSMemoryType || 0] || 'Unknown',
+          type: memType(memoryTypes[device.MemoryType || device.SMBIOSMemoryType || 0]),
           ecc: device.DataWidth && device.TotalWidth ? device.TotalWidth > device.DataWidth : false,
           clockSpeed: device.ConfiguredClockSpeed || device.Speed || 0,
           formFactor: formFactors[device.FormFactor || 0] || '',

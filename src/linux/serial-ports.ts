@@ -6,7 +6,7 @@ import { fileExists, readSysfs } from '../common/files';
 import { isSafePathSegment } from '../common/security';
 import type { SerialPortData, SerialPortType } from '../common/types';
 
-const busType = (subsystem: string, name: string): SerialPortType => {
+const busType = (subsystem: string, name: string): SerialPortType | null => {
   switch (subsystem) {
     case 'usb':
     case 'usb-serial':
@@ -21,7 +21,7 @@ const busType = (subsystem: string, name: string): SerialPortType => {
     case 'bluetooth':
       return 'bluetooth';
     default:
-      return name.startsWith('rfcomm') ? 'bluetooth' : 'unknown';
+      return name.startsWith('rfcomm') ? 'bluetooth' : null;
   }
 };
 

@@ -29,6 +29,7 @@ export const wifiConnections = async () => {
 
     result.push({
       id: networkWifiObj._name || 'Wi-Fi',
+      iface: networkWifiObj.interface || '',
       networkInterface: networkWifiObj.interface || '',
       model: networkWifiObj.hardware || '',
       ssid: airportWifiObj._name || '',

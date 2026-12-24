@@ -5,6 +5,12 @@ import { exec, execSave } from '../common/exec';
 import { diskVendorFromModel } from '../common/mappings';
 import type { DiskLayoutData } from '../common/types';
 
+// system_profiler reports 'Verified', 'Failing', 'Not Supported'
+export const smartStatus = (value?: string) => {
+  const status = (value || '').trim().toLowerCase();
+  return status === 'verified' ? 'OK' : status || 'unknown';
+};
+
 export const diskLayout = async (): Promise<DiskLayoutData[]> => {
   await nextTick();
   const result: DiskLayoutData[] = [];
@@ -50,8 +56,8 @@ export const diskLayout = async (): Promise<DiskLayoutData[]> => {
               sectorsPerTrack: null,
               firmwareRevision: disk.device_revision || '',
               serialNum: disk.device_serial || '',
-              interfaceType: `PCIe ${disk.spnvme_linkwidth || ''}`, // util.getValue(lines, 'InterfaceType', ':', true).trim(),
-              smartStatus: disk.smart_status === 'verified' ? 'OK' : disk.smart_status || 'unknown',
+              interfaceType: `PCIe ${disk.spnvme_linkwidth || ''}`.trim(), // util.getValue(lines, 'InterfaceType', ':', true).trim(),
+              smartStatus: smartStatus(disk.smart_status),
               temperature: null,
               bsdName: disk.bsd_name
             });
@@ -80,8 +86,8 @@ export const diskLayout = async (): Promise<DiskLayoutData[]> => {
               sectorsPerTrack: null,
               firmwareRevision: disk.device_revision || '',
               serialNum: disk.device_serial || '',
-              interfaceType: `PCIe ${disk.spnvme_linkwidth || ''}`,
-              smartStatus: disk.smart_status === 'verified' ? 'OK' : disk.smart_status || 'unknown',
+              interfaceType: `PCIe ${disk.spnvme_linkwidth || ''}`.trim(),
+              smartStatus: smartStatus(disk.smart_status),
               temperature: null,
               bsdName: disk.bsd_name
             });
@@ -113,7 +119,7 @@ export const diskLayout = async (): Promise<DiskLayoutData[]> => {
                 firmwareRevision: disk.device_revision || '',
                 serialNum: disk.serial_num || '',
                 interfaceType: 'USB',
-                smartStatus: disk.smart_status === 'verified' ? 'OK' : disk.smart_status || 'unknown',
+                smartStatus: smartStatus(disk.smart_status),
                 temperature: null,
                 bsdName: media.bsd_name
               });
@@ -138,7 +144,7 @@ export const diskLayout = async (): Promise<DiskLayoutData[]> => {
                     firmwareRevision: subdisk.device_revision || '',
                     serialNum: subdisk.serial_num || '',
                     interfaceType: 'USB',
-                    smartStatus: subdisk.smart_status === 'verified' ? 'OK' : subdisk.smart_status || 'unknown',
+                    smartStatus: smartStatus(subdisk.smart_status),
                     temperature: null,
                     bsdName: media.bsd_name
                   });
@@ -163,7 +169,6 @@ export const diskLayout = async (): Promise<DiskLayoutData[]> => {
           return;
         }
         known.add(name);
-        const smart = (pd.smart_status || '').toLowerCase();
         result.push({
           device: bsdName,
           type: pd.protocol === 'USB' ? 'USB' : pd.medium_type === 'ssd' ? 'SSD' : 'HD',
@@ -180,7 +185,7 @@ export const diskLayout = async (): Promise<DiskLayoutData[]> => {
           firmwareRevision: '',
           serialNum: '',
           interfaceType: pd.protocol || '',
-          smartStatus: smart === 'verified' ? 'OK' : smart || 'unknown',
+          smartStatus: smartStatus(pd.smart_status),
           temperature: null,
           bsdName
         });
@@ -228,7 +233,7 @@ export const diskLayout = async (): Promise<DiskLayoutData[]> => {
                 const status = parts2[1].toLowerCase();
                 for (let i = 0; i < result.length; i++) {
                   if (result[i].bsdName === bsdName) {
-                    result[i].smartStatus = status === 'passed' ? 'Ok' : status === 'failed!' ? 'Predicted Failure' : 'unknown';
+                    result[i].smartStatus = status === 'not supported' ? status : status === 'verified' ? 'Ok' : status === 'failing' ? 'Predicted Failure' : 'unknown';
                   }
                 }
               }

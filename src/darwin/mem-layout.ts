@@ -2,7 +2,7 @@ import { totalmem } from 'node:os';
 import { nextTick, toInt } from '../common';
 import { plistParser } from './../common/darwin';
 import { exec } from '../common/exec';
-import { getMemManufacturer } from '../common/mappings';
+import { getMemManufacturer, memType } from '../common/mappings';
 import type { MemLayoutData } from '../common/types';
 
 type DarwinMemObject = {
@@ -32,7 +32,7 @@ export const memLayout = async () => {
           size: size,
           bank: name.split('/')[0],
           channel: name.split('/')[1] ? name.split('/')[1] : '',
-          type: item.dimm_type || 'empty',
+          type: memType(item.dimm_type || 'empty'),
           ecc: eccStatus,
           clockSpeed: toInt(item.dimm_speed),
           formFactor: '',
@@ -51,7 +51,7 @@ export const memLayout = async () => {
         size: totalmem(),
         bank: null,
         channel: null,
-        type: memData[0].dimm_type || 'SOC',
+        type: memType(memData[0].dimm_type || 'SOC'),
         ecc: false,
         clockSpeed: null,
         formFactor: 'SOC',
