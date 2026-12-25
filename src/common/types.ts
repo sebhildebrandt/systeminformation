@@ -760,6 +760,24 @@ export type FsStatsData = {
   ms: number;
 };
 
+export type DisksIODeviceData = {
+  name: string;
+  device: string;
+  rIO: number;
+  wIO: number;
+  tIO: number;
+  rIO_sec: number | null;
+  wIO_sec: number | null;
+  tIO_sec: number | null;
+  rx: number;
+  wx: number;
+  tx: number;
+  rx_sec: number | null;
+  wx_sec: number | null;
+  tx_sec: number | null;
+  busyPercent: number | null;
+};
+
 export type DisksIOData = {
   rIO: number;
   wIO: number;
@@ -776,6 +794,7 @@ export type DisksIOData = {
   busyPercent: number | null;
   idlePercent: number | null;
   ms: number;
+  disks: DisksIODeviceData[];
 };
 
 export type SmartData = {

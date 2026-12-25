@@ -287,7 +287,8 @@ export const initDiskIo: DisksIOData = {
   tWaitPercent: null,
   busyPercent: null,
   idlePercent: null,
-  ms: 0
+  ms: 0,
+  disks: []
 };
 
 export const initDisplay: DisplayData = {

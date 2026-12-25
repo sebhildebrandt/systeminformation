@@ -56,6 +56,11 @@
             </thead>
             <tbody>
               <tr>
+                <th scope="row">6.4.0</th>
+                <td>2026-12-25</td>
+                <td><code>disksIO()</code> added <code>disks</code> - IOs, bytes and busy time per disk (linux, macOS, windows), fixed negative values after a disk was removed, NVMe multipath disks no longer counted twice (linux)</td>
+              </tr>
+              <tr>
                 <th scope="row">6.3.2</th>
                 <td>2026-12-24</td>
                 <td><code>audio()</code> fixed <code>status</code> values, same as in version 5 (windows), <code>blockDevices()</code> fixed <code>physical</code> value <code>CD/DVD</code> (macOS), <code>diskLayout()</code> fixed <code>smartStatus</code> and <code>interfaceType</code> (macOS), <code>wifiInterfaces()</code>, <code>wifiConnections()</code> added missing <code>iface</code>, <code>networkStats()</code> <code>operstate</code> is <code>unknown</code> for missing interfaces as in version 5, <code>memLayout()</code> and <code>serialPorts()</code> <code>type</code> is <code>null</code> if unknown, <code>osInfo()</code> stricter type for <code>platform</code>, docs: <code>platform</code> is <code>windows</code> on Windows, <code>wifiConnections()</code> <code>security</code> is a string</td>

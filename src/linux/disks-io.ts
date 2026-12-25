@@ -2,12 +2,31 @@ import { readdir } from 'node:fs/promises';
 import { nextTick, toInt } from '../common';
 import { initDiskIo } from '../common/defaults';
 import { readSysfs } from '../common/files';
-import { _disk_io, calcDiskIO } from '../common/filesys';
+import { _disk_io, cachedDiskIO, calcDiskIO, type DiskCounters } from '../common/filesys';
 import { cloneObj } from '../common/index';
 import { isSafePathSegment } from '../common/security';
 import type { DisksIOData } from '../common/types';
 
 let _diskCount = -1;
+
+type SysBlockStat = { name: string; stats: number[] };
+
+// nvme multipath: 'nvme0c1n1' is a hidden path of 'nvme0n1' without a /dev node. Older kernels only count
+// on the paths, newer ones also on the disk itself
+const mergeNvmePaths = (disks: SysBlockStat[]): SysBlockStat[] => {
+  const diskOf = (name: string) => name.replace(/^(nvme\d+)c\d+(n\d+)$/, '$1$2');
+  const isPath = ({ name }: SysBlockStat) => diskOf(name) !== name && disks.some((disk) => disk.name === diskOf(name));
+  const paths = disks.filter(isPath);
+  return disks
+    .filter((disk) => !isPath(disk))
+    .map((disk) => {
+      const own = paths.filter((path) => diskOf(path.name) === disk.name);
+      if (!own.length || disk.stats[0] || disk.stats[4]) {
+        return disk;
+      }
+      return { name: disk.name, stats: disk.stats.map((_, index) => own.reduce((sum, path) => sum + path.stats[index], 0)) };
+    });
+};
 
 export const disksIO = async (): Promise<DisksIOData> => {
   await nextTick();
@@ -20,54 +39,46 @@ export const disksIO = async (): Promise<DisksIOData> => {
     let tWaitTime = 0;
     let busyTime = 0;
     let diskCount = 0;
+    const counters: DiskCounters[] = [];
 
     try {
       // skip virtual, rom and stacked devices
-      const disks = (await readdir('/sys/block')).filter((dev) => !/^(loop|ram|zram|dm-|md|sr|fd|nbd|zd)/.test(dev) && isSafePathSegment(dev));
-      const lines = await Promise.all(disks.map((dev) => readSysfs(`/sys/block/${dev}/stat`)));
-      lines.forEach((line) => {
-        // ignore empty lines
-        if (!line) {
-          return;
-        }
+      const names = (await readdir('/sys/block')).filter((dev) => !/^(loop|ram|zram|dm-|md|sr|fd|nbd|zd)/.test(dev) && isSafePathSegment(dev));
+      const lines = await Promise.all(names.map((dev) => readSysfs(`/sys/block/${dev}/stat`)));
+      const disks = names.map((name, index) => ({ name, stats: lines[index].trim().split(/\s+/).map(toInt) })).filter((_, index) => lines[index]);
 
-        // sum r/wIO of all disks to compute all disks IO
-        const stats = line.trim().split(/\s+/);
-        rIO += toInt(stats[0]);
-        wIO += toInt(stats[4]);
-        rWaitTime += toInt(stats[3]);
-        wWaitTime += toInt(stats[7]);
-        tWaitTime += toInt(stats[10]);
+      // sum r/wIO of all disks to compute all disks IO
+      for (const { name, stats } of mergeNvmePaths(disks)) {
+        rIO += stats[0];
+        wIO += stats[4];
+        rWaitTime += stats[3];
+        wWaitTime += stats[7];
+        tWaitTime += stats[10];
         // io_ticks - the source of iostat %util, here averaged over all disks
-        busyTime += toInt(stats[9]);
+        busyTime += stats[9];
         diskCount++;
-      });
+        // sysfs writes '/' in device names as '!'; sectors are always 512 bytes here
+        const devName = name.replace(/!/g, '/');
+        counters.push({
+          name: devName,
+          device: `/dev/${devName}`,
+          rIO: stats[0],
+          wIO: stats[4],
+          rx: stats[2] * 512,
+          wx: stats[6] * 512,
+          busyTime: stats[9]
+        });
+      }
       // a disk added or removed shifts the average - no valid delta for this interval
       if (diskCount !== _diskCount) {
         _disk_io.busyTime = null;
         _diskCount = diskCount;
       }
-      return calcDiskIO(rIO, wIO, rWaitTime, wWaitTime, tWaitTime, diskCount ? busyTime / diskCount : null);
+      return calcDiskIO(rIO, wIO, rWaitTime, wWaitTime, tWaitTime, diskCount ? busyTime / diskCount : null, counters);
     } catch {
       return defaults;
     }
   } else {
-    return {
-      rIO: _disk_io.rIO,
-      wIO: _disk_io.wIO,
-      tIO: _disk_io.rIO + _disk_io.wIO,
-      ms: _disk_io.last_ms,
-      rIO_sec: _disk_io.rIO_sec,
-      wIO_sec: _disk_io.wIO_sec,
-      tIO_sec: _disk_io.tIO_sec,
-      rWaitTime: _disk_io.rWaitTimeDelta,
-      wWaitTime: _disk_io.wWaitTimeDelta,
-      tWaitTime: _disk_io.tWaitTimeDelta,
-      rWaitPercent: _disk_io.rWaitPercent,
-      wWaitPercent: _disk_io.wWaitPercent,
-      tWaitPercent: _disk_io.tWaitPercent,
-      busyPercent: _disk_io.busyPercent,
-      idlePercent: _disk_io.idlePercent
-    };
+    return cachedDiskIO();
   }
 };

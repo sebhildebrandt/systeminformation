@@ -4,7 +4,7 @@ import { initDiskIo, initFsBlockDevice, initFsStats } from './defaults';
 import { exec, execSecure } from './exec';
 import { cloneObj, decodeHexEscapes, getValue, sortByKey, toInt, unique } from './index';
 import { isSafePathSegment } from './security';
-import type { FsBlockDevicesData } from './types';
+import type { DisksIOData, DisksIODeviceData, FsBlockDevicesData } from './types';
 
 // file systems without inode limit (e.g. btrfs, vfat) report 0 files
 export const inodeUsage = (files: number, ffree: number) => {
@@ -128,29 +128,75 @@ export const calcFsSpeed = (rx: number, wx: number) => {
 
 export const _disk_io: any = {};
 
+export const cachedDiskIO = (): DisksIOData => {
+  return {
+    rIO: _disk_io.rIO,
+    wIO: _disk_io.wIO,
+    tIO: _disk_io.rIO + _disk_io.wIO,
+    ms: _disk_io.last_ms,
+    rIO_sec: _disk_io.rIO_sec,
+    wIO_sec: _disk_io.wIO_sec,
+    tIO_sec: _disk_io.tIO_sec,
+    rWaitTime: _disk_io.rWaitTimeDelta,
+    wWaitTime: _disk_io.wWaitTimeDelta,
+    tWaitTime: _disk_io.tWaitTimeDelta,
+    rWaitPercent: _disk_io.rWaitPercent,
+    wWaitPercent: _disk_io.wWaitPercent,
+    tWaitPercent: _disk_io.tWaitPercent,
+    busyPercent: _disk_io.busyPercent,
+    idlePercent: _disk_io.idlePercent,
+    disks: _disk_io.disks.map((disk: DisksIODeviceData) => ({ ...disk }))
+  };
+};
+
+// cumulative counters of one disk, busyTime in ms (null where the OS does not provide it)
+export type DiskCounters = { name: string; device: string; rIO: number; wIO: number; rx: number; wx: number; busyTime: number | null };
+
+const calcDeviceIO = (disk: DiskCounters, last: DiskCounters | undefined, ms: number): DisksIODeviceData => {
+  const { name, device, rIO, wIO, rx, wx, busyTime } = disk;
+  const result: DisksIODeviceData = {
+    name,
+    device,
+    rIO,
+    wIO,
+    tIO: rIO + wIO,
+    rIO_sec: null,
+    wIO_sec: null,
+    tIO_sec: null,
+    rx,
+    wx,
+    tx: rx + wx,
+    rx_sec: null,
+    wx_sec: null,
+    tx_sec: null,
+    busyPercent: null
+  };
+  // new disk, or a replaced one that started counting from 0 again
+  if (!last || ms <= 0 || rIO < last.rIO || wIO < last.wIO || rx < last.rx || wx < last.wx) {
+    return result;
+  }
+  const seconds = ms / 1000;
+  result.rIO_sec = (rIO - last.rIO) / seconds;
+  result.wIO_sec = (wIO - last.wIO) / seconds;
+  result.tIO_sec = result.rIO_sec + result.wIO_sec;
+  result.rx_sec = (rx - last.rx) / seconds;
+  result.wx_sec = (wx - last.wx) / seconds;
+  result.tx_sec = result.rx_sec + result.wx_sec;
+  if (busyTime !== null && last.busyTime !== null) {
+    result.busyPercent = Math.min(100, Math.max(0, ((busyTime - last.busyTime) * 100) / ms));
+  }
+  return result;
+};
+
 // busyTime: cumulative ms with IO in flight, averaged per disk (null where the OS does not provide it)
-export const calcDiskIO = (rIO: number, wIO: number, rWaitTime: number, wWaitTime: number, tWaitTime: number, busyTime: number | null = null) => {
+export const calcDiskIO = (rIO: number, wIO: number, rWaitTime: number, wWaitTime: number, tWaitTime: number, busyTime: number | null = null, disks: DiskCounters[] = []): DisksIOData => {
   // concurrent call: reuse its result (see calcFsSpeed)
   if (_disk_io?.ms && Date.now() - _disk_io.ms < 500) {
-    return {
-      rIO: _disk_io.rIO,
-      wIO: _disk_io.wIO,
-      tIO: _disk_io.rIO + _disk_io.wIO,
-      ms: _disk_io.last_ms,
-      rIO_sec: _disk_io.rIO_sec,
-      wIO_sec: _disk_io.wIO_sec,
-      tIO_sec: _disk_io.tIO_sec,
-      rWaitTime: _disk_io.rWaitTimeDelta,
-      wWaitTime: _disk_io.wWaitTimeDelta,
-      tWaitTime: _disk_io.tWaitTimeDelta,
-      rWaitPercent: _disk_io.rWaitPercent,
-      wWaitPercent: _disk_io.wWaitPercent,
-      tWaitPercent: _disk_io.tWaitPercent,
-      busyPercent: _disk_io.busyPercent,
-      idlePercent: _disk_io.idlePercent
-    };
+    return cachedDiskIO();
   }
   const result = cloneObj(initDiskIo);
+  const last: Map<string, DiskCounters> = _disk_io.counters || new Map();
+  const counters = new Map(disks.map((disk) => [disk.device || disk.name, disk]));
   if (_disk_io?.ms) {
     result.rIO = rIO;
     result.wIO = wIO;
@@ -166,7 +212,12 @@ export const calcDiskIO = (rIO: number, wIO: number, rWaitTime: number, wWaitTim
     result.rWaitPercent = (result.rWaitTime * 100) / result.ms;
     result.wWaitPercent = (result.wWaitTime * 100) / result.ms;
     result.tWaitPercent = (result.tWaitTime * 100) / result.ms;
-    if (busyTime !== null && _disk_io.busyTime !== null && result.ms > 0) {
+    // a removed or replaced disk lowers the sums - no valid delta for this interval
+    if (rIO < _disk_io.rIO || wIO < _disk_io.wIO || [...last.keys()].some((key) => !counters.has(key))) {
+      for (const key of ['rIO_sec', 'wIO_sec', 'tIO_sec', 'rWaitTime', 'wWaitTime', 'tWaitTime', 'rWaitPercent', 'wWaitPercent', 'tWaitPercent']) {
+        result[key] = null;
+      }
+    } else if (busyTime !== null && _disk_io.busyTime !== null && result.ms > 0) {
       result.busyPercent = Math.min(100, Math.max(0, ((busyTime - _disk_io.busyTime) * 100) / result.ms));
       result.idlePercent = 100 - result.busyPercent;
     }
@@ -218,6 +269,9 @@ export const calcDiskIO = (rIO: number, wIO: number, rWaitTime: number, wWaitTim
     _disk_io.last_ms = 0;
     _disk_io.ms = Date.now();
   }
+  result.disks = disks.map((disk) => calcDeviceIO(disk, last.get(disk.device || disk.name), result.ms));
+  _disk_io.counters = counters;
+  _disk_io.disks = result.disks.map((disk: DisksIODeviceData) => ({ ...disk }));
   return result;
 };
 

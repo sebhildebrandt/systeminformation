@@ -333,21 +333,29 @@ export const parseUsersDarwin = (data: string): UserData[] => {
 };
 
 // "Statistics" = {"Operations (Write)"=1,"Bytes (Read)"=2,...} of every block storage driver - read by key,
-// the order is a dictionary order macOS does not guarantee. disksIO() and fsStats() share one ioreg call
-export const parseIoregBlockStatistics = (stdout: string) =>
-  stdout
-    .split('\n')
-    .filter((line) => line.includes('"Statistics" = {'))
-    .map((line) => {
+// the order is a dictionary order macOS does not guarantee. The BSD name belongs to the media below the
+// driver. disksIO() and fsStats() share one ioreg call
+export const parseIoregBlockStatistics = (stdout: string) => {
+  const result: { bsdName: string; stats: Record<string, number> }[] = [];
+  for (const line of stdout.split('\n')) {
+    if (line.includes('"Statistics" = {')) {
       const stats: Record<string, number> = {};
       for (const [, key, value] of line.matchAll(/"([^"]+)"=(\d+)/g)) {
         stats[key] = Number(value);
       }
-      return stats;
-    });
+      result.push({ bsdName: '', stats });
+    } else if (result.length) {
+      const name = line.match(/"BSD Name" = "([^"]+)"/);
+      if (name) {
+        result[result.length - 1].bsdName = name[1];
+      }
+    }
+  }
+  return result;
+};
 
 export const ioregBlockStatistics = () =>
   shareInflight('ioregBlockStatistics', async () => {
-    const { stdout } = await exec('ioreg -c IOBlockStorageDriver -k Statistics -r -w0', { maxBuffer: MAX_BUFFER_SIZE });
+    const { stdout } = await exec('ioreg -c IOBlockStorageDriver -r -l -w0 -d 2', { maxBuffer: MAX_BUFFER_SIZE });
     return parseIoregBlockStatistics(stdout.toString());
   });

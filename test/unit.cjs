@@ -168,17 +168,95 @@ test('fsSize: dead nfs mount (linux)', async () => {
   assert.strictEqual(local.result.length, 1);
 });
 
-test('ioreg block statistics read by key (macOS)', () => {
+test('ioreg block statistics read by key, with BSD name (macOS)', () => {
   const { parseIoregBlockStatistics } = require('../dist/common/darwin.js');
   const stdout = [
     '+-o IOBlockStorageDriver  <class IOBlockStorageDriver>',
+    '      "Statistics" = {"Operations (Write)"=1,"Bytes (Read)"=2}',
+    '+-o IOBlockStorageDriver  <class IOBlockStorageDriver>',
     '  |   "Statistics" = {"Bytes (Write)"=5,"Operations (Read)"=7,"Latency Time (Read)"=0,"Bytes (Read)"=9,"Operations (Write)"=3}',
-    '  |   "Statistics" = {"Operations (Write)"=1,"Bytes (Read)"=2}'
+    '  +-o APPLE SSD Media  <class IOMedia>',
+    '        "BSD Name" = "disk0"'
   ].join('\n');
   const r = parseIoregBlockStatistics(stdout);
-  assert.strictEqual(r.length, 2);
-  assert.deepStrictEqual([r[0]['Bytes (Read)'], r[0]['Bytes (Write)'], r[0]['Operations (Read)'], r[0]['Operations (Write)']], [9, 5, 7, 3]);
-  assert.strictEqual(r[1]['Bytes (Read)'], 2);
+  assert.deepStrictEqual(r.map((d) => d.bsdName), ['', 'disk0']);
+  assert.strictEqual(r[0].stats['Bytes (Read)'], 2);
+  assert.deepStrictEqual([r[1].stats['Bytes (Read)'], r[1].stats['Bytes (Write)'], r[1].stats['Operations (Read)'], r[1].stats['Operations (Write)']], [9, 5, 7, 3]);
+});
+
+test('disksIO per disk: deltas, new, removed and replaced disk', () => {
+  const { _disk_io, calcDiskIO } = require('../dist/common/filesys.js');
+  const reset = () => { for (const key of Object.keys(_disk_io)) delete _disk_io[key]; };
+  const disk = (name, n, busyTime = null) => ({ name, device: `/dev/${name}`, rIO: n, wIO: 2 * n, rx: 512 * n, wx: 1024 * n, busyTime });
+  const next = (...disks) => {
+    if (_disk_io.ms) _disk_io.ms -= 1000;
+    const sum = (key) => disks.reduce((total, d) => total + d[key], 0);
+    return calcDiskIO(sum('rIO'), sum('wIO'), 0, 0, 0, null, disks);
+  };
+  const near = (value, expected) => assert.ok(Math.abs(value - expected) <= expected * 0.1, `${value} is not about ${expected}`);
+  reset();
+  try {
+    const first = next(disk('sda', 100, 0), disk('sdb', 50));
+    assert.deepStrictEqual(first.disks.map((d) => [d.tIO, d.tx, d.rIO_sec, d.tx_sec, d.busyPercent]), [[300, 153600, null, null, null], [150, 76800, null, null, null]]);
+    const second = next(disk('sda', 200, 500), disk('sdb', 50), disk('sdc', 10));
+    near(second.disks[0].rIO_sec, 100);
+    near(second.disks[0].tx_sec, 153600);
+    near(second.disks[0].busyPercent, 50);
+    assert.strictEqual(second.disks[1].tIO_sec, 0);
+    assert.strictEqual(second.disks[2].tIO_sec, null);
+    assert.strictEqual(second.disks.reduce((total, d) => total + d.tIO, 0), second.tIO);
+    const cached = calcDiskIO(0, 0, 0, 0, 0);
+    assert.deepStrictEqual(cached, second);
+    cached.disks[0].rIO = -1;
+    assert.strictEqual(calcDiskIO(0, 0, 0, 0, 0).disks[0].rIO, 200);
+    const third = next(disk('sda', 5, 10));
+    assert.strictEqual(third.disks.length, 1);
+    // removed or replaced disk: no negative totals
+    assert.deepStrictEqual([third.rIO, third.rIO_sec, third.tIO_sec, third.rWaitTime, third.tWaitPercent], [5, null, null, null, null]);
+    next(disk('sda', 5), disk('sdb', 1));
+    assert.strictEqual(next(disk('sda', 50)).rIO_sec, null);
+    near(next(disk('sda', 150)).rIO_sec, 100);
+    assert.deepStrictEqual([third.disks[0].rIO_sec, third.disks[0].tx_sec, third.disks[0].busyPercent], [null, null, null]);
+  } finally {
+    reset();
+  }
+});
+
+test('disksIO per disk: perf counter instances (windows)', () => {
+  const { parseDiskCounters } = require('../dist/windows/disks-io.js');
+  const r = parseDiskCounters([
+    { Name: '0 C: D:', DiskReadsPersec: 7, DiskWritesPersec: 3, DiskReadBytesPersec: 4096, DiskWriteBytesPersec: 512, PercentIdleTime: 40000, PercentIdleTime_Base: 100000 },
+    { Name: '12', DiskReadsPersec: 1, DiskWritesPersec: 2, DiskReadBytesPersec: 3, DiskWriteBytesPersec: 4 },
+    { Name: '_Total', DiskReadsPersec: 8, DiskWritesPersec: 5 }
+  ]);
+  assert.deepStrictEqual(r, [
+    { name: '0 C: D:', device: '\\\\.\\PHYSICALDRIVE0', rIO: 7, wIO: 3, rx: 4096, wx: 512, busyTime: 6 },
+    { name: '12', device: '\\\\.\\PHYSICALDRIVE12', rIO: 1, wIO: 2, rx: 3, wx: 4, busyTime: null }
+  ]);
+});
+
+test('disksIO per disk: sysfs block devices, nvme multipath (linux)', () => {
+  const { execFileSync } = require('node:child_process');
+  const script = `
+    const fsp = require('node:fs/promises');
+    const readdir = fsp.readdir, readFile = fsp.readFile;
+    const stat = {
+      sda: '10 1 100 5 20 2 200 6 0 7 11', 'cciss!c0d0': '1 0 2 0 3 0 4 0 0 0 0',
+      nvme0n1: '0 0 0 0 0 0 0 0 0 0 0', nvme0c0n1: '1 0 10 0 2 0 20 0 0 3 0', nvme0c1n1: '4 0 40 0 5 0 50 0 0 6 0',
+      nvme1n1: '8 0 80 0 9 0 90 0 0 1 0', nvme1c0n1: '8 0 80 0 9 0 90 0 0 1 0'
+    };
+    fsp.readdir = async (p, ...a) => (p === '/sys/block' ? ['loop0', 'dm-0', ...Object.keys(stat)] : readdir(p, ...a));
+    fsp.readFile = async (p, ...a) => (String(p).startsWith('/sys/block/') ? stat[String(p).split('/')[3]] : readFile(p, ...a));
+    require(${JSON.stringify(require.resolve('../dist/linux/disks-io.js'))}).disksIO().then((d) => { console.log(JSON.stringify(d)); process.exit(0); });`;
+  const r = JSON.parse(execFileSync(process.execPath, ['-e', script], { encoding: 'utf8' }));
+  assert.deepStrictEqual([r.rIO, r.wIO], [24, 39]);
+  assert.deepStrictEqual(r.disks.map((d) => [d.name, d.device, d.rIO, d.wIO, d.rx, d.wx]), [
+    ['sda', '/dev/sda', 10, 20, 51200, 102400],
+    ['cciss/c0d0', '/dev/cciss/c0d0', 1, 3, 1024, 2048],
+    // nvme multipath: paths are not listed, summed up if the disk itself has no counters
+    ['nvme0n1', '/dev/nvme0n1', 5, 7, 25600, 35840],
+    ['nvme1n1', '/dev/nvme1n1', 8, 9, 40960, 46080]
+  ]);
 });
 
 test('mergeControllerNvidia keeps 0 readings, drops NaN', () => {

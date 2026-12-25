@@ -12,7 +12,7 @@ export const fsStats = async (): Promise<FsStatsData> => {
     let rx = 0;
     let wx = 0;
     try {
-      for (const stats of await ioregBlockStatistics()) {
+      for (const { stats } of await ioregBlockStatistics()) {
         rx += stats['Bytes (Read)'] || 0;
         wx += stats['Bytes (Write)'] || 0;
       }
