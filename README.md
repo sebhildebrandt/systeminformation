@@ -27,6 +27,7 @@
 [![Sponsoring][sponsor-badge]][sponsor-url]
 [![Caretaker][caretaker-image]][caretaker-url]
 [![MIT license][license-img]][license-url]
+[![SLSA 2][slsa-img]][slsa-url]
 
 ## The Systeminformation Project
 
@@ -178,6 +179,13 @@ or simpler
 
 ```bash
 npm i systeminformation
+```
+
+Releases after version 5.33.40 are built on GitHub Actions and published with signed
+provenance ([SLSA][slsa-url] Build Level 2). To verify the installed packages:
+
+```bash
+npm audit signatures
 ```
 
 ### Give it a try with `npx`?
@@ -1252,6 +1260,8 @@ All other trademarks are the property of their respective owners.
 >
 > Further details see [LICENSE](LICENSE) file.
 
+[slsa-img]: https://slsa.dev/images/gh-badge-level2.svg
+[slsa-url]: https://slsa.dev/spec/v1.0/levels
 [npm-image]: https://img.shields.io/npm/v/systeminformation.svg?style=flat-square
 [npm-url]: https://npmjs.org/package/systeminformation
 [downloads-image]: https://img.shields.io/npm/dm/systeminformation.svg?style=flat-square

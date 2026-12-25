@@ -2,18 +2,48 @@ name: Release
 
 on:
   push:
-    tags:
-      - "v*"
+    tags: ['v*']
+
+permissions:
+  contents: read
 
 jobs:
-  release:
+  test:
+    uses: ./.github/workflows/test.yml
+
+  github:
+    needs: test
     runs-on: ubuntu-latest
     permissions:
       contents: write
-
     steps:
-      - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
-          generate_release_notes: true
+          fetch-depth: 0
+      - name: Create GitHub Release with commit subjects since the previous tag
+        run: |
+          prev=$(git describe --tags --abbrev=0 "$GITHUB_REF_NAME^" 2>/dev/null || true)
+          # skip the bare version commits created by "npm version"
+          git log --no-merges --pretty=format:'- %s' "${prev:+$prev..}$GITHUB_REF_NAME" \
+            | grep -vE '^- v?[0-9]+\.[0-9]+\.[0-9]+([-+][0-9A-Za-z.-]+)?$' > RELEASE_NOTES.md || true
+          gh release create "$GITHUB_REF_NAME" --verify-tag --notes-file RELEASE_NOTES.md --generate-notes \
+            ${prev:+--notes-start-tag "$prev"} --latest=false
+        env:
+          GH_TOKEN: ${{ github.token }}
 
+  # npm trusted publishing (OIDC): no token, signed provenance. npm only accepts this workflow file name
+  npm:
+    needs: github
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      # npm tag v5: publishConfig in package.json
+      - run: npm publish

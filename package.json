@@ -14,7 +14,10 @@
   "scripts": {
     "test": "node ./test/test.js",
     "testDeno": "deno run -A ./test/test.js",
-    "testAll": "node ./test/testAll.js"
+    "testAll": "node ./test/testAll.js",
+    "preversion": "node ./test/check-version.js && npm run testAll",
+    "postversion": "git push --atomic --follow-tags origin v5",
+    "prepublishOnly": "node -e \"if(!process.env.GITHUB_ACTIONS)throw new Error('releases are published by GitHub Actions - use npm version')\""
   },
   "files": [
     "lib/"
