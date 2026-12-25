@@ -54,7 +54,9 @@
     "proto": "tsup ./src/prototest.ts",
     "buildMin": "tsup src/index.ts --dts",
     "build": "tsc",
-    "prepublishOnly": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && npm run build",
+    "preversion": "node ./test/check-version.cjs && npm run build && npm run unit",
+    "postversion": "git push --atomic --follow-tags origin master",
+    "prepublishOnly": "node -e \"if(!process.env.GITHUB_ACTIONS)throw new Error('releases are published by GitHub Actions - use npm version')\" && node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && npm run build",
     "watch": "tsup src --watch src",
     "info": "node ./test/info.js",
     "format": "npx @biomejs/biome format --write ./src"

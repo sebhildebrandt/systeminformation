@@ -2,44 +2,49 @@ name: Release
 
 on:
   push:
-    tags:
-      - "v*"
+    tags: ['v*']
+
+permissions:
+  contents: read
 
 jobs:
   test:
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: true
-      matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20.x
-      - run: npm ci
-      - run: npm run build
-      - run: node test/ci.cjs
-      - run: node test/unit.cjs
+    uses: ./.github/workflows/test.yml
 
-  release:
+  github:
     needs: test
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           fetch-depth: 0
-      - name: Collect commit subjects since the previous tag
+      - name: Create GitHub Release with commit subjects since the previous tag
         run: |
           prev=$(git describe --tags --abbrev=0 "$GITHUB_REF_NAME^" 2>/dev/null || true)
-          if [ -n "$prev" ]; then range="$prev..$GITHUB_REF_NAME"; else range="$GITHUB_REF_NAME"; fi
           # skip the bare version commits created by "npm version"
-          git log --no-merges --pretty=format:'- %s' "$range" \
+          git log --no-merges --pretty=format:'- %s' "${prev:+$prev..}$GITHUB_REF_NAME" \
             | grep -vE '^- v?[0-9]+\.[0-9]+\.[0-9]+([-+][0-9A-Za-z.-]+)?$' > RELEASE_NOTES.md || true
-      - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
+          gh release create "$GITHUB_REF_NAME" --verify-tag --notes-file RELEASE_NOTES.md --generate-notes \
+            ${prev:+--notes-start-tag "$prev"} ${{ contains(github.ref_name, '-') && '--prerelease' || '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  # npm trusted publishing (OIDC): no token, signed provenance. npm only accepts this workflow file name
+  npm:
+    needs: github
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
-          body_path: RELEASE_NOTES.md
-          generate_release_notes: true
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+      # prepublishOnly builds dist
+      - run: npm publish --tag ${{ contains(github.ref_name, '-') && 'next' || 'latest' }}
