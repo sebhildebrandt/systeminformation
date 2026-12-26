@@ -44,6 +44,22 @@
               <div class="col-12 sectionheader">
                 <div class="title">Security Advisories</div>
                 <div class="text">
+                  <h2>processes(): Line Break in a Process Name ends the Node.js Process (Denial of Service)</h2>
+                  <p>
+                    <span class="bold">Affected versions:</span> &gt;= 5.8.7 and &lt; 5.33.41, version 6 &lt; 6.4.1 (Linux with BusyBox)<br />
+                    <span class="bold">Date:</span> 2026-12-26<br />
+                    <span class="bold">CVSS Score:</span> 5.5 (Medium)
+                  </p>
+
+                  <h4>Impact</h4>
+                  <p>
+                    On Linux systems with BusyBox <span class="code">ps</span> (e.g. Alpine) <span class="code">processes()</span> did not handle process names containing a line break. Another local user, or any other process visible to the application, could use such a name. In version 5 this caused an uncaught exception that ended the Node.js process and could not be caught by the application (<span class="code">processes()</span>, <span class="code">getDynamicData()</span>, <span class="code">getAllData()</span>, also via <span class="code">get()</span> and <span class="code">observe()</span>). Version 6 did not crash but returned an empty process list. Applications running alone in a container and systems with procps <span class="code">ps</span> are not affected.
+                  </p>
+
+                  <h4>Patch</h4>
+                  <p>Problem was fixed by ignoring lines that are not a complete process entry. In version 5 parser errors in <span class="code">processes()</span> can no longer end the process. If you are using version 5, please upgrade to version >= 5.33.41.</p>
+                  <hr />
+                  <br />
                   <h2>Command Search Path Hijacking via Project Files (Current Working Directory)</h2>
                   <p>
                     <span class="bold">Affected versions:</span> &lt; 5.33.37, version 6 &lt; 6.1.1 (Linux, macOS, BSD)<br />

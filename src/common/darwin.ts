@@ -291,7 +291,7 @@ export const parseUsersDarwin = (data: string): UserData[] => {
   lines.forEach((line) => {
     if (line === '---') {
       is_whopart = false;
-    } else {
+    } else if (line.trim()) {
       const l = line.replace(/ +/g, ' ').split(' ');
 
       // who part
@@ -314,7 +314,7 @@ export const parseUsersDarwin = (data: string): UserData[] => {
         result_w.command = l.slice(5, 1000).join(' ').replace(/^-/, '');
         // find corresponding 'who' line
         who_line = result_who.filter((obj) => {
-          return obj.user.substring(0, 10) === result_w.user.substring(0, 10) && (obj.tty.substring(3, 1000) === result_w.tty || obj.tty === result_w.tty);
+          return obj.user.substring(0, 10) === result_w.user.substring(0, 10) && (obj.tty?.substring(3, 1000) === result_w.tty || obj.tty === result_w.tty);
         });
         if (who_line.length === 1) {
           result.push({

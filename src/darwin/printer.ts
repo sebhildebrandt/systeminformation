@@ -23,7 +23,7 @@ const parsePrinterObject = (printerObject: any, id: number): PrinterData => {
 const parsePrinter = (data: string) => {
   const result: PrinterData[] = [];
   const outObj = plistParser(data);
-  if (outObj.length) {
+  if (outObj?.length) {
     for (let i = 0; i < outObj.length; i++) {
       const printer = parsePrinterObject(outObj[i], i);
       if (printer.status !== 'no_info_found') {

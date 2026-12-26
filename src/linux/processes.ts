@@ -219,7 +219,13 @@ const parseProcesses = async (lines: string[]) => {
   }
   return result;
 };
-const parseProcesses2 = (lines: string[]) => {
+// BusyBox ps shortens large values: 1640 (KB), 333m, 1.0g
+const parseMemKB = (value: string) => {
+  const factor: Record<string, number> = { m: 1024, g: 1024 ** 2, t: 1024 ** 3 };
+  return Math.round((parseFloat(value) || 0) * (factor[value.slice(-1)] || 1));
+};
+
+export const parseProcesses2 = (lines: string[]) => {
   function formatDateTime(time: Date) {
     const month = `0${(time.getMonth() + 1).toString()}`.slice(-2);
     const year = time.getFullYear().toString();
@@ -251,8 +257,12 @@ const parseProcesses2 = (lines: string[]) => {
     if (line.trim() !== '') {
       line = line.trim().replace(/ +/g, ' ').replace(/,+/g, '.');
       const parts = line.split(' ');
+      // a line break in a process name (comm, max. 15 bytes) starts a line that is not a process of its own
+      if (parts.length < 9 || !/^\d+$/.test(parts[0])) {
+        return;
+      }
       const command = parts.slice(9).join(' ');
-      const pmem = parseFloat(((1.0 * toInt(parts[3]) * 1024) / totalmem()).toFixed(1));
+      const pmem = parseFloat(((parseMemKB(parts[3]) * 1024 * 100) / totalmem()).toFixed(1));
       const started = parseElapsed(parts[5]);
 
       result.push({
@@ -264,24 +274,24 @@ const parseProcesses2 = (lines: string[]) => {
         cpus: 0,
         mem: pmem,
         priority: 0,
-        memVsz: toInt(parts[2]),
-        memRss: toInt(parts[3]),
+        memVsz: parseMemKB(parts[2]),
+        memRss: parseMemKB(parts[3]),
         nice: toInt(parts[4]),
         started: started,
         state:
-          parts[6] === 'R'
+          parts[6][0] === 'R'
             ? 'running'
-            : parts[6] === 'S'
+            : parts[6][0] === 'S'
               ? 'sleeping'
-              : parts[6] === 'T'
+              : parts[6][0] === 'T'
                 ? 'stopped'
-                : parts[6] === 'W'
+                : parts[6][0] === 'W'
                   ? 'paging'
-                  : parts[6] === 'X'
+                  : parts[6][0] === 'X'
                     ? 'dead'
-                    : parts[6] === 'Z'
+                    : parts[6][0] === 'Z'
                       ? 'zombie'
-                      : parts[6] === 'D' || parts[6] === 'U'
+                      : parts[6][0] === 'D' || parts[6][0] === 'U'
                         ? 'blocked'
                         : 'unknown',
         tty: parts[7],

@@ -464,6 +464,29 @@ test('audio status (windows): same values as version 5', () => {
   assert.deepStrictEqual([1, 2, '3', 4, 5, undefined].map(audioWindowsStatus), ['other', 'unknown', 'enabled', 'disabled', 'not applicable', '']);
 });
 
+test('processes: line break in a process name (BusyBox ps)', () => {
+  const { parseProcesses2 } = require('../dist/linux/processes.js');
+  const run = (name) =>
+    parseProcesses2(['    1     0 1640  900     0  2d04   S    ?      root     init', ...`  181     7 1640  900     0  0:02   S    ?      node     ${name}`.split('\n'), '  190     7 1640  900     0  0:00   R    ?      node     ps', '']).map((p) => [p.pid, p.command]);
+  assert.deepStrictEqual(run('worker'), [[1, 'init'], [181, 'worker'], [190, 'ps']]);
+  assert.deepStrictEqual(run('a\nb'), [[1, 'init'], [181, 'a'], [190, 'ps']]);
+  assert.deepStrictEqual(run('x\n1 0 1 1 0 9 R'), [[1, 'init'], [181, 'x'], [190, 'ps']]);
+  assert.deepStrictEqual(run(''), [[1, 'init'], [181, ''], [190, 'ps']]);
+});
+
+test('processes: short memory values and state with flags (BusyBox ps)', () => {
+  const { parseProcesses2 } = require('../dist/linux/processes.js');
+  const [big, nice] = parseProcesses2(['    9     1 1.0g 333m     0  0:03   S    ?      root     big', '    8     1 1688  712     5  0:03   SN   ?      root     sleep']);
+  assert.deepStrictEqual([big.memVsz, big.memRss, big.state], [1048576, 340992, 'sleeping']);
+  assert.strictEqual(big.mem, parseFloat(((340992 * 1024 * 100) / require('node:os').totalmem()).toFixed(1)));
+  assert.deepStrictEqual([nice.memVsz, nice.memRss, nice.state, nice.nice], [1688, 712, 'sleeping', 5]);
+});
+
+test('users: empty line in who output (macOS, bsd)', () => {
+  const { parseUsersDarwin } = require('../dist/common/darwin.js');
+  assert.deepStrictEqual(parseUsersDarwin('\n---\n'), []);
+});
+
 test('memLayout type: null if unknown', () => {
   const { memType } = require('../dist/common/mappings.js');
   assert.deepStrictEqual(['DDR5', 'Unknown', '', undefined].map((v) => memType(v)), ['DDR5', null, null, null]);

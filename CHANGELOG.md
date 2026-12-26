@@ -174,6 +174,7 @@ For major (breaking) changes - **version 6, 5, 4, 3 and 2** - see end of page.
 
 | Version | Date       | Comment                                                                                             |
 | ------- | ---------- | --------------------------------------------------------------------------------------------------- |
+| 6.4.1      | 2026-12-26 | `processes()` fixed parsing of process names with line breaks, memory values and `state` (linux, BusyBox), `users()`, `printer()` fixed handling of unexpected output (macOS, BSD) |
 | 6.4.0      | 2026-12-25 | `disksIO()` added `disks` - IOs, bytes and busy time per disk (linux, macOS, windows), fixed negative values after a disk was removed, NVMe multipath disks no longer counted twice (linux) |
 | 6.3.2      | 2026-12-24 | `audio()` fixed `status` values, same as in version 5 (windows), `blockDevices()` fixed `physical` value `CD/DVD` (macOS), `diskLayout()` fixed `smartStatus` and `interfaceType` (macOS), `wifiInterfaces()`, `wifiConnections()` added missing `iface`, `networkStats()` `operstate` is `unknown` for missing interfaces as in version 5, `memLayout()` and `serialPorts()` `type` is `null` if unknown, `osInfo()` stricter type for `platform`, docs: `platform` is `windows` on Windows, `wifiConnections()` `security` is a string |
 | 6.3.1      | 2026-12-23 | `networkInterfaces()` DHCP detection without shell (macOS) |
