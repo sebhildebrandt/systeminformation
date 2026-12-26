@@ -81,6 +81,19 @@ function runOne(name) {
   });
 }
 
+// runs processes() as on Linux with BusyBox ps, in a child process as platform is fixed at module load
+function busyBoxProcesses(name) {
+  const row = (pid, comm) => `  ${pid}     0 1.0g 333m     5  0:02   SN   ?      node     ${comm}\n`;
+  const ps = `PID   PPID  VSZ  RSS  NI    ELAPSED STAT TT     USER     COMMAND\n${row(1, 'init')}${row(181, name)}${row(190, 'ps')}`;
+  const script = `
+    Object.defineProperty(process, 'platform', { value: 'linux' });
+    require('child_process').exec = (cmd, opts, cb) => setImmediate(() => (cmd.indexOf('-axo') >= 0 ? cb(new Error('bad -o argument'), '', '') : cb(null, ${JSON.stringify(ps)}, '')));
+    require(${JSON.stringify(require.resolve('../lib/processes'))}).processes().then((data) => console.log(data.list.map((p) => p.pid).concat(data.sleeping, data.list[0].memVsz, data.list[0].memRss).join()));`;
+  return new Promise((resolve) => {
+    require('child_process').execFile(process.execPath, ['-e', script], (error, stdout, stderr) => resolve(error ? stderr : stdout.trim()));
+  });
+}
+
 // regression checks for the fixed bugs (input -> must not crash/hang)
 async function regressions() {
   const checks = [];
@@ -118,6 +131,14 @@ async function regressions() {
       detail: r.hang ? 'HANG' : r.e ? r.e.message : ''
     }))
   );
+  // a line break in a process name (BusyBox ps) must not crash the process or add a row, short memory values and state 'SN'
+  for (const name of ['a\nb', 'x\n1 0 1 1 0 9 R']) {
+    checks.push(busyBoxProcesses(name).then((out) => ({
+      name: `processes() with process name ${JSON.stringify(name)}`,
+      ok: out === '1,181,190,3,1048576,340992',
+      detail: out
+    })));
+  }
   return Promise.all(checks);
 }
 

@@ -91,6 +91,7 @@ For major (breaking) changes - **version 4, 3 and 2** - see end of page.
 
 | Version | Date       | Comment                                                                                             |
 | ------- | ---------- | --------------------------------------------------------------------------------------------------- |
+| 5.33.41 | 2026-12-26 | `processes()` fixed parsing of process names with line breaks, memory values and `state` (linux, BusyBox), `users()` fixed handling of unexpected output (macOS, BSD) |
 | 5.33.40 | 2026-12-23 | `networkInterfaces()` fixed `dhcp` always `false` (macOS) |
 | 5.33.39 | 2026-12-22 | `dockerContainerStats()` fixed cpuPercent (windows), `dockerAll()` no stats and processes queries for stopped containers |
 | 5.33.38 | 2026-12-21 | code hardening, many small fixes of edge cases, concurrent calls and parsing (all platforms, BSD) |
