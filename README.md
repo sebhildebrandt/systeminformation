@@ -68,8 +68,9 @@ in a browser.
 
 ### Extended Windows support
 
-`disksIO()`, `fsStats()`, `fsOpenFiles()` and `thunderbolt()` are now also
-available on Windows (none of them was available there in version 5).
+`disksIO()`, `fsStats()` and `fsOpenFiles()` are now also available on Windows.
+`audio()`, `processes()`, `displays()`, `cpuCurrentLoad()` and others return more
+values there - see [Version 6 changes][changes-url].
 
 ### Modular imports
 
@@ -437,7 +438,7 @@ On Linux, `si.gpu()` also covers the integrated GPU of NVIDIA Tegra / Jetson boa
 |                   | platform         | X     | X   | X   | X   | X   | 'linux', 'darwin', 'windows', ...                                                                                                                  |
 |                   | distro           | X     | X   | X   | X   | X   |                                                                                                                                                    |
 |                   | release          | X     | X   | X   | X   | X   |                                                                                                                                                    |
-|                   | codename         | X     |     | X   |     |     |                                                                                                                                                    |
+|                   | codename         | X     |     | X   | X   |     |                                                                                                                                                    |
 |                   | kernel           | X     | X   | X   | X   | X   | kernel release - same as os.release()                                                                                                              |
 |                   | arch             | X     | X   | X   | X   | X   | same as os.arch()                                                                                                                                  |
 |                   | hostname         | X     | X   | X   | X   | X   | same as os.hostname()                                                                                                                              |
@@ -587,7 +588,7 @@ On Linux, `si.gpu()` also covers the integrated GPU of NVIDIA Tegra / Jetson boa
 |                            | [0].serialNum         | X     |     | X   | X   |     | serial number                                                                                                       |
 |                            | [0].interfaceType     | X     |     |     | X   |     | SATA, PCIe, ...                                                                                                     |
 |                            | [0].smartStatus       | X     |     | X   | X   |     | S.M.A.R.T Status (see Known Issues)                                                                                 |
-|                            | [0].temperature       | X     |     |     |     |     | S.M.A.R.T temperature                                                                                               |
+|                            | [0].temperature       | X     |     |     | X   |     | S.M.A.R.T temperature                                                                                               |
 |                            | [0].smartData         | X     |     |     | X   |     | full S.M.A.R.T data from smartctl<br>requires at least smartmontools 7.0                                            |
 | si.blockDevices()          | [{...}]               | X     |     | X   | X   |     | returns array of disks, partitions,<br>raids, pools and roms                                                        |
 |                            | [0].name              | X     |     | X   | X   |     | name                                                                                                                |
