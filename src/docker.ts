@@ -1,7 +1,17 @@
 import { cloneObj, joinList, nextTick } from './common';
 import { WINDOWS } from './common/const';
 import { isPrototypePolluted, sanitizeContainerID, sanitizeImageID } from './common/security';
-import type { DockerContainerData, DockerContainerProcessData, DockerContainerStatsData, DockerImageData, DockerInfoData, DockerVolumeData } from './common/types';
+import type {
+  DockerContainerData,
+  DockerContainerProcessData,
+  DockerContainerStatsData,
+  DockerImageData,
+  DockerInfoData,
+  DockerPortData,
+  DockerStackData,
+  DockerUpdateData,
+  DockerVolumeData
+} from './common/types';
 import { DockerSocket } from './docker-socket';
 
 let _docker_socket: DockerSocket;
@@ -147,6 +157,8 @@ const dockerImagesInspect = async (imageID: string, payload: any): Promise<Docke
   }
 };
 
+const getContainerName = (element: any): string => String(element.Names?.[0] || '').replace(/^\/|\/$/g, '');
+
 export const dockerContainers = async (all = false): Promise<DockerContainerData[]> => {
   const result: DockerContainerData[] = [];
   await nextTick();
@@ -161,9 +173,7 @@ export const dockerContainers = async (all = false): Promise<DockerContainerData
     docker_containers = data;
     if (docker_containers && Object.prototype.toString.call(docker_containers) === '[object Array]' && docker_containers.length > 0) {
       docker_containers.forEach((element) => {
-        if (element.Names && Object.prototype.toString.call(element.Names) === '[object Array]' && element.Names.length > 0) {
-          element.Name = element.Names[0].replace(/^\/|\/$/g, '');
-        }
+        element.Name = getContainerName(element);
         if (element.Id && typeof element.Id === 'string') {
           workload.push(dockerContainerInspect(element.Id.trim(), element));
         }
@@ -219,7 +229,7 @@ const dockerContainerInspect = async (containerId: string, payload: any) => {
         platform: data.Platform || '',
         driver: data.Driver || '',
         labels: data.Config?.Labels ? data.Config.Labels : {},
-        ports: payload.Ports,
+        ports: payload.Ports || [],
         mounts: payload.Mounts
       };
     } catch {
@@ -321,10 +331,9 @@ const docker_calcBlockIO = (blkio_stats: any) => {
   return result;
 };
 
-export const dockerContainerStats = async (containerIds: string | string[] = '*') => {
+// comma separated string or array of ids, '*' = all running containers
+const getContainerIds = async (containerIds: string | string[]) => {
   let containerArray: string[] = [];
-  await nextTick();
-
   containerIds = joinList(containerIds);
   if (typeof containerIds !== 'string') {
     return [];
@@ -337,7 +346,6 @@ export const dockerContainerStats = async (containerIds: string | string[] = '*'
   }
   containerArray = containerIdsSanitized
     .trim()
-    .toLowerCase()
     .replace(/,+/g, '|')
     .split('|')
     .filter((item) => item.trim());
@@ -356,6 +364,12 @@ export const dockerContainerStats = async (containerIds: string | string[] = '*'
       }
     }
   }
+  return containerArray;
+};
+
+export const dockerContainerStats = async (containerIds: string | string[] = '*') => {
+  await nextTick();
+  const containerArray = await getContainerIds(containerIds);
   const result: DockerContainerStatsData[] = [];
   // console.log(containerArray);
   const workload = [];
@@ -532,6 +546,124 @@ export const dockerVolumes = async () => {
   } catch {
     return result;
   }
+};
+
+// --------------------------
+// docker compose projects
+
+export const dockerStacks = async (): Promise<DockerStackData[]> => {
+  await nextTick();
+  if (!_docker_socket) {
+    _docker_socket = new DockerSocket();
+  }
+  const list: any = await _docker_socket.listContainers(true);
+  const stacks = new Map<string, DockerStackData>();
+  for (const element of Array.isArray(list) ? list : []) {
+    const labels = element?.Labels || {};
+    const name = labels['com.docker.compose.project'];
+    if (!name) {
+      continue;
+    }
+    const stack: DockerStackData = stacks.get(name) || { name, workingDir: '', configFiles: [], services: [], containers: [], containersRunning: 0, containersTotal: 0 };
+    stacks.set(name, stack);
+    const service = labels['com.docker.compose.service'] || '';
+    const configFiles = (labels['com.docker.compose.project.config_files'] || '').split(',');
+    stack.workingDir = stack.workingDir || labels['com.docker.compose.project.working_dir'] || '';
+    stack.configFiles = [...new Set([...stack.configFiles, ...configFiles])].filter(Boolean);
+    stack.services = [...new Set([...stack.services, service])].filter(Boolean).sort();
+    stack.containers.push({ id: element.Id, name: getContainerName(element), service, state: element.State });
+    stack.containersRunning += element.State === 'running' ? 1 : 0;
+    stack.containersTotal++;
+  }
+  return [...stacks.values()].sort((a, b) => a.name.localeCompare(b.name));
+};
+
+// --------------------------
+// published ports (all = true: also ports configured for stopped containers)
+
+export const dockerPorts = async (all = false): Promise<DockerPortData[]> => {
+  await nextTick();
+  if (!_docker_socket) {
+    _docker_socket = new DockerSocket();
+  }
+  const includeStopped = String(all).trim() === 'true';
+  const list: any = await _docker_socket.listContainers(includeStopped);
+  const ports = await Promise.all(
+    (Array.isArray(list) ? list : []).map(async (element: any): Promise<DockerPortData[]> => {
+      const container = { containerId: element.Id, containerName: getContainerName(element), state: element.State };
+      if (element.State === 'running' || element.State === 'paused') {
+        // docker lists a port published on all addresses twice: 0.0.0.0 and ::
+        const key = (item: any) => `${item.PublicPort}/${item.Type}/${item.PrivatePort}`;
+        const published = (element.Ports || []).filter((item: any) => item.PublicPort);
+        const allIPv4 = new Set(published.filter((item: any) => item.IP === '0.0.0.0').map(key));
+        return published
+          .filter((item: any) => item.IP !== '::' || !allIPv4.has(key(item)))
+          .map((item: any) => ({ ip: item.IP || '', port: item.PublicPort, protocol: item.Type, containerPort: item.PrivatePort, ...container }));
+      }
+      // the container list has no ports of stopped containers
+      const data: any = includeStopped ? await _docker_socket.getInspect(sanitizeContainerID(element.Id)) : null;
+      return Object.entries<any>(data?.HostConfig?.PortBindings || {}).flatMap(([key, bindings]) => {
+        const [containerPort, protocol] = key.split('/');
+        return (bindings || [])
+          .filter((item: any) => +item.HostPort > 0)
+          .map((item: any) => ({ ip: item.HostIp || '0.0.0.0', port: +item.HostPort, protocol, containerPort: +containerPort, ...container }));
+      });
+    })
+  );
+  return ports.flat().sort((a, b) => a.port - b.port || a.protocol.localeCompare(b.protocol) || a.ip.localeCompare(b.ip));
+};
+
+// --------------------------
+// newer image for the used tag (contacts the image registries)
+
+export const dockerUpdates = async (containerIds: string | string[] = '*'): Promise<DockerUpdateData[]> => {
+  await nextTick();
+  const ids = await getContainerIds(containerIds);
+  if (!_docker_socket) {
+    _docker_socket = new DockerSocket();
+  }
+  // image name from inspect: the container list only shows the image id once the tag was moved by a new pull
+  const inspected: any[] = await Promise.all(ids.map((id) => _docker_socket.getInspect(id.trim())));
+  const containers = inspected.filter((data) => data?.Id && data.Config);
+
+  const digests = new Map<string, string[]>();
+  await Promise.all(
+    [...new Set(containers.map((data) => data.Image))].map(async (imageId) => {
+      const data: any = await _docker_socket.inspectImage(sanitizeImageID(imageId) || undefined);
+      digests.set(
+        imageId,
+        (data?.RepoDigests || []).map((item: string) => item.split('@')[1])
+      );
+    })
+  );
+
+  // no registry request for images without digest, pinned digests and image ids
+  const latest = new Map<string, string>();
+  const images = [...new Set(containers.filter((data) => digests.get(data.Image)?.length).map((data) => data.Config.Image))].filter(
+    (image) => image && !image.includes('@') && !image.startsWith('sha256:') && sanitizeImageID(image) === image
+  );
+  for (let i = 0; i < images.length; i += 5) {
+    await Promise.all(
+      images.slice(i, i + 5).map(async (image) => {
+        const data: any = await _docker_socket.getDistribution(image);
+        latest.set(image, data?.Descriptor?.digest || '');
+      })
+    );
+  }
+
+  return containers.map((data) => {
+    const current = digests.get(data.Image) || [];
+    const latestDigest = latest.get(data.Config.Image) || '';
+    const upToDate = current.includes(latestDigest);
+    return {
+      id: data.Id,
+      name: String(data.Name || '').replace(/^\//, ''),
+      image: data.Config.Image || '',
+      currentDigest: upToDate ? latestDigest : current[0] || '',
+      latestDigest,
+      updateAvailable: latestDigest ? !upToDate : null
+    };
+  });
 };
 
 export const dockerAll = async () => {

@@ -85,6 +85,11 @@ export class DockerSocket {
     return this.get(`http:/containers/${id}/top`, { ps_args: '-opid,ppid,pgid,vsz,time,etime,nice,ruser,user,rgroup,group,stat,rss,args' });
   }
 
+  // the docker engine contacts the registry of the image
+  getDistribution(image: string) {
+    return this.get(`http:/distribution/${image}/json`);
+  }
+
   listVolumes() {
     return this.get('http:/volumes');
   }

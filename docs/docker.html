@@ -40,6 +40,9 @@
         <pre><code class="language-js">import si from 'systeminformation';</code></pre>
         <h2>Container, Stats, Processes</h2>
         <p>All functions in this section return a promise.</p>
+        <p>
+          By default the standard docker socket is used. Set the environment variable <code>DOCKER_SOCKET</code> before starting your application to use a different socket path.
+        </p>
 
         <section class="fn" id="dockerInfo">
           <h3><code>si.dockerInfo()</code></h3>
@@ -925,7 +928,7 @@ console.log(data);</code></pre>
                   <td class="os-cell" data-os="M">X</td>
                   <td class="os-cell" data-os="W">X</td>
                   <td class="os-cell" data-os="S">X</td>
-                  <td>array of ports</td>
+                  <td>array of ports: <code>IP</code>, <code>PrivatePort</code>, <code>PublicPort</code>, <code>Type</code></td>
                 </tr>
                 <tr>
                   <td>[0].mounts</td>
@@ -1463,6 +1466,350 @@ console.log(data);</code></pre>
     options: null,
     scope: 'local',
     created: 1750936010
+  }
+]</pre>
+            </div>
+          </details>
+        </section>
+
+        <section class="fn" id="dockerStacks">
+          <h3><code>si.dockerStacks()</code> <span class="badge badge-new">New in v6</span></h3>
+          <p class="fn-desc">returns array of docker compose projects with their services and containers (running and stopped)</p>
+          <div class="fn-meta">
+            <span class="fn-returns">Returns <code>Promise&lt;object[]&gt;</code></span>
+            <ul class="os-list" aria-label="Supported platforms">
+              <li>Linux</li>
+              <li>BSD</li>
+              <li>macOS</li>
+              <li>Windows</li>
+              <li>SunOS</li>
+            </ul>
+          </div>
+          <div class="table-wrap">
+            <table class="fields">
+              <thead>
+                <tr>
+                  <th scope="col">Field</th>
+                  <th scope="col" class="os-cell"><abbr title="Linux">L</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="BSD">B</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="macOS">M</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="Windows">W</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="SunOS">S</abbr></th>
+                  <th scope="col">Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>[0].name</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S">X</td>
+                  <td>compose project name</td>
+                </tr>
+                <tr>
+                  <td>[0].workingDir</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S">X</td>
+                  <td>project directory on the host that started the stack ('' if unknown)</td>
+                </tr>
+                <tr>
+                  <td>[0].configFiles</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S">X</td>
+                  <td>array of compose files</td>
+                </tr>
+                <tr>
+                  <td>[0].services</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S">X</td>
+                  <td>array of service names (only services with a container)</td>
+                </tr>
+                <tr>
+                  <td>[0].containers</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S">X</td>
+                  <td>array of containers: <code>id</code>, <code>name</code>, <code>service</code>, <code>state</code></td>
+                </tr>
+                <tr>
+                  <td>[0].containersRunning</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S">X</td>
+                  <td>number of running containers</td>
+                </tr>
+                <tr>
+                  <td>[0].containersTotal</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S">X</td>
+                  <td>number of all containers</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Uses the labels that docker compose sets. A project without containers (e.g. after <code>docker compose down</code>) and Swarm stacks are not listed.</p>
+          <details class="example">
+            <summary>Example</summary>
+            <div class="example-body">
+              <pre><code class="language-js">import si from 'systeminformation';
+const data = await si.dockerStacks();
+console.log(data);</code></pre>
+              <pre class="output">
+[
+  {
+    name: 'shop',
+    workingDir: '/srv/shop',
+    configFiles: [ '/srv/shop/compose.yaml' ],
+    services: [ 'db', 'web' ],
+    containers: [
+      { id: '8b9ee343f5...', name: 'shop-web-1', service: 'web', state: 'running' },
+      { id: '1c4fd0a27b...', name: 'shop-db-1', service: 'db', state: 'exited' }
+    ],
+    containersRunning: 1,
+    containersTotal: 2
+  }
+]</pre>
+            </div>
+          </details>
+        </section>
+
+        <section class="fn" id="dockerPorts">
+          <h3><code>si.dockerPorts(all)</code> <span class="badge badge-new">New in v6</span></h3>
+          <p class="fn-desc">returns array of host ports published by docker containers, sorted by port. all = false (default): running containers only, all = true: also ports configured for stopped containers</p>
+          <div class="fn-meta">
+            <span class="fn-returns">Returns <code>Promise&lt;object[]&gt;</code></span>
+            <ul class="os-list" aria-label="Supported platforms">
+              <li>Linux</li>
+              <li>BSD</li>
+              <li>macOS</li>
+              <li>Windows</li>
+              <li>SunOS</li>
+            </ul>
+          </div>
+          <div class="table-wrap">
+            <table class="fields">
+              <thead>
+                <tr>
+                  <th scope="col">Field</th>
+                  <th scope="col" class="os-cell"><abbr title="Linux">L</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="BSD">B</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="macOS">M</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="Windows">W</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="SunOS">S</abbr></th>
+                  <th scope="col">Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>[0].ip</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S">X</td>
+                  <td>host IP the port is bound to (0.0.0.0 = all addresses)</td>
+                </tr>
+                <tr>
+                  <td>[0].port</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S">X</td>
+                  <td>port on the host</td>
+                </tr>
+                <tr>
+                  <td>[0].protocol</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S">X</td>
+                  <td>tcp, udp, sctp</td>
+                </tr>
+                <tr>
+                  <td>[0].containerPort</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S">X</td>
+                  <td>port inside the container</td>
+                </tr>
+                <tr>
+                  <td>[0].containerId</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S">X</td>
+                  <td>container ID</td>
+                </tr>
+                <tr>
+                  <td>[0].containerName</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S">X</td>
+                  <td>container name</td>
+                </tr>
+                <tr>
+                  <td>[0].state</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S">X</td>
+                  <td>state of the container e.g. running, exited</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>With <code>all = true</code> two entries with the same port show containers that cannot run at the same time. A port published on all IPv4 and IPv6 addresses is listed once with <code>0.0.0.0</code>.</p>
+          <p>Not listed: ports that are not published, containers with host network and random host ports of stopped containers. Ports used by other programs are available in <code>networkConnections()</code>.</p>
+          <details class="example">
+            <summary>Example</summary>
+            <div class="example-body">
+              <pre><code class="language-js">import si from 'systeminformation';
+const data = await si.dockerPorts(true);
+console.log(data);</code></pre>
+              <pre class="output">
+[
+  {
+    ip: '0.0.0.0',
+    port: 8080,
+    protocol: 'tcp',
+    containerPort: 80,
+    containerId: '8b9ee343f5...',
+    containerName: 'shop-web-1',
+    state: 'running'
+  }
+]</pre>
+            </div>
+          </details>
+        </section>
+
+        <section class="fn" id="dockerUpdates">
+          <h3><code>si.dockerUpdates(ids)</code> <span class="badge badge-new">New in v6</span></h3>
+          <p class="fn-desc">checks for docker containers if a newer image is available for the used tag. ids: container ID, comma separated list or array, '*' (default) = all running containers</p>
+          <div class="fn-meta">
+            <span class="fn-returns">Returns <code>Promise&lt;object[]&gt;</code></span>
+            <ul class="os-list" aria-label="Supported platforms">
+              <li>Linux</li>
+              <li>BSD</li>
+              <li>macOS</li>
+              <li>Windows</li>
+              <li>SunOS</li>
+            </ul>
+          </div>
+          <div class="table-wrap">
+            <table class="fields">
+              <thead>
+                <tr>
+                  <th scope="col">Field</th>
+                  <th scope="col" class="os-cell"><abbr title="Linux">L</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="BSD">B</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="macOS">M</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="Windows">W</abbr></th>
+                  <th scope="col" class="os-cell"><abbr title="SunOS">S</abbr></th>
+                  <th scope="col">Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>[0].id</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S">X</td>
+                  <td>container ID</td>
+                </tr>
+                <tr>
+                  <td>[0].name</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S">X</td>
+                  <td>container name</td>
+                </tr>
+                <tr>
+                  <td>[0].image</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S">X</td>
+                  <td>image name the container was started with</td>
+                </tr>
+                <tr>
+                  <td>[0].currentDigest</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S">X</td>
+                  <td>digest of the image in use ('' if unknown)</td>
+                </tr>
+                <tr>
+                  <td>[0].latestDigest</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S">X</td>
+                  <td>digest of this tag in the registry ('' if not checked)</td>
+                </tr>
+                <tr>
+                  <td>[0].updateAvailable</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S">X</td>
+                  <td>true if the registry has a newer image, null if it could not be checked</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Only detects a changed image behind the <strong>same tag</strong> (e.g. <code>nginx:latest</code>), not a newer version tag. Nothing is downloaded.</p>
+          <p><code>updateAvailable</code> is <code>null</code> for images pinned by digest, local builds, private registries (no credentials are used) and without network connection.</p>
+          <p>The docker engine sends the image names, possibly also those of local builds, to their registry (Docker Hub by default). These requests can count towards the Docker Hub rate limit: call this function a few times per day, not in a polling loop. It is not part of <code>dockerAll()</code> or <code>getAllData()</code>.</p>
+          <details class="example">
+            <summary>Example</summary>
+            <div class="example-body">
+              <pre><code class="language-js">import si from 'systeminformation';
+const data = await si.dockerUpdates('*');
+console.log(data);</code></pre>
+              <pre class="output">
+[
+  {
+    id: '8b9ee343f5...',
+    name: 'shop-web-1',
+    image: 'nginx:latest',
+    currentDigest: 'sha256:0a399eb1...',
+    latestDigest: 'sha256:5b0da975...',
+    updateAvailable: true
   }
 ]</pre>
             </div>

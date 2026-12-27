@@ -148,13 +148,21 @@ export type DockerContainerData = {
   createdAt: string;
   startedAt: string;
   finishedAt: string;
+  status: string;
   state: string;
   restartCount: number;
   platform: string;
   driver: string;
   labels: { [key: string]: string };
-  ports: number[];
+  ports: DockerContainerPortData[];
   mounts: DockerContainerMountData[];
+};
+
+export type DockerContainerPortData = {
+  IP?: string;
+  PrivatePort: number;
+  PublicPort?: number;
+  Type: string;
 };
 
 export type DockerContainerMountData = {
@@ -213,6 +221,42 @@ export type DockerVolumeData = {
   options: any;
   scope: string;
   created: number;
+};
+
+export type DockerStackData = {
+  name: string;
+  workingDir: string;
+  configFiles: string[];
+  services: string[];
+  containers: DockerStackContainerData[];
+  containersRunning: number;
+  containersTotal: number;
+};
+
+export type DockerStackContainerData = {
+  id: string;
+  name: string;
+  service: string;
+  state: string;
+};
+
+export type DockerPortData = {
+  ip: string;
+  port: number;
+  protocol: string;
+  containerPort: number;
+  containerId: string;
+  containerName: string;
+  state: string;
+};
+
+export type DockerUpdateData = {
+  id: string;
+  name: string;
+  image: string;
+  currentDigest: string;
+  latestDigest: string;
+  updateAvailable: boolean | null;
 };
 
 export type PrinterData = {

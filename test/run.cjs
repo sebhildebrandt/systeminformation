@@ -70,6 +70,9 @@ function run(si, f) {
       else if (f === '9') { si.dockerContainerStats('*').then(data => { resolve({ data, title: 'Docker Cont Stats' }); }); }
       else if (f === '0') { si.dockerContainerProcesses('*').then(data => { resolve({ data, title: 'Docker Cont Processes' }); }); }
       else if (f === '+') { si.dockerVolumes().then(data => { resolve({ data, title: 'Docker Volumes' }); }); }
+      else if (f === '=') { si.dockerStacks().then(data => { resolve({ data, title: 'Docker Stacks' }); }); }
+      else if (f === ':') { si.dockerPorts(true).then(data => { resolve({ data, title: 'Docker Ports' }); }); }
+      else if (f === ';') { si.dockerUpdates().then(data => { resolve({ data, title: 'Docker Updates' }); }); }
       else if (f === ',') { si.getStaticData().then(data => { resolve({ data, title: 'All Static Data' }); }); }
       else if (f === '.') { si.getDynamicData('apache2, postgres, wsearch').then(data => { resolve({ data, title: 'All Dynamic Data' }); }); }
       else if (f === '/') { si.getAllData('apache2, postgres, wsearch').then(data => { resolve({ data, title: 'All Data' }); }); }

@@ -439,6 +439,71 @@ test('inetChecksite: only http(s), no network for other schemes', async () => {
   }
 });
 
+test('docker stacks, ports, updates', async () => {
+  const { DockerSocket } = require('../dist/docker-socket.js');
+  const { dockerStacks, dockerPorts, dockerUpdates, dockerContainers } = require('../dist/docker.js');
+  const compose = (project, service, files) => ({
+    'com.docker.compose.project': project,
+    'com.docker.compose.service': service,
+    'com.docker.compose.project.working_dir': `/srv/${project}`,
+    'com.docker.compose.project.config_files': files
+  });
+  const list = [
+    { Id: 'a1', Names: ['/web'], State: 'running', Labels: compose('shop', 'web', '/srv/a.yml,/srv/b.yml'), Ports: [{ IP: '0.0.0.0', PrivatePort: 80, PublicPort: 8080, Type: 'tcp' }, { IP: '::', PrivatePort: 80, PublicPort: 8080, Type: 'tcp' }, { IP: '::', PrivatePort: 81, PublicPort: 8081, Type: 'tcp' }, { PrivatePort: 443, Type: 'tcp' }] },
+    { Id: 'a2', Names: ['/db'], State: 'exited', Labels: compose('shop', 'db', '/srv/a.yml'), Ports: [] },
+    { Id: 'a3', Names: ['/dns'], State: 'running', Labels: compose('__proto__', 'dns', ''), Ports: [{ IP: '127.0.0.1', PrivatePort: 53, PublicPort: 53, Type: 'udp' }] },
+    { Id: 'a4', Names: ['/plain'], State: 'running', Labels: null, Ports: null }
+  ];
+  const inspect = {
+    a1: { Id: 'a1', Name: '/web', Image: 'sha256:old', Config: { Image: 'nginx:1' } },
+    a2: { Id: 'a2', Name: '/db', Image: 'sha256:cur', Config: { Image: 'postgres:16' }, HostConfig: { PortBindings: { '5432/tcp': [{ HostIp: '', HostPort: '8080' }, { HostIp: '', HostPort: '' }], '1/udp': null } } },
+    a3: { Id: 'a3', Name: '/dns', Image: 'sha256:cur', Config: { Image: 'dns@sha256:d2' } },
+    a4: { Id: 'a4', Name: '/plain', Image: 'sha256:local', Config: { Image: 'plain' } },
+    a5: { Id: 'a5', Name: '/priv', Image: 'sha256:cur', Config: { Image: 'private/x:1' } },
+    Web2: { Id: 'a6', Name: '/Web2', Image: 'sha256:cur', Config: { Image: 'nginx:1' } }
+  };
+  const asked = [];
+  const original = {};
+  const mock = {
+    listContainers: async (all) => list.filter((c) => all || c.State === 'running'),
+    getInspect: async (id) => inspect[id] || '',
+    inspectImage: async (id) => ({ RepoDigests: { 'sha256:old': ['nginx@sha256:d1'], 'sha256:cur': ['x@sha256:d0', 'nginx@sha256:d2'] }[id] || [] }),
+    getDistribution: async (image) => {
+      asked.push(image);
+      return image === 'private/x:1' ? '' : { Descriptor: { digest: 'sha256:d2' } };
+    }
+  };
+  for (const key of Object.keys(mock)) {
+    original[key] = DockerSocket.prototype[key];
+    DockerSocket.prototype[key] = mock[key];
+  }
+  try {
+    const stacks = await dockerStacks();
+    assert.deepStrictEqual(stacks.map((s) => [s.name, s.workingDir, s.configFiles, s.services, s.containersRunning, s.containersTotal]), [
+      ['__proto__', '/srv/__proto__', [], ['dns'], 1, 1],
+      ['shop', '/srv/shop', ['/srv/a.yml', '/srv/b.yml'], ['db', 'web'], 1, 2]
+    ]);
+    assert.deepStrictEqual(stacks[1].containers[1], { id: 'a2', name: 'db', service: 'db', state: 'exited' });
+
+    const port = (p) => [p.ip, p.port, p.protocol, p.containerPort, p.containerName, p.state];
+    const running = [['127.0.0.1', 53, 'udp', 53, 'dns', 'running'], ['0.0.0.0', 8080, 'tcp', 80, 'web', 'running'], ['::', 8081, 'tcp', 81, 'web', 'running']];
+    const sorted = (rows) => rows.map(String).sort();
+    assert.deepStrictEqual(sorted((await dockerPorts()).map(port)), sorted(running));
+    const all = (await dockerPorts(true)).map(port);
+    assert.deepStrictEqual(sorted(all), sorted([...running, ['0.0.0.0', 8080, 'tcp', 5432, 'db', 'exited']]));
+    assert.deepStrictEqual(all.map((p) => p[1]), [53, 8080, 8080, 8081]);
+
+    const updates = await dockerUpdates(['a1', 'a2', 'a3', 'a4', 'a5', 'Web2', 'missing']);
+    assert.deepStrictEqual(updates.map((u) => [u.name, u.updateAvailable]), [['web', true], ['db', false], ['dns', null], ['plain', null], ['priv', null], ['Web2', false]]);
+    assert.deepStrictEqual(updates[0], { id: 'a1', name: 'web', image: 'nginx:1', currentDigest: 'sha256:d1', latestDigest: 'sha256:d2', updateAvailable: true });
+    assert.deepStrictEqual(asked.sort(), ['nginx:1', 'postgres:16', 'private/x:1']);
+
+    assert.deepStrictEqual((await dockerContainers()).find((c) => c.name === 'plain').ports, []);
+  } finally {
+    Object.assign(DockerSocket.prototype, original);
+  }
+});
+
 test('docker cpuPercent: read / preread interval and num_procs (windows)', async () => {
   // platform is fixed at module load - run in a child process as win32
   const dist = require('node:path').join(__dirname, '..', 'dist');

@@ -200,7 +200,7 @@ implementations can be tree-shaken away.
 
 - complete rewrite in TypeScript with typed declarations for every function
 - modular imports: load the whole library, a single operating system, or a single function
-- new functions: `camera()`, `keyboard()`, `mouse()`, `thunderbolt()`, `pci()`, `npu()`, `software()`, `npm()`, `fans()`, `serialPorts()`, `networkRoutes()`, `diskSpeed()`, `inetSpeed()`, `platformSecurity()`
+- new functions: `camera()`, `keyboard()`, `mouse()`, `thunderbolt()`, `pci()`, `npu()`, `software()`, `npm()`, `fans()`, `serialPorts()`, `networkRoutes()`, `diskSpeed()`, `inetSpeed()`, `platformSecurity()`, `dockerStacks()`, `dockerPorts()`, `dockerUpdates()`
 - extended Windows support: `disksIO()`, `fsStats()`, `fsOpenFiles()`, `thunderbolt()`
 - `time()` and `version()` are now asynchronous - all functions are async (async/await preferred, promises as alternative)
 - callbacks are no longer supported
@@ -1041,6 +1041,29 @@ On Linux, `si.gpu()` also covers the integrated GPU of NVIDIA Tegra / Jetson boa
 |                                 | [0].options         | X                                   | X   | X   | X   | X   | options                                                                                                              |
 |                                 | [0].scope           | X                                   | X   | X   | X   | X   | scope                                                                                                                |
 |                                 | [0].created         | X                                   | X   | X   | X   | X   | created at                                                                                                           |
+| si.dockerStacks()               | [{...}]             | X                                   | X   | X   | X   | X   | returns array of docker compose projects                                                                             |
+|                                 | [0].name            | X                                   | X   | X   | X   | X   | compose project name                                                                                                 |
+|                                 | [0].workingDir      | X                                   | X   | X   | X   | X   | project directory on the host that started the stack ('' if unknown)                                                 |
+|                                 | [0].configFiles     | X                                   | X   | X   | X   | X   | array of compose files                                                                                               |
+|                                 | [0].services        | X                                   | X   | X   | X   | X   | array of service names (only services with a container)                                                              |
+|                                 | [0].containers      | X                                   | X   | X   | X   | X   | array of containers: `id`, `name`, `service`, `state`                                                                |
+|                                 | [0].containersRunning | X                                   | X   | X   | X   | X   | number of running containers                                                                                         |
+|                                 | [0].containersTotal | X                                   | X   | X   | X   | X   | number of all containers                                                                                             |
+| si.dockerPorts(all)             | [{...}]             | X                                   | X   | X   | X   | X   | returns array of published host ports (all = true: also of stopped containers)                                       |
+|                                 | [0].ip              | X                                   | X   | X   | X   | X   | host IP the port is bound to (0.0.0.0 = all addresses)                                                               |
+|                                 | [0].port            | X                                   | X   | X   | X   | X   | port on the host                                                                                                     |
+|                                 | [0].protocol        | X                                   | X   | X   | X   | X   | tcp, udp, sctp                                                                                                       |
+|                                 | [0].containerPort   | X                                   | X   | X   | X   | X   | port inside the container                                                                                            |
+|                                 | [0].containerId     | X                                   | X   | X   | X   | X   | container ID                                                                                                         |
+|                                 | [0].containerName   | X                                   | X   | X   | X   | X   | container name                                                                                                       |
+|                                 | [0].state           | X                                   | X   | X   | X   | X   | state of the container e.g. running, exited                                                                          |
+| si.dockerUpdates(ids)           | [{...}]             | X                                   | X   | X   | X   | X   | checks if a newer image is available for the used tag<br>(contacts the image registries)                             |
+|                                 | [0].id              | X                                   | X   | X   | X   | X   | container ID                                                                                                         |
+|                                 | [0].name            | X                                   | X   | X   | X   | X   | container name                                                                                                       |
+|                                 | [0].image           | X                                   | X   | X   | X   | X   | image name the container was started with                                                                            |
+|                                 | [0].currentDigest   | X                                   | X   | X   | X   | X   | digest of the image in use ('' if unknown)                                                                           |
+|                                 | [0].latestDigest    | X                                   | X   | X   | X   | X   | digest of this tag in the registry ('' if not checked)                                                               |
+|                                 | [0].updateAvailable | X                                   | X   | X   | X   | X   | true if the registry has a newer image, null if it could not be checked                                              |
 | si.dockerAll()                  | {...}               | X                                   | X   | X   | X   | X   | list of all containers including their stats<br>and processes in one single array<br>(stats 0 if stopped)            |
 
 #### 16. Virtual Box

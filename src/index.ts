@@ -17,7 +17,7 @@ export { diskLayout } from './disk-layout';
 export { diskSpeed } from './disk-speed';
 export { disksIO } from './disks-io';
 export { displays } from './displays';
-export { dockerAll, dockerContainerProcesses, dockerContainerStats, dockerContainers, dockerImages, dockerInfo, dockerVolumes } from './docker';
+export { dockerAll, dockerContainerProcesses, dockerContainerStats, dockerContainers, dockerImages, dockerInfo, dockerPorts, dockerStacks, dockerUpdates, dockerVolumes } from './docker';
 export { fans } from './fans';
 export { fsOpenFiles } from './fs-open-files';
 export { fsSize } from './fs-size';

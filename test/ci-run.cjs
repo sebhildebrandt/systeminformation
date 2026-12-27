@@ -119,6 +119,9 @@ function buildTests(si) {
     dockerContainerStats: () => si.dockerContainerStats(),
     dockerContainerProcesses: () => si.dockerContainerProcesses('*'),
     dockerVolumes: () => si.dockerVolumes(),
+    dockerStacks: () => si.dockerStacks(),
+    dockerPorts: () => si.dockerPorts(true),
+    dockerUpdates: () => si.dockerUpdates(),
     dockerAll: () => si.dockerAll()
   };
 }
