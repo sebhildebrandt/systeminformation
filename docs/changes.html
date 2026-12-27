@@ -55,6 +55,7 @@
           <li><code>npu()</code> detected NPUs / AI accelerators (experimental)</li>
           <li><code>software()</code> installed software / applications</li>
           <li><code>npm()</code> globally installed npm packages</li>
+          <li><code>fans()</code> detected fans with rpm and pwm</li>
           <li><code>gpu()</code> graphics controllers (replaces the controllers part of <code>graphics()</code>)</li>
           <li><code>displays()</code> monitors / displays (replaces the displays part of <code>graphics()</code>)</li>
           <li><code>inetPublicIp()</code> public IPv4 / IPv6 address (#731)</li>
@@ -71,6 +72,9 @@
           <li><code>diskSpeed()</code> disk speed test - sequential write / read throughput in MB/s (temporary test file, default 1 GB, max. 10 s per phase, reads bypass the file cache)</li>
           <li><code>inetSpeed()</code> internet speed test - download / upload throughput in Mbit/s (default server speed.cloudflare.com, own URLs optional)</li>
           <li><code>powerShellStart()</code> / <code>powerShellRelease()</code> start / terminate the pool of persistent PowerShell processes (Windows)</li>
+          <li><code>dockerStacks()</code> docker compose projects with their services and containers</li>
+          <li><code>dockerPorts()</code> host ports published by docker containers</li>
+          <li><code>dockerUpdates()</code> checks if a newer image is available for the used tag</li>
           <li>
             <code>platformSecurity()</code>
             secure boot (incl. 2023 certificates), security chip (TPM / Apple T1, T2, Apple Silicon), DMA protection, OS integrity (SIP, SSV, VBS / HVCI, kernel lockdown), SELinux / AppArmor
