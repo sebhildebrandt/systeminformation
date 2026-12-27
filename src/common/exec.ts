@@ -1,4 +1,4 @@
-import { execFile as execFileFunction, exec as execFunction, spawn } from 'node:child_process';
+import { execFile as execFileFunction, exec as execFunction, execSync as execSyncFunction, spawn } from 'node:child_process';
 import { promisify } from 'node:util';
 import { EXEC_CWD, MAX_BUFFER_SIZE } from './const';
 
@@ -11,6 +11,7 @@ const _execFile = promisify(execFileFunction);
 // cast keeps the promisify overloads (string vs Buffer result) for callers
 export const exec = ((cmd: string, options?: any) => _exec(cmd, withCwd(options))) as typeof _exec;
 export const execFile = ((file: string, args?: any, options?: any) => _execFile(file, args, withCwd(options))) as typeof _execFile;
+export const execSync = ((cmd: string, options?: any) => execSyncFunction(cmd, withCwd(options))) as typeof execSyncFunction;
 
 // share the result of concurrent identical calls (e.g. gpu() and displays() both
 // query the same expensive base command when run in parallel via getStaticData)

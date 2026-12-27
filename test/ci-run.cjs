@@ -112,7 +112,7 @@ function buildTests(si) {
     getStaticData: () => si.getStaticData(),
     getDynamicData: () => si.getDynamicData(),
     getAllData: () => si.getAllData(),
-    // Docker (ohne laufenden Daemon: leeres Ergebnis erwartet, kein Crash)
+    // Docker (without running daemon: empty result expected, no crash)
     dockerInfo: () => si.dockerInfo(),
     dockerImages: () => si.dockerImages(),
     dockerContainers: () => si.dockerContainers(),

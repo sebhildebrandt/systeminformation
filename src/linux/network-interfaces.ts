@@ -80,7 +80,7 @@ const getLinuxConnectionDetails = async (connectionName: string) => {
 
 const getNmcliValue = (stdout: string, property: string) => grep(stdout, property).replace(/\s+/g, ' ').trim().split(' ').slice(1).toString();
 
-// liest interfaces-Datei(en) ohne Shell; source-Direktive kann Glob sein (Debian-Default: /etc/network/interfaces.d/*)
+// reads the interfaces file(s) without a shell; the source directive can be a glob (Debian default: /etc/network/interfaces.d/*)
 const readInterfacesLines = async (file: string): Promise<string[]> => {
   if (file.includes('*') || file.includes('?')) {
     try {

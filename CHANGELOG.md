@@ -174,6 +174,7 @@ For major (breaking) changes - **version 6, 5, 4, 3 and 2** - see end of page.
 
 | Version | Date       | Comment                                                                                             |
 | ------- | ---------- | --------------------------------------------------------------------------------------------------- |
+| 6.5.1      | 2026-12-27 | `uuid()` command for masked MAC addresses now runs with a fixed working directory (linux), fixed missing MAC addresses in containers and on VLANs (linux) |
 | 6.5.0      | 2026-12-26 | `dockerStacks()` added docker compose projects, `dockerPorts()` added published ports, `dockerUpdates()` added check for newer images, `dockerContainerStats()` fixed container names with capital letters, `dockerContainers()` fixed `ports` always an array, fixed types of `ports` and `status` |
 | 6.4.1      | 2026-12-26 | `processes()` fixed parsing of process names with line breaks, memory values and `state` (linux, BusyBox), `users()`, `printer()` fixed handling of unexpected output (macOS, BSD) |
 | 6.4.0      | 2026-12-25 | `disksIO()` added `disks` - IOs, bytes and busy time per disk (linux, macOS, windows), fixed negative values after a disk was removed, NVMe multipath disks no longer counted twice (linux) |

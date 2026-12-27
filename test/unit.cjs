@@ -504,6 +504,46 @@ test('docker stacks, ports, updates', async () => {
   }
 });
 
+test('commands never run from the working directory of the caller (relative PATH entry)', () => {
+  if (process.platform === 'win32') return;
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'si-cwd-'));
+  try {
+    fs.writeFileSync(path.join(dir, 'ip'), '#!/bin/sh\necho called > "$SI_MARKER"\n', { mode: 0o755 });
+    const marker = path.join(dir, 'marker');
+    const script = `
+      Object.defineProperty(process, 'platform', { value: 'linux' });
+      require('node:os').networkInterfaces = () => ({ eth0: [{ mac: '02:00:00:00:00:00', internal: false }] });
+      require(${JSON.stringify(path.join(__dirname, '..', 'dist', 'common', 'host.js'))}).getUniqueMacAddresses();`;
+    require('node:child_process').execFileSync(process.execPath, ['-e', script], { cwd: dir, env: { ...process.env, PATH: `.:${process.env.PATH}`, SI_MARKER: marker } });
+    assert.strictEqual(fs.existsSync(marker), false);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('MAC fallback: interface names of containers and VLANs (eth0@if34), LANG codepage', () => {
+  const dist = require('node:path').join(__dirname, '..', 'dist', 'common');
+  const script = `
+    Object.defineProperty(process, 'platform', { value: 'linux' });
+    require('node:os').networkInterfaces = () => ({ eth0: [{ mac: '02:00:00:00:00:00', internal: false }], eth1: [{ mac: '00:00:00:00:00:00', internal: false }] });
+    require('node:child_process').execSync = () => '11: eth0@if34: <UP> mtu 1500\\n    link/ether aa:bb:cc:00:00:01 brd ff:ff:ff:ff:ff:ff\\n12: eth1: <UP> mtu 1500\\n    link/ether aa:bb:cc:00:00:02 brd ff:ff:ff:ff:ff:ff\\n';
+    console.log(JSON.stringify([require(${JSON.stringify(`${dist}/host.js`)}).getUniqueMacAddresses(), require(${JSON.stringify(`${dist}/codepage.js`)}).getCodepage()]));`;
+  const run = (LANG) => JSON.parse(require('node:child_process').execFileSync(process.execPath, ['-e', script], { encoding: 'utf8', env: { ...process.env, LANG } }));
+  assert.deepStrictEqual(run('de_DE.ISO8859-1'), [['aa:bb:cc:00:00:01', 'aa:bb:cc:00:00:02'], 'ISO8859-1']);
+  assert.strictEqual(run('')[1], 'UTF-8');
+});
+
+test('child_process is only used through common/exec (fixed cwd)', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const src = path.join(__dirname, '..', 'src');
+  const files = fs.readdirSync(src, { recursive: true }).filter((file) => file.endsWith('.ts') && /from 'node:child_process'|require\('(node:)?child_process'\)/.test(fs.readFileSync(path.join(src, file), 'utf8')));
+  // windows.ts: spawns powershell with cwd: EXEC_CWD
+  assert.deepStrictEqual(files.map((file) => file.replace(/\\/g, '/')).sort(), ['common/exec.ts', 'common/windows.ts']);
+});
+
 test('docker cpuPercent: read / preread interval and num_procs (windows)', async () => {
   // platform is fixed at module load - run in a child process as win32
   const dist = require('node:path').join(__dirname, '..', 'dist');

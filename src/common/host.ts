@@ -1,10 +1,8 @@
-import { execSync } from 'node:child_process';
 import { EOL, hostname, networkInterfaces } from 'node:os';
 import { DARWIN, FREEBSD, LINUX, NETBSD, OPENBSD, WINDOWS } from './const';
-import { exec } from './exec';
+import { exec, execSync } from './exec';
 
-// Reine Host-Identitäts-Helfer ohne Abhängigkeit auf defaults.
-// Bewusst nicht in network.ts (das defaults importiert) -> vermeidet zirkulären Import.
+// not in network.ts: it imports defaults, which would be a circular import
 
 export const getFQDN = async () => {
   try {
@@ -59,7 +57,8 @@ const getMacAddressesSync = (): Record<string, string> => {
         if (line && line[0] !== ' ') {
           const next = (lines[i + 1] || '').trim().split(' ');
           if (next[0] === 'link/ether') {
-            iface = (line.split(' ')[1] || '').replace(/:$/, '');
+            // containers and VLANs: eth0@if34:
+            iface = (line.split(' ')[1] || '').split(/[:@]/)[0];
             mac = next[1] || '';
           }
           if (iface && mac) {

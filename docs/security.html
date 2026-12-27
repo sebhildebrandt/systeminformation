@@ -35,6 +35,23 @@
       <nav class="sidebar" id="sidebar" aria-label="Documentation"></nav>
       <main class="doc" id="main">
         <h1>Security Advisories</h1>
+        <h2>Command Search Path Hijacking via relative PATH Entries (Current Working Directory)</h2>
+        <p>
+          <strong>Affected versions:</strong> &lt; 5.33.43 (Linux, macOS, BSD), version 6 &lt; 6.5.1 (Linux)<br />
+          <strong>Date:</strong> 2026-12-27<br />
+          <strong>CVSS Score:</strong> 6.7 (Medium)
+        </p>
+
+        <h3>Impact</h3>
+        <p>
+          Some commands still ran in the current working directory of the Node.js process. If the <code>PATH</code> variable contains a relative entry (e.g. <code>.</code> or an empty entry), a file with the name of a system tool in that directory was executed instead of the tool, with the privileges of the application. In version 5 most functions were affected. In version 6 (since 6.1.1) only <code>uuid()</code> on Linux was affected (also via <code>getStaticData()</code>, <code>getAllData()</code>, <code>get()</code> and <code>observe()</code>), and only if a network interface reports a masked MAC address. Exploitation requires that an application using systeminformation is started with such a <code>PATH</code> from a directory containing attacker controlled files. Default <code>PATH</code> settings are not affected.
+        </p>
+
+        <h3>Patch</h3>
+        <p>
+          Problem was fixed by running these commands with a fixed working directory as well. Please upgrade to version >= 6.5.1 (version 5: >= 5.33.43). Independent of this library, <code>PATH</code> should never contain relative entries or directories that other users can write to.
+        </p>
+        <hr />
         <h2>processes(): Line Break in a Process Name ends the Node.js Process (Denial of Service)</h2>
         <p>
           <strong>Affected versions:</strong> &gt;= 5.8.7 and &lt; 5.33.41, version 6 &lt; 6.4.1 (Linux with BusyBox)<br />
