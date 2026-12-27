@@ -91,6 +91,7 @@ For major (breaking) changes - **version 4, 3 and 2** - see end of page.
 
 | Version | Date       | Comment                                                                                             |
 | ------- | ---------- | --------------------------------------------------------------------------------------------------- |
+| 5.33.43 | 2026-12-27 | all commands now run with a fixed working directory (linux, macOS, BSD), `uuid()` fixed missing MAC addresses in containers and on VLANs (linux) |
 | 5.33.42 | 2026-12-26 | `dockerContainerStats()` fixed container names with capital letters |
 | 5.33.41 | 2026-12-26 | `processes()` fixed parsing of process names with line breaks, memory values and `state` (linux, BusyBox), `users()` fixed handling of unexpected output (macOS, BSD) |
 | 5.33.40 | 2026-12-23 | `networkInterfaces()` fixed `dhcp` always `false` (macOS) |

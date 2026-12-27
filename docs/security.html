@@ -44,6 +44,22 @@
               <div class="col-12 sectionheader">
                 <div class="title">Security Advisories</div>
                 <div class="text">
+                  <h2>Command Search Path Hijacking via relative PATH Entries (Current Working Directory)</h2>
+                  <p>
+                    <span class="bold">Affected versions:</span> &lt; 5.33.43 (Linux, macOS, BSD), version 6 &lt; 6.5.1 (Linux)<br />
+                    <span class="bold">Date:</span> 2026-12-27<br />
+                    <span class="bold">CVSS Score:</span> 6.7 (Medium)
+                  </p>
+
+                  <h4>Impact</h4>
+                  <p>
+                    Some commands still ran in the current working directory of the Node.js process. If the <span class="code">PATH</span> variable contains a relative entry (e.g. <span class="code">.</span> or an empty entry), a file with the name of a system tool in that directory was executed instead of the tool, with the privileges of the application. In version 5 most functions were affected. In version 6 (since 6.1.1) only <span class="code">uuid()</span> on Linux was affected (also via <span class="code">getStaticData()</span>, <span class="code">getAllData()</span>, <span class="code">get()</span> and <span class="code">observe()</span>), and only if a network interface reports a masked MAC address. Exploitation requires that an application using systeminformation is started with such a <span class="code">PATH</span> from a directory containing attacker controlled files. Default <span class="code">PATH</span> settings are not affected.
+                  </p>
+
+                  <h4>Patch</h4>
+                  <p>Problem was fixed by running these commands with a fixed working directory as well. If you are using version 5, please upgrade to version >= 5.33.43. Independent of this library, <span class="code">PATH</span> should never contain relative entries or directories that other users can write to.</p>
+                  <hr />
+                  <br />
                   <h2>processes(): Line Break in a Process Name ends the Node.js Process (Denial of Service)</h2>
                   <p>
                     <span class="bold">Affected versions:</span> &gt;= 5.8.7 and &lt; 5.33.41, version 6 &lt; 6.4.1 (Linux with BusyBox)<br />

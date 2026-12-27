@@ -94,6 +94,46 @@ function busyBoxProcesses(name) {
   });
 }
 
+// runs functions with harmless fake tools in the working directory and a relative PATH entry, returns the fake tools that were called
+function toolsRunFromCwd() {
+  const fs = require('fs');
+  const path = require('path');
+  const dir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'si-cwd-'));
+  const log = path.join(dir, 'called.log');
+  ['date', 'ls', 'hostname', 'which', 'ip', 'cat', 'df', 'mount', 'ps', 'ioreg', 'sysctl', 'ipconfig', 'nmcli', 'dmidecode', 'lscpu'].forEach((tool) => {
+    fs.writeFileSync(path.join(dir, tool), `#!/bin/sh\necho ${tool} >> "${log}"\n`, { mode: 0o755 });
+  });
+  const script = `
+    const si = require(${JSON.stringify(require.resolve('../lib/index'))});
+    Promise.all([si.time(), si.osInfo(), si.system(), si.cpu(), si.fsSize(), si.networkInterfaces(), si.processes()]).then(() => process.exit());`;
+  return new Promise((resolve) => {
+    require('child_process').execFile(process.execPath, ['-e', script], { cwd: dir, timeout: 30000, env: Object.assign({}, process.env, { PATH: `.:${process.env.PATH}` }) }, (error) => {
+      const called = fs.existsSync(log) ? fs.readFileSync(log, 'utf8').trim().split('\n').join() : '';
+      fs.readdirSync(dir).forEach((file) => fs.unlinkSync(path.join(dir, file)));
+      fs.rmdirSync(dir);
+      resolve(error ? `error: ${error.message}` : called);
+    });
+  });
+}
+
+// getMacAddresses() as on Linux with an interface name of a container / VLAN
+function macOfContainerInterface() {
+  const script = `
+    Object.defineProperty(process, 'platform', { value: 'linux' });
+    require('child_process').execSync = (cmd) => (cmd === 'which ip' ? '/sbin/ip' : '11: eth0@if34: <UP> mtu 1500\\n    link/ether aa:bb:cc:00:00:01 brd ff:ff:ff:ff:ff:ff\\n');
+    console.log(JSON.stringify(require(${JSON.stringify(require.resolve('../lib/network'))}).getMacAddresses()));`;
+  return new Promise((resolve) => {
+    require('child_process').execFile(process.execPath, ['-e', script], (error, stdout, stderr) => resolve(error ? stderr : stdout.trim()));
+  });
+}
+
+// all modules must use util.execCwd, util.execSyncCwd, util.execFileSyncCwd (fixed cwd)
+function rawChildProcessUsage() {
+  const fs = require('fs');
+  const lib = require('path').join(__dirname, '..', 'lib');
+  return fs.readdirSync(lib).filter((file) => file !== 'util.js' && /require\('child_process'\)(?!\.execFile;)/.test(fs.readFileSync(`${lib}/${file}`, 'utf8')));
+}
+
 // regression checks for the fixed bugs (input -> must not crash/hang)
 async function regressions() {
   const checks = [];
@@ -139,6 +179,13 @@ async function regressions() {
       detail: out
     })));
   }
+  // commands must never resolve to files in the caller's cwd
+  if (process.platform !== 'win32') {
+    checks.push(toolsRunFromCwd().then((out) => ({ name: 'no tools from the working directory (relative PATH entry)', ok: out === '', detail: out })));
+  }
+  checks.push(macOfContainerInterface().then((out) => ({ name: 'MAC address of eth0@if34', ok: out === '{"eth0":"aa:bb:cc:00:00:01"}', detail: out })));
+  const raw = rawChildProcessUsage();
+  checks.push({ name: 'child_process only used with fixed cwd', ok: raw.length === 0, detail: raw.join() });
   return Promise.all(checks);
 }
 
