@@ -85,6 +85,15 @@
                   <td>average load<br />(Windows: approximated - see note below)</td>
                 </tr>
                 <tr>
+                  <td>pressure</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W"></td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>% of the last 10 seconds in which at least one process had to wait for the CPU (Linux PSI, <code>some avg10</code>), null if not available. In containers: value of the host</td>
+                </tr>
+                <tr>
                   <td>currentLoad</td>
                   <td class="os-cell" data-os="L">X</td>
                   <td class="os-cell" data-os="B">X</td>
@@ -220,6 +229,7 @@ console.log(data);</code></pre>
               <pre class="output">
 {
   avgLoad: 0.23,
+  pressure: 1.42,
   currentLoad: 4.326328800988875,
   currentLoadUser: 2.595797280593325,
   currentLoadSystem: 1.73053152039555,

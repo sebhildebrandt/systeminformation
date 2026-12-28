@@ -2,7 +2,7 @@ import { nextTick } from '../common';
 import { execOptsLinux } from '../common/const';
 import { exec, execSave } from '../common/exec';
 import { readSysfs } from '../common/files';
-import { blkStdoutToObject, parseLinuxBlk } from '../common/filesys';
+import { applySmartData, blkStdoutToObject, parseLinuxBlk } from '../common/filesys';
 import { diskVendorFromModel } from '../common/mappings';
 import { isSafePathSegment, sanitizeShellString } from '../common/security';
 import type { DiskLayoutData } from '../common/types';
@@ -91,6 +91,7 @@ export const diskLayout = async (): Promise<DiskLayoutData[]> => {
         interfaceType: interfaceType,
         smartStatus: 'unknown',
         temperature: null,
+        wearPercent: null,
         bsdName: bsdName
       });
       cmd += `printf "\n${bsdName}|"; smartctl -H ${bsdName} | grep overall;`;
@@ -107,11 +108,7 @@ export const diskLayout = async (): Promise<DiskLayoutData[]> => {
 
         for (let i = 0; i < result.length; i++) {
           if (result[i].bsdName === bsdName) {
-            result[i].smartStatus = disk.smart_status?.passed ? 'Ok' : disk.smart_status?.passed === false ? 'Predicted Failure' : 'unknown';
-            if (disk.temperature?.current) {
-              result[i].temperature = disk.temperature.current;
-            }
-            result[i].smartData = disk;
+            applySmartData(result[i], disk);
           }
         }
       });

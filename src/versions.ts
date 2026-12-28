@@ -1,6 +1,6 @@
 import { release } from 'node:os';
 import { getValue, semverCompare } from './common';
-import { DARWIN, VBOXMANAGE, WINDOWS } from './common/const';
+import { DARWIN, FREEBSD, NETBSD, OPENBSD, VBOXMANAGE, WINDOWS } from './common/const';
 import { darwinXcodeExists } from './common/darwin';
 import { exec as execCmd, execSave as execSaveCmd } from './common/exec';
 import { fileExists } from './common/files';
@@ -9,8 +9,86 @@ import { ps } from './common/windows';
 
 // bounded: a tool that never exits must not keep versions() pending forever
 const EXEC_TIMEOUT = 10000;
-const exec = (cmd: string) => execCmd(cmd, { encoding: 'utf8', timeout: EXEC_TIMEOUT });
-const execSave = (cmd: string) => execSaveCmd(cmd, { timeout: EXEC_TIMEOUT });
+// a version query must not go online: no corepack download (yarn, pnpm), no terraform update check
+const env = () => ({ ...process.env, COREPACK_ENABLE_NETWORK: '0', CHECKPOINT_DISABLE: '1' });
+const exec = (cmd: string) => execCmd(cmd, { encoding: 'utf8', timeout: EXEC_TIMEOUT, env: env() });
+const execSave = (cmd: string) => execSaveCmd(cmd, { timeout: EXEC_TIMEOUT, env: env() });
+
+// npm shims need the extension on windows
+const CMD = WINDOWS ? '.cmd' : '';
+
+// macOS: some commands are stubs that open an install dialog when the tool is missing
+const xcodeOr =
+  (...homebrewPaths: string[]) =>
+  async () =>
+    (await darwinXcodeExists()) || (await Promise.all(homebrewPaths.map(fileExists))).includes(true);
+const javaInstalled = async () => {
+  const { stdout } = await exec('/usr/libexec/java_home -V 2>&1');
+  return stdout !== '' && !stdout.toLowerCase().includes('no java runtime');
+};
+
+export const TOOLS: { key: string; cmd: string; version: RegExp; darwinCheck?: () => Promise<boolean> }[] = [
+  { key: 'angular', cmd: 'ng version', version: /^angular cli[^:\n]*:\s*(\S+)/im },
+  { key: 'ansible', cmd: 'ansible --version', version: /^ansible (?:\[core )?(\d[^\s\]]*)/m },
+  { key: 'apache', cmd: 'apachectl -v 2>&1', version: /^[^:\n]*:\s*Apache\/([^\s(]+)/ },
+  { key: 'aws', cmd: 'aws --version', version: /^aws-cli\/(\S+)/m },
+  { key: 'bash', cmd: 'bash --version', version: / version ([^\s(]+)/ },
+  { key: 'bun', cmd: 'bun -v', version: /^(\S+)/ },
+  { key: 'cargo', cmd: 'cargo -V', version: /^cargo (\S+)/ },
+  { key: 'clang', cmd: 'clang --version', version: /clang version (\d\S*)/, darwinCheck: xcodeOr() },
+  { key: 'cmake', cmd: 'cmake --version', version: /^cmake version (\S+)/m },
+  { key: 'composer', cmd: 'composer --version', version: /^\S+ \S+ (\S+)/ },
+  { key: 'curl', cmd: 'curl -V', version: /^curl (\S+)/ },
+  { key: 'deno', cmd: 'deno -v', version: /^deno (\S+)/ },
+  { key: 'docker', cmd: 'docker --version', version: /^\S+ \S+ (\S+),/ },
+  { key: 'dockerCompose', cmd: 'docker-compose -v', version: /version (.*\S)/ },
+  { key: 'ffmpeg', cmd: 'ffmpeg -version', version: /^ffmpeg version (\S+)/m },
+  { key: 'fish', cmd: 'fish --version', version: / version (\S+)/ },
+  { key: 'gh', cmd: 'gh --version', version: /^gh version (\S+)/m },
+  { key: 'git', cmd: 'git --version', version: /^git version (\S+)/m, darwinCheck: xcodeOr('/usr/local/Cellar/git', '/opt/homebrew/bin/git') },
+  { key: 'go', cmd: 'go version', version: /^go version .*?\bgo(\d\S*)/ },
+  { key: 'gradle', cmd: 'gradle -v', version: /^gradle (\S+)/im },
+  { key: 'grunt', cmd: `grunt${CMD} --version`, version: /cli v(\S+)/i },
+  { key: 'gulp', cmd: `gulp${CMD} --version`, version: /version:? (\S+)/i },
+  { key: 'helm', cmd: 'helm version --short', version: /^v(\d[^\s+]*)/m },
+  { key: 'herd', cmd: 'herd --version', version: /^\S+ (\S+)/ },
+  { key: 'homebrew', cmd: 'brew --version', version: /^homebrew (\S+)/i },
+  // JAVA_TOOL_OPTIONS adds a line in front of the version
+  { key: 'java', cmd: 'java -version 2>&1', version: /version "([^"]+)"/, darwinCheck: javaInstalled },
+  // second format: kubectl before 1.28
+  { key: 'kubectl', cmd: 'kubectl version --client', version: /(?:Client Version: |GitVersion:")v(\d[^\s"]*)/ },
+  { key: 'laravel', cmd: 'laravel --version', version: /^\S+ \S+ (\S+)/ },
+  { key: 'make', cmd: FREEBSD || NETBSD || OPENBSD ? 'gmake --version' : 'make --version', version: /^GNU Make (\S+)/m, darwinCheck: xcodeOr() },
+  { key: 'mariadb', cmd: 'mariadb --version', version: /(\d[\d.]*)-MariaDB/i },
+  { key: 'maven', cmd: 'mvn --version', version: /^\S+ \S+ (\S+)/ },
+  { key: 'mongodb', cmd: 'mongod --version', version: /^db version v([\d.]+)/ },
+  { key: 'nginx', cmd: 'nginx -v 2>&1', version: /^\w+ version: [^/\n]+\/(\S+)/im },
+  { key: 'node', cmd: 'node -v', version: /^v?(\S+)/ },
+  { key: 'npm', cmd: 'npm -v', version: /^(\S+)/ },
+  { key: 'perl', cmd: 'perl -v', version: /\(v([^)]+)\)/ },
+  { key: 'php', cmd: 'php -v', version: /^PHP ([\d.]+)/ },
+  { key: 'pip', cmd: 'pip -V 2>&1', version: /^pip (\S+)/m, darwinCheck: xcodeOr('/usr/local/Cellar/pip', '/opt/homebrew/bin/pip') },
+  { key: 'pip3', cmd: 'pip3 -V 2>&1', version: /^pip (\S+)/m, darwinCheck: xcodeOr('/usr/local/Cellar/pip3', '/opt/homebrew/bin/pip3') },
+  { key: 'pnpm', cmd: 'pnpm -v', version: /^(\d+\.\S+)/m },
+  { key: 'podman', cmd: 'podman --version', version: /^\S+ \S+ (\S+)/ },
+  { key: 'postfix', cmd: 'postconf -d | grep mail_version', version: /^mail_version = (\S+)/m },
+  { key: 'python3', cmd: 'python3 -V 2>&1', version: /^python (\d\S*)/im, darwinCheck: xcodeOr('/usr/local/Cellar/python3', '/opt/homebrew/bin/python3') },
+  // the 'rails' stub answers with a hint text when rails is not installed
+  { key: 'rails', cmd: 'rails -v', version: /^Rails\s+(\d+(?:\.\d+)*)/i },
+  { key: 'redis', cmd: 'redis-server --version', version: /\bv=(\S+)/ },
+  { key: 'ruby', cmd: 'ruby -v', version: /^ruby (\S+)/ },
+  { key: 'rust', cmd: 'rustc --version', version: /^rustc (\S+)/ },
+  { key: 'sqlite3', cmd: 'sqlite3 --version', version: /^(\S+)/ },
+  { key: 'terraform', cmd: 'terraform version', version: /^Terraform v(\S+)/m },
+  { key: 'tsc', cmd: `tsc${CMD} --version`, version: /version (\S+)/i },
+  { key: 'uv', cmd: 'uv --version', version: /^uv (\S+)/m },
+  { key: 'valkey', cmd: 'valkey-server --version', version: /\bv=(\S+)/ },
+  { key: 'vi', cmd: 'vi --version', version: /^([^(\n]*[^\s(])/ },
+  { key: 'vim', cmd: 'vim --version', version: /^.*?(\d+(?:\.\d+)+)/ },
+  { key: 'vue', cmd: 'vue --version', version: /^\S+ (\S+)/ },
+  { key: 'yarn', cmd: 'yarn --version', version: /^(\S+)/ },
+  { key: 'zsh', cmd: 'zsh --version', version: /^zsh (\S+)/ }
+];
 
 export const versions = async (apps?: string | string[]): Promise<VersionData> => {
   const versionObject: { [index: string]: any } = {
@@ -21,27 +99,37 @@ export const versions = async (apps?: string | string[]): Promise<VersionData> =
     node: '',
     v8: process.versions.v8,
     angular: '',
+    ansible: '',
     apache: '',
+    aws: '',
     bash: '',
     bun: '',
     cargo: '',
+    clang: '',
+    cmake: '',
     composer: '',
     curl: '',
     deno: '',
     docker: '',
     dockerCompose: '',
     dotnet: '',
+    ffmpeg: '',
     fish: '',
     gcc: '',
+    gh: '',
     git: '',
     go: '',
     gradle: '',
     grunt: '',
     gulp: '',
+    helm: '',
     herd: '',
     homebrew: '',
     java: '',
+    kubectl: '',
     laravel: '',
+    make: '',
+    mariadb: '',
     maven: '',
     mongodb: '',
     mysql: '',
@@ -52,6 +140,7 @@ export const versions = async (apps?: string | string[]): Promise<VersionData> =
     pip3: '',
     pip: '',
     pm2: '',
+    pnpm: '',
     podman: '',
     postfix: '',
     postgresql: '',
@@ -63,7 +152,10 @@ export const versions = async (apps?: string | string[]): Promise<VersionData> =
     ruby: '',
     rust: '',
     sqlite3: '',
+    terraform: '',
     tsc: '',
+    uv: '',
+    valkey: '',
     virtualbox: '',
     vi: '',
     vim: '',
@@ -126,8 +218,17 @@ export const versions = async (apps?: string | string[]): Promise<VersionData> =
         }
       })();
 
-      let cmd = '';
       try {
+        const toolVersion = async ({ key, cmd, version, darwinCheck }: (typeof TOOLS)[number]) => {
+          try {
+            if (!DARWIN || !darwinCheck || (await darwinCheck())) {
+              const { stdout } = await exec(cmd);
+              appsObj.versions[key] = stdout.match(version)?.[1] || '';
+            }
+          } catch {}
+          functionProcessed();
+        };
+        TOOLS.filter((tool) => Object.keys(appsObj.versions).includes(tool.key)).forEach(toolVersion);
         if (Object.keys(appsObj.versions).includes('openssl')) {
           appsObj.versions.openssl = process.versions.openssl;
           exec('openssl version')
@@ -144,24 +245,8 @@ export const versions = async (apps?: string | string[]): Promise<VersionData> =
               functionProcessed();
             });
         }
-        if (Object.keys(appsObj.versions).includes('npm')) {
-          exec('npm -v')
-            .then((res) => {
-              if (res.stdout) {
-                appsObj.versions.npm = res.stdout.split('\n')[0];
-              }
-              functionProcessed();
-            })
-            .catch(() => {
-              functionProcessed();
-            });
-        }
         if (Object.keys(appsObj.versions).includes('pm2')) {
-          cmd = 'pm2';
-          if (WINDOWS) {
-            cmd += '.cmd';
-          }
-          exec(`${cmd} -v`)
+          exec(`pm2${CMD} -v`)
             .then((res) => {
               if (res.stdout) {
                 const lines = res.stdout.split('\n').slice(0, -1);
@@ -169,143 +254,6 @@ export const versions = async (apps?: string | string[]): Promise<VersionData> =
                 if (!pm2.startsWith('[PM2]')) {
                   appsObj.versions.pm2 = pm2;
                 }
-              }
-              functionProcessed();
-            })
-            .catch(() => {
-              functionProcessed();
-            });
-        }
-        if (Object.keys(appsObj.versions).includes('yarn')) {
-          exec('yarn --version')
-            .then((res) => {
-              if (res.stdout) {
-                appsObj.versions.yarn = res.stdout.split('\n')[0];
-              }
-              functionProcessed();
-            })
-            .catch(() => {
-              functionProcessed();
-            });
-        }
-        if (Object.keys(appsObj.versions).includes('gulp')) {
-          cmd = 'gulp';
-          if (WINDOWS) {
-            cmd += '.cmd';
-          }
-          exec(`${cmd} --version`)
-            .then((res) => {
-              if (res.stdout) {
-                const gulp = res.stdout.split('\n')[0] || '';
-                appsObj.versions.gulp = (gulp.toLowerCase().split('version')[1] || '').trim();
-              }
-              functionProcessed();
-            })
-            .catch(() => {
-              functionProcessed();
-            });
-        }
-        if (Object.keys(appsObj.versions).includes('homebrew')) {
-          cmd = 'brew';
-          exec(`${cmd} --version`)
-            .then((res) => {
-              if (res.stdout) {
-                const brew = res.stdout.split('\n')[0] || '';
-                appsObj.versions.homebrew = (brew.toLowerCase().split(' ')[1] || '').trim();
-              }
-              functionProcessed();
-            })
-            .catch(() => {
-              functionProcessed();
-            });
-        }
-        if (Object.keys(appsObj.versions).includes('tsc')) {
-          cmd = 'tsc';
-          if (WINDOWS) {
-            cmd += '.cmd';
-          }
-          exec(`${cmd} --version`)
-            .then((res) => {
-              if (res.stdout) {
-                const tsc = res.stdout.split('\n')[0] || '';
-                appsObj.versions.tsc = (tsc.toLowerCase().split('version')[1] || '').trim();
-              }
-              functionProcessed();
-            })
-            .catch(() => {
-              functionProcessed();
-            });
-        }
-        if (Object.keys(appsObj.versions).includes('grunt')) {
-          cmd = 'grunt';
-          if (WINDOWS) {
-            cmd += '.cmd';
-          }
-          exec(`${cmd} --version`)
-            .then((res) => {
-              if (res.stdout) {
-                const grunt = res.stdout.split('\n')[0] || '';
-                appsObj.versions.grunt = (grunt.toLowerCase().split('cli v')[1] || '').trim();
-              }
-              functionProcessed();
-            })
-            .catch(() => {
-              functionProcessed();
-            });
-        }
-        if (Object.keys(appsObj.versions).includes('git')) {
-          if (DARWIN) {
-            const gitHomebrewExists = (await fileExists('/usr/local/Cellar/git')) || (await fileExists('/opt/homebrew/bin/git'));
-            if ((await darwinXcodeExists()) || gitHomebrewExists) {
-              exec('git --version')
-                .then((res) => {
-                  if (res.stdout) {
-                    let git = res.stdout.split('\n')[0] || '';
-                    git = (git.toLowerCase().split('version')[1] || '').trim();
-                    appsObj.versions.git = (git.split(' ')[0] || '').trim();
-                  }
-                  functionProcessed();
-                })
-                .catch(() => {
-                  functionProcessed();
-                });
-            } else {
-              functionProcessed();
-            }
-          } else {
-            exec('git --version')
-              .then((res) => {
-                if (res.stdout) {
-                  let git = res.stdout.split('\n')[0] || '';
-                  git = (git.toLowerCase().split('version')[1] || '').trim();
-                  appsObj.versions.git = (git.split(' ')[0] || '').trim();
-                }
-                functionProcessed();
-              })
-              .catch(() => {
-                functionProcessed();
-              });
-          }
-        }
-        if (Object.keys(appsObj.versions).includes('apache')) {
-          exec('apachectl -v 2>&1')
-            .then((res) => {
-              if (res.stdout) {
-                const apache = (res.stdout.split('\n')[0] || '').split(':');
-                appsObj.versions.apache = apache.length > 1 ? apache[1].replace('Apache', '').replace('/', '').split('(')[0].trim() : '';
-              }
-              functionProcessed();
-            })
-            .catch(() => {
-              functionProcessed();
-            });
-        }
-        if (Object.keys(appsObj.versions).includes('nginx')) {
-          exec('nginx -v 2>&1')
-            .then((res) => {
-              if (res.stdout) {
-                const nginx = res.stdout.split('\n')[0] || '';
-                appsObj.versions.nginx = (nginx.toLowerCase().split('/')[1] || '').trim();
               }
               functionProcessed();
             })
@@ -329,91 +277,6 @@ export const versions = async (apps?: string | string[]): Promise<VersionData> =
                     appsObj.versions.mysql = mysql.split(' ')[0];
                   }
                 }
-              }
-              functionProcessed();
-            })
-            .catch(() => {
-              functionProcessed();
-            });
-        }
-        if (Object.keys(appsObj.versions).includes('php')) {
-          exec('php -v')
-            .then((res) => {
-              if (res.stdout) {
-                const php = res.stdout.split('\n')[0] || '';
-                let parts = php.split('(');
-                if (parts[0].indexOf('-')) {
-                  parts = parts[0].split('-');
-                }
-                appsObj.versions.php = parts[0].replace(/[^0-9.]/g, '');
-              }
-              functionProcessed();
-            })
-            .catch(() => {
-              functionProcessed();
-            });
-        }
-        if (Object.keys(appsObj.versions).includes('redis')) {
-          exec('redis-server --version')
-            .then((res) => {
-              if (res.stdout) {
-                const redis = res.stdout.split('\n')[0] || '';
-                const parts = redis.split(' ');
-                appsObj.versions.redis = getValue(parts, 'v', '=', true);
-              }
-              functionProcessed();
-            })
-            .catch(() => {
-              functionProcessed();
-            });
-        }
-        if (Object.keys(appsObj.versions).includes('docker')) {
-          exec('docker --version')
-            .then((res) => {
-              if (res.stdout) {
-                const docker = res.stdout.split('\n')[0] || '';
-                const parts = docker.split(' ');
-                appsObj.versions.docker = parts.length > 2 && parts[2].endsWith(',') ? parts[2].slice(0, -1) : '';
-              }
-              functionProcessed();
-            })
-            .catch(() => {
-              functionProcessed();
-            });
-        }
-        if (Object.keys(appsObj.versions).includes('podman')) {
-          exec('podman --version')
-            .then((res) => {
-              if (res.stdout) {
-                const podman = res.stdout.split('\n')[0] || '';
-                const parts = podman.split(' ');
-                appsObj.versions.podman = parts.length > 2 ? parts[2] : '';
-              }
-              functionProcessed();
-            })
-            .catch(() => {
-              functionProcessed();
-            });
-        }
-        if (Object.keys(appsObj.versions).includes('postfix')) {
-          exec('postconf -d | grep mail_version')
-            .then((res) => {
-              if (res.stdout) {
-                const postfix = res.stdout.split('\n') || [];
-                appsObj.versions.postfix = getValue(postfix, 'mail_version', '=', true);
-              }
-              functionProcessed();
-            })
-            .catch(() => {
-              functionProcessed();
-            });
-        }
-        if (Object.keys(appsObj.versions).includes('mongodb')) {
-          exec('mongod --version')
-            .then((res) => {
-              if (res.stdout) {
-                const mongodb = res.stdout.split('\n')[0] || '';
-                appsObj.versions.mongodb = (mongodb.toLowerCase().split(',')[0] || '').replace(/[^0-9.]/g, '');
               }
               functionProcessed();
             })
@@ -463,24 +326,6 @@ export const versions = async (apps?: string | string[]): Promise<VersionData> =
             })();
           }
         }
-        if (Object.keys(appsObj.versions).includes('perl')) {
-          exec('perl -v')
-            .then((res) => {
-              if (res.stdout) {
-                let perl = res.stdout.split('\n') || '';
-                while (perl.length > 0 && perl[0].trim() === '') {
-                  perl = perl.splice(1);
-                }
-                if (perl.length > 0) {
-                  appsObj.versions.perl = (perl[0].split('(').pop() || '').split(')')[0].replace('v', '');
-                }
-              }
-              functionProcessed();
-            })
-            .catch(() => {
-              functionProcessed();
-            });
-        }
         if (Object.keys(appsObj.versions).includes('python')) {
           if (DARWIN) {
             const { stdout } = await execSave('sw_vers');
@@ -511,147 +356,6 @@ export const versions = async (apps?: string | string[]): Promise<VersionData> =
                 if (res.stdout) {
                   const python = res.stdout.split('\n')[0] || '';
                   appsObj.versions.python = python.toLowerCase().replace('python', '').trim();
-                }
-                functionProcessed();
-              })
-              .catch(() => {
-                functionProcessed();
-              });
-          }
-        }
-        if (Object.keys(appsObj.versions).includes('python3')) {
-          if (DARWIN) {
-            const pythonHomebrewExists = (await fileExists('/usr/local/Cellar/python3')) || (await fileExists('/opt/homebrew/bin/python3'));
-            if ((await darwinXcodeExists()) || pythonHomebrewExists) {
-              exec('python3 -V 2>&1')
-                .then((res) => {
-                  if (res.stdout) {
-                    const python = res.stdout.split('\n')[0] || '';
-                    appsObj.versions.python3 = python.toLowerCase().replace('python', '').trim();
-                  }
-                  functionProcessed();
-                })
-                .catch(() => {
-                  functionProcessed();
-                });
-            } else {
-              functionProcessed();
-            }
-          } else {
-            exec('python3 -V 2>&1')
-              .then((res) => {
-                if (res.stdout) {
-                  const python = res.stdout.split('\n')[0] || '';
-                  appsObj.versions.python3 = python.toLowerCase().replace('python', '').trim();
-                }
-                functionProcessed();
-              })
-              .catch(() => {
-                functionProcessed();
-              });
-          }
-        }
-        if (Object.keys(appsObj.versions).includes('pip')) {
-          if (DARWIN) {
-            const pipHomebrewExists = (await fileExists('/usr/local/Cellar/pip')) || (await fileExists('/opt/homebrew/bin/pip'));
-            if ((await darwinXcodeExists()) || pipHomebrewExists) {
-              exec('pip -V 2>&1')
-                .then((res) => {
-                  if (res.stdout) {
-                    const pip = res.stdout.split('\n')[0] || '';
-                    const parts = pip.split(' ');
-                    appsObj.versions.pip = parts.length >= 2 ? parts[1] : '';
-                  }
-                  functionProcessed();
-                })
-                .catch(() => {
-                  functionProcessed();
-                });
-            } else {
-              functionProcessed();
-            }
-          } else {
-            exec('pip -V 2>&1')
-              .then((res) => {
-                if (res.stdout) {
-                  const pip = res.stdout.split('\n')[0] || '';
-                  const parts = pip.split(' ');
-                  appsObj.versions.pip = parts.length >= 2 ? parts[1] : '';
-                }
-                functionProcessed();
-              })
-              .catch(() => {
-                functionProcessed();
-              });
-          }
-        }
-        if (Object.keys(appsObj.versions).includes('pip3')) {
-          if (DARWIN) {
-            const pipHomebrewExists = (await fileExists('/usr/local/Cellar/pip3')) || (await fileExists('/opt/homebrew/bin/pip3'));
-            if ((await darwinXcodeExists()) || pipHomebrewExists) {
-              exec('pip3 -V 2>&1')
-                .then((res) => {
-                  if (res.stdout) {
-                    const pip = res.stdout.split('\n')[0] || '';
-                    const parts = pip.split(' ');
-                    appsObj.versions.pip3 = parts.length >= 2 ? parts[1] : '';
-                  }
-                  functionProcessed();
-                })
-                .catch(() => {
-                  functionProcessed();
-                });
-            } else {
-              functionProcessed();
-            }
-          } else {
-            exec('pip3 -V 2>&1')
-              .then((res) => {
-                if (res.stdout) {
-                  const pip = res.stdout.split('\n')[0] || '';
-                  const parts = pip.split(' ');
-                  appsObj.versions.pip3 = parts.length >= 2 ? parts[1] : '';
-                }
-                functionProcessed();
-              })
-              .catch(() => {
-                functionProcessed();
-              });
-          }
-        }
-        if (Object.keys(appsObj.versions).includes('java')) {
-          if (DARWIN) {
-            // check if any JVM is installed but avoid dialog box that Java needs to be installed
-            exec('/usr/libexec/java_home -V 2>&1')
-              .then((res) => {
-                if (res.stdout && res.stdout.toLowerCase().indexOf('no java runtime') === -1) {
-                  // now this can be done savely
-                  exec('java -version 2>&1')
-                    .then((res) => {
-                      if (res.stdout) {
-                        const java = res.stdout.split('\n')[0] || '';
-                        const parts = java.split('"');
-                        appsObj.versions.java = parts.length === 3 ? parts[1].trim() : '';
-                      }
-                      functionProcessed();
-                    })
-                    .catch(() => {
-                      functionProcessed();
-                    });
-                } else {
-                  functionProcessed();
-                }
-              })
-              .catch(() => {
-                functionProcessed();
-              });
-          } else {
-            exec('java -version 2>&1')
-              .then((res) => {
-                if (res.stdout) {
-                  const java = res.stdout.split('\n')[0] || '';
-                  const parts = java.split('"');
-                  appsObj.versions.java = parts.length === 3 ? parts[1].trim() : '';
                 }
                 functionProcessed();
               })
@@ -707,54 +411,6 @@ export const versions = async (apps?: string | string[]): Promise<VersionData> =
               functionProcessed();
             });
         }
-        if (Object.keys(appsObj.versions).includes('bash')) {
-          exec('bash --version')
-            .then((res) => {
-              if (res.stdout) {
-                const line = res.stdout.split('\n')[0];
-                const parts = line.split(' version ');
-                if (parts.length > 1) {
-                  appsObj.versions.bash = parts[1].split(' ')[0].split('(')[0];
-                }
-              }
-              functionProcessed();
-            })
-            .catch(() => {
-              functionProcessed();
-            });
-        }
-        if (Object.keys(appsObj.versions).includes('zsh')) {
-          exec('zsh --version')
-            .then((res) => {
-              if (res.stdout) {
-                const line = res.stdout.split('\n')[0];
-                const parts = line.split('zsh ');
-                if (parts.length > 1) {
-                  appsObj.versions.zsh = parts[1].split(' ')[0];
-                }
-              }
-              functionProcessed();
-            })
-            .catch(() => {
-              functionProcessed();
-            });
-        }
-        if (Object.keys(appsObj.versions).includes('fish')) {
-          exec('fish --version')
-            .then((res) => {
-              if (res.stdout) {
-                const line = res.stdout.split('\n')[0];
-                const parts = line.split(' version ');
-                if (parts.length > 1) {
-                  appsObj.versions.fish = parts[1].split(' ')[0];
-                }
-              }
-              functionProcessed();
-            })
-            .catch(() => {
-              functionProcessed();
-            });
-        }
         if (Object.keys(appsObj.versions).includes('powershell')) {
           if (WINDOWS) {
             ps.exec('$PSVersionTable')
@@ -797,303 +453,6 @@ export const versions = async (apps?: string | string[]): Promise<VersionData> =
           } else {
             functionProcessed();
           }
-        }
-        if (Object.keys(appsObj.versions).includes('vue')) {
-          exec('vue --version')
-            .then((res) => {
-              if (res.stdout) {
-                const line = res.stdout.split('\n')[0];
-                const parts = line.split(' ');
-                if (parts.length > 1) {
-                  appsObj.versions.vue = parts[1];
-                }
-              }
-              functionProcessed();
-            })
-            .catch(() => {
-              functionProcessed();
-            });
-        }
-        if (Object.keys(appsObj.versions).includes('angular')) {
-          exec('ng version')
-            .then((res) => {
-              if (res.stdout) {
-                const lines = res.stdout.split('\n');
-                lines.forEach((line) => {
-                  if (line.toLowerCase().startsWith('angular cli')) {
-                    const parts = line.split(':');
-                    if (parts.length > 1) {
-                      appsObj.versions.angular = parts[1].trim();
-                    }
-                  }
-                });
-              }
-              functionProcessed();
-            })
-            .catch(() => {
-              functionProcessed();
-            });
-        }
-        if (Object.keys(appsObj.versions).includes('rust')) {
-          exec('rustc --version')
-            .then((res) => {
-              if (res.stdout) {
-                const line = res.stdout.split('\n')[0];
-                const parts = line.split(' ');
-                if (parts.length > 1) {
-                  appsObj.versions.rust = parts[1].trim();
-                }
-              }
-              functionProcessed();
-            })
-            .catch(() => {
-              functionProcessed();
-            });
-        }
-        if (Object.keys(appsObj.versions).includes('go')) {
-          exec('go version')
-            .then((res) => {
-              if (res.stdout) {
-                const line = res.stdout.split('\n')[0];
-                const parts = line.split(' ');
-                if (parts.length > 2) {
-                  appsObj.versions.go = parts[2].trim();
-                }
-              }
-              functionProcessed();
-            })
-            .catch(() => {
-              functionProcessed();
-            });
-        }
-        if (Object.keys(appsObj.versions).includes('maven')) {
-          exec('mvn --version')
-            .then((res) => {
-              if (res.stdout) {
-                const line = res.stdout.split('\n')[0];
-                const parts = line.split(' ');
-                if (parts.length > 2) {
-                  appsObj.versions.maven = parts[2].trim();
-                }
-              }
-              functionProcessed();
-            })
-            .catch(() => {
-              functionProcessed();
-            });
-        }
-        if (Object.keys(appsObj.versions).includes('gradle')) {
-          exec('gradle -v')
-            .then((res) => {
-              if (res.stdout) {
-                const lines = res.stdout.split('\n');
-                lines.forEach((line) => {
-                  if (line.toLowerCase().startsWith('gradle')) {
-                    const parts = line.split(' ');
-                    if (parts.length >= 2) {
-                      appsObj.versions.gradle = parts[1].trim();
-                    }
-                  }
-                });
-              }
-              functionProcessed();
-            })
-            .catch(() => {
-              functionProcessed();
-            });
-        }
-        if (Object.keys(appsObj.versions).includes('dockerCompose')) {
-          exec('docker-compose -v')
-            .then((res) => {
-              if (res.stdout) {
-                const line = res.stdout.split('\n')[0];
-                const parts = line.split('version ');
-                appsObj.versions.dockerCompose = parts.length > 1 ? parts[1].trim() : '';
-              }
-              functionProcessed();
-            })
-            .catch(() => {
-              functionProcessed();
-            });
-        }
-        if (Object.keys(appsObj.versions).includes('bun')) {
-          exec('bun -v')
-            .then((res) => {
-              if (res.stdout) {
-                const line = res.stdout.split('\n')[0];
-                appsObj.versions.bun = line.trim();
-              }
-              functionProcessed();
-            })
-            .catch(() => {
-              functionProcessed();
-            });
-        }
-        if (Object.keys(appsObj.versions).includes('deno')) {
-          exec('deno -v')
-            .then((res) => {
-              if (res.stdout) {
-                const line = res.stdout.split('\n')[0];
-                const parts = line.split(' ');
-                appsObj.versions.deno = line.length > 1 ? parts[1].trim() : '';
-              }
-              functionProcessed();
-            })
-            .catch(() => {
-              functionProcessed();
-            });
-        }
-        if (Object.keys(appsObj.versions).includes('curl')) {
-          exec('curl -V')
-            .then((res) => {
-              if (res.stdout) {
-                const line = res.stdout.split('\n')[0];
-                const parts = line.split(' ');
-                appsObj.versions.curl = line.length > 1 ? parts[1].trim() : '';
-              }
-              functionProcessed();
-            })
-            .catch(() => {
-              functionProcessed();
-            });
-        }
-        if (Object.keys(appsObj.versions).includes('ruby')) {
-          exec('ruby -v')
-            .then((res) => {
-              if (res.stdout) {
-                const line = res.stdout.split('\n')[0];
-                const parts = line.split(' ');
-                appsObj.versions.ruby = line.length > 1 ? parts[1].trim() : '';
-              }
-              functionProcessed();
-            })
-            .catch(() => {
-              functionProcessed();
-            });
-        }
-        if (Object.keys(appsObj.versions).includes('cargo')) {
-          exec('cargo -V')
-            .then((res) => {
-              if (res.stdout) {
-                const line = res.stdout.split('\n')[0];
-                const parts = line.split(' ');
-                appsObj.versions.cargo = line.length > 1 ? parts[1].trim() : '';
-              }
-              functionProcessed();
-            })
-            .catch(() => {
-              functionProcessed();
-            });
-        }
-        if (Object.keys(appsObj.versions).includes('sqlite3')) {
-          exec('sqlite3 --version')
-            .then((res) => {
-              if (res.stdout) {
-                const line = res.stdout.split('\n')[0];
-                const parts = line.split(' ');
-                appsObj.versions.sqlite3 = line.length > 1 ? parts[0].trim() : '';
-              }
-              functionProcessed();
-            })
-            .catch(() => {
-              functionProcessed();
-            });
-        }
-        if (Object.keys(appsObj.versions).includes('vi')) {
-          exec('vi --version')
-            .then((res) => {
-              if (res.stdout) {
-                const line = res.stdout.split('\n')[0];
-                const parts = line.split('(');
-                appsObj.versions.vi = line.length > 1 ? parts[0].trim() : '';
-              }
-              functionProcessed();
-            })
-            .catch(() => {
-              functionProcessed();
-            });
-        }
-        if (Object.keys(appsObj.versions).includes('node')) {
-          exec('node -v')
-            .then((res) => {
-              if (res.stdout) {
-                let line = res.stdout.split('\n')[0].trim();
-                if (line.startsWith('v')) {
-                  line = line.slice(1);
-                }
-                appsObj.versions.node = line;
-              }
-              functionProcessed();
-            })
-            .catch(() => {
-              functionProcessed();
-            });
-        }
-        if (Object.keys(appsObj.versions).includes('composer')) {
-          exec('composer --version')
-            .then((res) => {
-              if (res.stdout) {
-                const parts = res.stdout.split('\n')[0].trim().split(' ');
-                appsObj.versions.composer = parts.length >= 3 ? parts[2].trim() : '';
-              }
-              functionProcessed();
-            })
-            .catch(() => {
-              functionProcessed();
-            });
-        }
-        if (Object.keys(appsObj.versions).includes('herd')) {
-          exec('herd --version')
-            .then((res) => {
-              if (res.stdout) {
-                const parts = res.stdout.split('\n')[0].trim().split(' ');
-                appsObj.versions.herd = parts.length >= 2 ? parts[1].trim() : '';
-              }
-              functionProcessed();
-            })
-            .catch(() => {
-              functionProcessed();
-            });
-        }
-        if (Object.keys(appsObj.versions).includes('laravel')) {
-          exec('laravel --version')
-            .then((res) => {
-              if (res.stdout) {
-                const parts = res.stdout.split('\n')[0].trim().split(' ');
-                appsObj.versions.laravel = parts.length >= 3 ? parts[2].trim() : '';
-              }
-              functionProcessed();
-            })
-            .catch(() => {
-              functionProcessed();
-            });
-        }
-        if (Object.keys(appsObj.versions).includes('rails')) {
-          exec('rails -v')
-            .then((res) => {
-              if (res.stdout) {
-                // the 'rails' stub answers with a hint text when rails is not installed
-                const version = res.stdout.split('\n')[0].match(/^Rails\s+(\d+(\.\d+)*)/i);
-                appsObj.versions.rails = version ? version[1] : '';
-              }
-              functionProcessed();
-            })
-            .catch(() => {
-              functionProcessed();
-            });
-        }
-        if (Object.keys(appsObj.versions).includes('vim')) {
-          exec('vim --version')
-            .then((res) => {
-              if (res.stdout) {
-                const version = res.stdout.split('\n')[0].match(/\d+(\.\d+)+/);
-                appsObj.versions.vim = version ? version[0] : '';
-              }
-              functionProcessed();
-            })
-            .catch(() => {
-              functionProcessed();
-            });
         }
       } catch {
         resolve(appsObj.versions);

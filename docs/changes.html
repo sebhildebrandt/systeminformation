@@ -87,7 +87,9 @@
           <li><code>fsSize()</code> added <code>inodes</code>, <code>inodesUsed</code> and <code>inodesUse</code> (Linux, macOS, BSD)</li>
           <li><code>disksIO()</code> added <code>disks</code> - IOs, bytes and busy time per disk (Linux, macOS, Windows)</li>
           <li><code>camera()</code> added <code>continuity</code> as connection type for iPhone / iPad Continuity Cameras and <code>model</code> from the camera model id (macOS)</li>
-          <li><code>mem()</code> added <code>swapin_sec</code> and <code>swapout_sec</code> (Linux)</li>
+          <li><code>mem()</code> added <code>swapin_sec</code>, <code>swapout_sec</code>, <code>pressure</code> (Linux) and <code>compressed</code> (Linux, macOS)</li>
+          <li><code>cpuCurrentLoad()</code> added <code>pressure</code> (Linux)</li>
+          <li><code>diskLayout()</code> added <code>wearPercent</code> (NVMe, needs smartctl)</li>
           <li><code>blockDevices()</code> added <code>partUuid</code>, <code>partLabel</code>, <code>partType</code>, <code>partFlags</code> and <code>partStart</code> (Linux)</li>
           <li><code>networkInterfaces()</code> added <code>bridgeMembers</code> (Linux, macOS) and <code>type</code> <code>can</code> for SocketCAN interfaces (Linux)</li>
           <li><code>pci()</code> added <code>iommuGroup</code> (Linux)</li>
@@ -137,7 +139,7 @@
             added <code>currentLoadIowait</code> / <code>rawCurrentLoadIowait</code> and per CPU <code>loadIowait</code> / <code>rawLoadIowait</code> (CPU time waiting for IO, the
             <code>wa</code> value of <code>top</code>) - Linux only, <code>0</code> elsewhere
           </li>
-          <li><code>versions()</code> added angular, cargo, composer, curl, dockerCompose, go, gradle, herd, laravel, podman, rails, ruby, rust, sqlite3, vim, vue</li>
+          <li><code>versions()</code> added angular, ansible, aws, cargo, clang, cmake, composer, curl, dockerCompose, ffmpeg, gh, go, gradle, helm, herd, kubectl, laravel, make, mariadb, pnpm, podman, rails, ruby, rust, sqlite3, terraform, uv, valkey, vim, vue</li>
           <li>
             <code>blockDevices()</code>
             ZFS pools and multi device btrfs file systems are now resolved like mdraid: every member gets its pool as <code>group</code> and one entry per pool is added, with the raid profile as

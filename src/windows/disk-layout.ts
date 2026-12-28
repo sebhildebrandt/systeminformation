@@ -1,7 +1,7 @@
 import { findObjectByKey, nextTick, toInt } from '../common';
 import { execOptsWin } from '../common/const';
 import { execSave } from '../common/exec';
-import { smartMonToolsInstalled } from '../common/filesys';
+import { applySmartData, smartMonToolsInstalled } from '../common/filesys';
 import { diskVendorFromModel } from '../common/mappings';
 import type { DiskLayoutData } from '../common/types';
 import { ps, psArray } from '../common/windows';
@@ -62,7 +62,8 @@ export const diskLayout = async (): Promise<DiskLayoutData[]> => {
           serialNum: diskSerialNum(device),
           interfaceType: String(device.InterfaceType || '').trim(),
           smartStatus: status === 'ok' ? 'Ok' : status === 'degraded' ? 'Degraded' : status === 'pred fail' ? 'Predicted Failure' : 'Unknown',
-          temperature: null
+          temperature: null,
+          wearPercent: null
         });
       }
     });
@@ -117,11 +118,7 @@ export const diskLayout = async (): Promise<DiskLayoutData[]> => {
                 const serialNum = smartData.serial_number;
                 const i = findObjectByKey(result, 'serialNum', serialNum);
                 if (i !== -1) {
-                  result[i].smartStatus = smartData.smart_status?.passed ? 'Ok' : smartData.smart_status?.passed === false ? 'Predicted Failure' : 'unknown';
-                  if (smartData.temperature?.current) {
-                    result[i].temperature = smartData.temperature.current;
-                  }
-                  result[i].smartData = smartData;
+                  applySmartData(result[i], smartData);
                 }
               }
             } catch {}

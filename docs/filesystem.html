@@ -220,6 +220,15 @@
                   <td>S.M.A.R.T temperature (if available)</td>
                 </tr>
                 <tr>
+                  <td>[0].wearPercent</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>used SSD life time in % (NVMe only, needs smartctl), can be above 100, null if not available</td>
+                </tr>
+                <tr>
                   <td>[0].smartData</td>
                   <td class="os-cell" data-os="L">X</td>
                   <td class="os-cell" data-os="B"></td>
@@ -255,7 +264,9 @@ console.log(data);</code></pre>
     firmwareRevision: '',
     serialNum: '...serial....',
     interfaceType: 'PCIe',
-    smartStatus: 'unknown',
+    smartStatus: 'Ok',
+    temperature: 38,
+    wearPercent: 2,
     smartData: {
       json_format_version: [Array],
       smartctl: [Object],

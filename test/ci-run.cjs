@@ -126,7 +126,7 @@ function buildTests(si) {
   };
 }
 
-// ponytail: versions probes ~50 tools; JVM cold starts (gradle/maven) push it past 20s on windows runners
+// ponytail: versions probes ~70 tools; JVM cold starts (gradle/maven) push it past 20s on windows runners
 const SLOW = new Set(['versions', 'npm', 'getStaticData', 'getDynamicData', 'getAllData', 'inetCheckSite', 'inetLatency', 'inetPublicIp']);
 
 async function runCi(si) {

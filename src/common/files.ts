@@ -50,6 +50,13 @@ export const readFileLines = async (file: string) => {
   }
 };
 
+// share of the last 10 seconds (in %) in which at least one task was stalled, null without PSI support
+export const readPressure = async (resource: 'cpu' | 'memory') => {
+  const some = (await readFileLines(`/proc/pressure/${resource}`)).find((line) => line.startsWith('some '));
+  const avg10 = some?.match(/ avg10=(\d+(?:\.\d+)?)/);
+  return avg10 ? parseFloat(avg10[1]) : null;
+};
+
 // replaces the `echo -n "key: "; cat <dir>/<key>` shell blobs - returns the same
 // `key: value` lines that getValue() expects
 export const readSysfsMany = async (dir: string, names: string[]) => {

@@ -146,7 +146,9 @@ export const initMemData = (): MemData => {
     writeback: 0,
     dirty: 0,
     swapin_sec: null,
-    swapout_sec: null
+    swapout_sec: null,
+    compressed: null,
+    pressure: null
   };
 };
 

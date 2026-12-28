@@ -1,7 +1,7 @@
 import { arch, loadavg, cpus as oscpu } from 'node:os';
 import { nextTick } from './common';
 import { DARWIN, LINUX, WINDOWS } from './common/const';
-import { readFileLines } from './common/files';
+import { readFileLines, readPressure } from './common/files';
 import type { CpuTopologyData, CurrentLoadData } from './common/types';
 
 const JIFFY_MS = 10;
@@ -111,8 +111,10 @@ export const cpuCurrentLoad = async (): Promise<CurrentLoadData> => {
 
   const loads = loadavg().map((x) => x / oscpu().length);
   let avgLoad = parseFloat(Math.max(...loads).toFixed(2));
+  const pressure = LINUX ? await readPressure('cpu') : null;
   let result: CurrentLoadData = {
     avgLoad: 0,
+    pressure,
     currentLoad: 0,
     currentLoadUser: 0,
     currentLoadSystem: 0,
@@ -248,6 +250,7 @@ export const cpuCurrentLoad = async (): Promise<CurrentLoadData> => {
     }
     result = {
       avgLoad: avgLoad,
+      pressure,
       currentLoad: ((totalLoad - _current_cpu.load) / currentTick) * 100,
       currentLoadUser: ((totalUser - _current_cpu.user) / currentTick) * 100,
       currentLoadSystem: ((totalSystem - _current_cpu.system) / currentTick) * 100,
@@ -328,6 +331,7 @@ export const cpuCurrentLoad = async (): Promise<CurrentLoadData> => {
     }
     result = {
       avgLoad: avgLoad,
+      pressure,
       currentLoad: _current_cpu.currentLoad,
       currentLoadUser: _current_cpu.currentLoadUser,
       currentLoadSystem: _current_cpu.currentLoadSystem,

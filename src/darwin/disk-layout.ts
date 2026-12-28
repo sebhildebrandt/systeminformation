@@ -2,6 +2,7 @@ import { nextTick } from '../common';
 import { MAX_BUFFER_SIZE } from '../common/const';
 import { plistParser, spItems, USB_DATA_TYPES } from '../common/darwin';
 import { exec, execSave } from '../common/exec';
+import { applySmartData } from '../common/filesys';
 import { diskVendorFromModel } from '../common/mappings';
 import type { DiskLayoutData } from '../common/types';
 
@@ -59,6 +60,7 @@ export const diskLayout = async (): Promise<DiskLayoutData[]> => {
               interfaceType: `PCIe ${disk.spnvme_linkwidth || ''}`.trim(), // util.getValue(lines, 'InterfaceType', ':', true).trim(),
               smartStatus: smartStatus(disk.smart_status),
               temperature: null,
+              wearPercent: null,
               bsdName: disk.bsd_name
             });
             addSmartCmds(disk.bsd_name);
@@ -89,6 +91,7 @@ export const diskLayout = async (): Promise<DiskLayoutData[]> => {
               interfaceType: `PCIe ${disk.spnvme_linkwidth || ''}`.trim(),
               smartStatus: smartStatus(disk.smart_status),
               temperature: null,
+              wearPercent: null,
               bsdName: disk.bsd_name
             });
             addSmartCmds(disk.bsd_name);
@@ -121,6 +124,7 @@ export const diskLayout = async (): Promise<DiskLayoutData[]> => {
                 interfaceType: 'USB',
                 smartStatus: smartStatus(disk.smart_status),
                 temperature: null,
+                wearPercent: null,
                 bsdName: media.bsd_name
               });
               addSmartCmds(media.bsd_name);
@@ -146,6 +150,7 @@ export const diskLayout = async (): Promise<DiskLayoutData[]> => {
                     interfaceType: 'USB',
                     smartStatus: smartStatus(subdisk.smart_status),
                     temperature: null,
+                    wearPercent: null,
                     bsdName: media.bsd_name
                   });
                 }
@@ -187,6 +192,7 @@ export const diskLayout = async (): Promise<DiskLayoutData[]> => {
           interfaceType: pd.protocol || '',
           smartStatus: smartStatus(pd.smart_status),
           temperature: null,
+          wearPercent: null,
           bsdName
         });
         cmdFullSmart += `${cmdFullSmart ? 'printf ",";' : ''}smartctl -a -j ${bsdName};`;
@@ -203,11 +209,7 @@ export const diskLayout = async (): Promise<DiskLayoutData[]> => {
 
         for (let i = 0; i < result.length; i++) {
           if (result[i].bsdName === bsdName) {
-            result[i].smartStatus = disk.smart_status?.passed ? 'Ok' : disk.smart_status?.passed === false ? 'Predicted Failure' : 'unknown';
-            if (disk.temperature?.current) {
-              result[i].temperature = disk.temperature.current;
-            }
-            result[i].smartData = disk;
+            applySmartData(result[i], disk);
           }
         }
       });

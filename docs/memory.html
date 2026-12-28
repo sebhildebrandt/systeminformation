@@ -193,6 +193,24 @@
                   <td class="os-cell" data-os="S"></td>
                   <td>pages swapped out per second since previous call (null on first call)</td>
                 </tr>
+                <tr>
+                  <td>compressed</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W"></td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>memory used by compressed pages in bytes (Linux: zswap + zram), null if not available</td>
+                </tr>
+                <tr>
+                  <td>pressure</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W"></td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>% of the last 10 seconds in which at least one process had to wait for memory (Linux PSI, <code>some avg10</code>), null if not available. In containers: value of the host</td>
+                </tr>
               </tbody>
             </table>
           </div>
@@ -217,7 +235,9 @@ console.log(data);</code></pre>
   swapused: 0,
   swapfree: 8589930496,
   swapin_sec: 0,
-  swapout_sec: 0
+  swapout_sec: 0,
+  compressed: 0,
+  pressure: 0
 }
 </pre>
             </div>

@@ -408,6 +408,7 @@ export type SerialPortData = {
 
 export type CurrentLoadData = {
   avgLoad: number;
+  pressure: number | null;
   currentLoad: number;
   currentLoadUser: number;
   currentLoadSystem: number;
@@ -535,6 +536,8 @@ export type MemData = {
   dirty: number;
   swapin_sec: number | null;
   swapout_sec: number | null;
+  compressed: number | null;
+  pressure: number | null;
 };
 
 export type MemLayoutData = {
@@ -608,27 +611,37 @@ export type VersionData = {
   node?: string;
   v8?: string;
   angular?: string;
+  ansible?: string;
   apache?: string;
+  aws?: string;
   bash?: string;
   bun?: string;
   cargo?: string;
+  clang?: string;
+  cmake?: string;
   composer?: string;
   curl?: string;
   deno?: string;
   docker?: string;
   dockerCompose?: string;
   dotnet?: string;
+  ffmpeg?: string;
   fish?: string;
   gcc?: string;
+  gh?: string;
   git?: string;
   go?: string;
   gradle?: string;
   grunt?: string;
   gulp?: string;
+  helm?: string;
   herd?: string;
   homebrew?: string;
   java?: string;
+  kubectl?: string;
   laravel?: string;
+  make?: string;
+  mariadb?: string;
   maven?: string;
   mongodb?: string;
   mysql?: string;
@@ -639,6 +652,7 @@ export type VersionData = {
   pip?: string;
   pip3?: string;
   pm2?: string;
+  pnpm?: string;
   podman?: string;
   postfix?: string;
   postgresql?: string;
@@ -650,9 +664,12 @@ export type VersionData = {
   ruby?: string;
   rust?: string;
   sqlite3?: string;
+  terraform?: string;
   tsc?: string;
   vi?: string;
   vim?: string;
+  uv?: string;
+  valkey?: string;
   virtualbox?: string;
   vue?: string;
   yarn?: string;
@@ -970,6 +987,7 @@ export type DiskLayoutData = {
   interfaceType: string;
   smartStatus: string;
   temperature: number | null;
+  wearPercent: number | null;
   bsdName?: string;
   smartData?: SmartData;
 };

@@ -4,7 +4,7 @@ import { initDiskIo, initFsBlockDevice, initFsStats } from './defaults';
 import { exec, execSecure } from './exec';
 import { cloneObj, decodeHexEscapes, getValue, sortByKey, toInt, unique } from './index';
 import { isSafePathSegment } from './security';
-import type { DisksIOData, DisksIODeviceData, FsBlockDevicesData } from './types';
+import type { DiskLayoutData, DisksIOData, DisksIODeviceData, FsBlockDevicesData, SmartData } from './types';
 
 // file systems without inode limit (e.g. btrfs, vfat) report 0 files
 export const inodeUsage = (files: number, ffree: number) => {
@@ -13,6 +13,19 @@ export const inodeUsage = (files: number, ffree: number) => {
   }
   const inodesUsed = files - ffree;
   return { inodes: files, inodesUsed, inodesUse: parseFloat(((100.0 * inodesUsed) / files).toFixed(2)) };
+};
+
+// fills all diskLayout() fields that come from the smartctl JSON
+export const applySmartData = (disk: DiskLayoutData, smart: SmartData) => {
+  // no status from smartctl (e.g. some USB adapters): keep the one the OS reported
+  if (typeof smart.smart_status?.passed === 'boolean') {
+    disk.smartStatus = smart.smart_status.passed ? 'Ok' : 'Predicted Failure';
+  }
+  if (smart.temperature?.current) {
+    disk.temperature = smart.temperature.current;
+  }
+  disk.wearPercent = smart.nvme_smart_health_information_log?.percentage_used ?? null;
+  disk.smartData = smart;
 };
 
 let _smartMonToolsInstalled: boolean | null = null;

@@ -1,8 +1,8 @@
-import { readFile } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
 import { freemem, totalmem } from 'node:os';
 import { getValue, nextTick, toInt } from '../common';
 import { initMemData } from '../common/defaults';
-import { readFileLines } from '../common/files';
+import { readFileLines, readPressure } from '../common/files';
 import type { MemData } from '../common/types';
 
 // ZFS keeps its ARC outside the page cache - the data buffers are raw pages, so no /proc/meminfo
@@ -45,6 +45,20 @@ const swapActivity = async () => {
     _swap.ms = now;
   }
   return { swapin_sec: _swap.swapin_sec, swapout_sec: _swap.swapout_sec };
+};
+
+// memory occupied by zswap and zram (mm_stat: orig_data_size compr_data_size mem_used_total ...)
+export const compressedMemory = async (meminfo: string[]) => {
+  const zswap = getValue(meminfo, 'zswap');
+  let compressed = zswap ? toInt(zswap) * 1024 : null;
+  const devices = (await readdir('/sys/block').catch(() => [])).filter((name) => /^zram\d+$/.test(name));
+  for (const device of devices) {
+    const mmStat = (await readFileLines(`/sys/block/${device}/mm_stat`))[0]?.trim().split(/\s+/) || [];
+    if (mmStat.length > 2) {
+      compressed = (compressed || 0) + toInt(mmStat[2]);
+    }
+  }
+  return compressed;
 };
 
 export const mem = async (): Promise<MemData> => {
@@ -102,7 +116,9 @@ export const mem = async (): Promise<MemData> => {
       swapfree,
       writeback,
       dirty,
-      ...(await swapActivity())
+      ...(await swapActivity()),
+      compressed: await compressedMemory(lines),
+      pressure: await readPressure('memory')
     };
   } catch {}
   return defaults;

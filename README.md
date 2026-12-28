@@ -341,6 +341,8 @@ Full function reference with examples can be found at [https://systeminformation
 |                | swapfree              | X     | X   | X   | X   | X   |                                                                   |
 |                | swapin_sec            | X     |     |     |     |     | pages swapped in per sec. (* see notes)                           |
 |                | swapout_sec           | X     |     |     |     |     | pages swapped out per sec. (* see notes)                          |
+|                | compressed            | X     |     | X   |     |     | used by compressed memory (zswap, zram), or null                  |
+|                | pressure              | X     |     |     |     |     | % of time waiting for memory (last 10 s, PSI), or null            |
 | si.memLayout() | [{...}]               | X     | X   | X   | X   |     | Memory Layout (array)                                             |
 |                | [0].size              | X     | X   | X   | X   |     | size in bytes                                                     |
 |                | [0].bank              | X     | X   |     | X   |     | memory bank                                                       |
@@ -505,6 +507,7 @@ On Linux, `si.gpu()` also covers the integrated GPU of NVIDIA Tegra / Jetson boa
 | -------------------------------- | ----------------- | ----- | --- | --- | --- | --- | ------------------------------------------------------------------------------------------------ |
 | si.cpuCurrentLoad()              | {...}             | X     |     | X   | X   | X   | CPU-Load<br>`currentLoad()` is deprecated (alias)                                                |
 |                                  | avgLoad           | X     |     | X   | X   | X   | average load<br>(Windows: approximated, see docs)                                                |
+|                                  | pressure          | X     |     |     |     |     | % of time processes had to wait for the CPU (last 10 s, PSI), or null                            |
 |                                  | currentLoad       | X     |     | X   | X   | X   | CPU load in %                                                                                    |
 |                                  | currentLoadUser   | X     |     | X   | X   | X   | CPU load user in %                                                                               |
 |                                  | currentLoadSystem | X     |     | X   | X   | X   | CPU load system in %                                                                             |
@@ -589,6 +592,7 @@ On Linux, `si.gpu()` also covers the integrated GPU of NVIDIA Tegra / Jetson boa
 |                            | [0].interfaceType     | X     |     |     | X   |     | SATA, PCIe, ...                                                                                                     |
 |                            | [0].smartStatus       | X     |     | X   | X   |     | S.M.A.R.T Status (see Known Issues)                                                                                 |
 |                            | [0].temperature       | X     |     |     | X   |     | S.M.A.R.T temperature                                                                                               |
+|                            | [0].wearPercent       | X     |     | X   | X   |     | used SSD life time in % (NVMe, needs smartctl), or null                                                             |
 |                            | [0].smartData         | X     |     |     | X   |     | full S.M.A.R.T data from smartctl<br>requires at least smartmontools 7.0                                            |
 | si.blockDevices()          | [{...}]               | X     |     | X   | X   |     | returns array of disks, partitions,<br>raids, pools and roms                                                        |
 |                            | [0].name              | X     |     | X   | X   |     | name                                                                                                                |

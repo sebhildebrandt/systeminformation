@@ -24,6 +24,7 @@ export const mem = async (): Promise<MemData> => {
     const purgeable = (parseInt(getValue(lines, 'Pages purgeable'), 10) || 0) * pageSize;
     const anonymous = (parseInt(getValue(lines, 'Anonymous pages'), 10) || 0) * pageSize;
 
+    result.compressed = compressed;
     result.active = anonymous - purgeable + wired + compressed;
     result.reclaimable = (parseInt(getValue(lines, 'Pages inactive'), 10) || 0) * pageSize;
     result.buffcache = result.used - result.active;

@@ -535,6 +535,160 @@ test('MAC fallback: interface names of containers and VLANs (eth0@if34), LANG co
   assert.strictEqual(run('')[1], 'UTF-8');
 });
 
+test('versions: recorded outputs of table driven tools', () => {
+  const { TOOLS } = require('../dist/versions.js');
+  const outputs = [
+    ['angular', '\n     _\n / \\\\ : x\n\nAngular CLI: 22.1.6\nNode: 24.1.0', '22.1.6'],
+    ['angular', 'Angular CLI       : 22.3.2\nNode.js : 24', '22.3.2'],
+    ['ansible', 'ansible [core 2.22.1]\n  config file = None', '2.22.1'],
+    ['ansible', 'ansible 2.9.6\n  config file = None', '2.9.6'],
+    ['apache', 'Server version: Apache/2.4.58 (Ubuntu)\nServer built: x', '2.4.58'],
+    ['aws', 'aws-cli/2.40.2 Python/3.14.11 Linux/6.12.76', '2.40.2'],
+    ['bash', 'GNU bash, version 5.2.37(1)-release (x86_64-pc-linux-gnu)', '5.2.37'],
+    ['bun', '1.4.2\n', '1.4.2'],
+    ['cargo', 'cargo 1.90.0 (840b83a10 2025-07-30)', '1.90.0'],
+    ['clang', 'Apple clang version 21.0.0 (clang-2100.5.3.3)\nTarget: arm64', '21.0.0'],
+    ['clang', 'Alpine clang version 23.1.6\nTarget: aarch64', '23.1.6'],
+    ['cmake', 'cmake version 4.3.4\n', '4.3.4'],
+    ['composer', 'Composer version 2.11.3 2026-11-24 10:14:18', '2.11.3'],
+    ['curl', 'curl 8.14.1 (x86_64) libcurl/8.14.1', '8.14.1'],
+    ['deno', 'deno 2.9.10\n', '2.9.10'],
+    ['docker', 'Docker version 29.5.3, build d1c06ef', '29.5.3'],
+    ['dockerCompose', 'Docker Compose version v5.1.4\n', 'v5.1.4'],
+    ['dockerCompose', 'docker-compose version 1.29.2, build 5becea4c\n', '1.29.2, build 5becea4c'],
+    ['ffmpeg', 'ffmpeg version 9.1 Copyright (c) 2000-2026 the FFmpeg developers', '9.1'],
+    ['fish', 'fish, version 4.0.2\r\n', '4.0.2'],
+    ['gh', 'gh version 2.106.0 (2026-11-25)\nhttps://github.com', '2.106.0'],
+    ['git', 'git version 2.54.0 (Apple Git-157)', '2.54.0'],
+    ['git', 'git version 2.54.0.windows.1\r\n', '2.54.0.windows.1'],
+    ['go', 'go version go1.25.1 linux/arm64', '1.25.1'],
+    ['go', 'go version devel go1.28-a1b2c3d Tue Dec 1 2026 linux/arm64', '1.28-a1b2c3d'],
+    ['gradle', 'Welcome to Gradle 9.1.0!\n\n------\nGradle 9.1.0\n------', '9.1.0'],
+    ['grunt', 'grunt-cli v1.5.0\ngrunt v1.6.1', '1.5.0'],
+    ['gulp', '[10:00:00] CLI version 3.9.1\n[10:00:00] Local version 3.9.1', '3.9.1'],
+    ['gulp', 'CLI version: 3.1.0\nLocal version: Unknown', '3.1.0'],
+    ['helm', 'v3.19.0+g3d8990f\n', '3.19.0'],
+    ['herd', 'Herd 2.3.0\n', '2.3.0'],
+    ['homebrew', 'Homebrew 7.0.21\n', '7.0.21'],
+    ['java', 'openjdk version "21.0.13.1" 2026-11-17\nOpenJDK Runtime Environment', '21.0.13.1'],
+    ['java', 'Picked up JAVA_TOOL_OPTIONS: -Dx=1\njava version "1.8.0_402"', '1.8.0_402'],
+    ['kubectl', 'Client Version: v1.34.1\nKustomize Version: v5.7.1', '1.34.1'],
+    ['kubectl', 'Client Version: version.Info{Major:"1", Minor:"27", GitVersion:"v1.27.3", GitCommit:"25b4e4"}', '1.27.3'],
+    ['laravel', 'Laravel Installer 5.31.1\n', '5.31.1'],
+    ['make', 'GNU Make 4.4.1\nBuilt for aarch64', '4.4.1'],
+    ['mariadb', 'mariadb  Ver 15.1 Distrib 10.11.20-MariaDB, for osx10.23 (arm64) using  EditLine wrapper', '10.11.20'],
+    ['mariadb', 'mariadb from 11.8.10-MariaDB, client 15.2 for Linux (aarch64) using readline 5.1', '11.8.10'],
+    ['maven', 'Apache Maven 3.9.11 (3e54c93a)\nMaven home: x', '3.9.11'],
+    ['mongodb', 'db version v8.0.13\nBuild Info: {', '8.0.13'],
+    ['nginx', 'nginx version: nginx/1.24.0 (Ubuntu)\n', '1.24.0'],
+    ['nginx', 'nginx version: openresty/1.27.1.2\n', '1.27.1.2'],
+    ['node', 'v24.16.0\n', '24.16.0'],
+    ['npm', '11.13.0\r\n', '11.13.0'],
+    ['perl', '\nThis is perl 5, version 34, subversion 1 (v5.34.1) built for darwin\n(with 2 registered patches)', '5.34.1'],
+    ['php', 'PHP 7.4.3-4ubuntu2.18 (cli) (built: x)', '7.4.3'],
+    ['pip', 'pip 26.1.2 from /usr/lib/python3/site-packages/pip (python 3.13)', '26.1.2'],
+    ['pip3', 'WARNING: something\npip 26.1.2 from /usr/lib/python3/site-packages/pip (python 3.13)', '26.1.2'],
+    ['pnpm', '11.29.0\n', '11.29.0'],
+    ['podman', 'podman version 5.6.1\n', '5.6.1'],
+    ['postfix', 'mail_version = 3.10.4\nmilter_macro_v = $mail_name $mail_version', '3.10.4'],
+    ['python3', 'Python 3.13.13\n', '3.13.13'],
+    ['python3', 'Python was not found; run without arguments to install from the Microsoft Store', undefined],
+    ['rails', 'Rails 8.0.2\n', '8.0.2'],
+    ['rails', 'Rails is not currently installed on this system. To get the latest version, simply type:', undefined],
+    ['redis', 'Redis server v=8.2.1 sha=00000000:1 malloc=jemalloc-5.3.0', '8.2.1'],
+    ['ruby', 'ruby 2.6.10p210 (2022-04-12 revision 67958)', '2.6.10p210'],
+    ['rust', 'rustc 1.90.0-nightly (abc 2025-07-30)', '1.90.0-nightly'],
+    ['sqlite3', '3.54.0 2026-11-01 abc (64-bit)', '3.54.0'],
+    ['terraform', 'Terraform v1.14.0\non linux_arm64', '1.14.0'],
+    ['tsc', 'Version 6.0.3\n', '6.0.3'],
+    ['uv', 'uv 0.13.10 (Homebrew 2026-11-24 aarch64-apple-darwin)', '0.13.10'],
+    ['valkey', 'Valkey server v=9.2.2 sha=00000000:1 malloc=libc bits=64', '9.2.2'],
+    ['vi', 'VIM - Vi IMproved 9.1 (2024 Jan 02, compiled Nov 14)', 'VIM - Vi IMproved 9.1'],
+    ['vim', 'NVIM v0.11.4\nLuaJIT 2.1.17', '0.11.4'],
+    ['vue', '@vue/cli 5.0.8\n', '5.0.8'],
+    ['yarn', '1.22.22\n', '1.22.22'],
+    ['zsh', 'zsh 5.9 (arm64-apple-darwin25.0)', '5.9']
+  ];
+  for (const [key, output, version] of outputs) {
+    assert.strictEqual(output.match(TOOLS.find((tool) => tool.key === key).version)?.[1], version, key);
+  }
+  assert.deepStrictEqual([...new Set(outputs.map(([key]) => key))], TOOLS.map((tool) => tool.key));
+});
+
+// loads dist modules with patched file reads, on a simulated linux
+const runLinux = (files, blockDevices, code) => {
+  const script = `
+    Object.defineProperty(process, 'platform', { value: 'linux' });
+    const fsp = require('node:fs/promises');
+    const files = ${JSON.stringify(files)};
+    fsp.readFile = async (f) => { if (files[f] === undefined) throw new Error('ENOENT'); return files[f]; };
+    fsp.readdir = async () => ${JSON.stringify(blockDevices)};
+    const dist = ${JSON.stringify(require('node:path').join(__dirname, '..', 'dist'))};
+    (async () => { ${code} })();`;
+  return JSON.parse(require('node:child_process').execFileSync(process.execPath, ['-e', script], { encoding: 'utf8' }));
+};
+
+test('pressure and compressed memory (linux)', () => {
+  const code = `
+    const { compressedMemory } = require(dist + '/linux/mem.js');
+    const { readPressure } = require(dist + '/common/files.js');
+    const meminfo = (files['/proc/meminfo'] || '').split('\\n');
+    console.log(JSON.stringify([await compressedMemory(meminfo), await readPressure('memory'), await readPressure('cpu')]));`;
+  const psi = 'some avg10=12.34 avg60=1.00 avg300=0.10 total=5\nfull avg10=99.00 avg60=0.00 avg300=0.00 total=0\n';
+  const zram = { '/sys/block/zram0/mm_stat': '  4096000  1000000  1200000        0  1200000  0  0  0  0\n' };
+  assert.deepStrictEqual(runLinux({ '/proc/meminfo': 'Zswap:  100 kB\nZswapped:  900 kB', '/proc/pressure/memory': psi, ...zram }, ['sda', 'zram0'], code), [100 * 1024 + 1200000, 12.34, null]);
+  assert.deepStrictEqual(runLinux({ '/proc/meminfo': 'Zswap:  0 kB', '/proc/pressure/cpu': psi.replace('12.34', '0.00') }, ['sda'], code), [0, null, 0]);
+  assert.deepStrictEqual(runLinux({}, ['sda'], code), [null, null, null]);
+});
+
+test('diskLayout wearPercent: NVMe only (linux)', () => {
+  const disks = { blockdevices: ['nvme0n1', 'nvme1n1', 'sda'].map((name) => ({ name, type: 'disk', size: 1000, model: 'X' })) };
+  const smart = [
+    { smartctl: { argv: ['/dev/nvme0n1'] }, smart_status: { passed: true }, nvme_smart_health_information_log: { percentage_used: 0 } },
+    { smartctl: { argv: ['/dev/nvme1n1'] }, smart_status: { passed: true }, nvme_smart_health_information_log: { percentage_used: 104 } },
+    { smartctl: { argv: ['/dev/sda'] }, smart_status: { passed: true } }
+  ];
+  const code = `
+    require('node:child_process').exec = (cmd, options, callback) => callback(null, {
+      stdout: cmd.includes('lsblk') ? ${JSON.stringify(JSON.stringify(disks))} : ${JSON.stringify(smart.map((disk) => JSON.stringify(disk)).join(','))},
+      stderr: ''
+    });
+    const { diskLayout } = require(dist + '/linux/disk-layout.js');
+    console.log(JSON.stringify((await diskLayout()).map((disk) => disk.wearPercent)));`;
+  assert.deepStrictEqual(runLinux({}, [], code), [0, 104, null]);
+});
+
+test('versions: tools run without network access and with the current PATH', async () => {
+  if (process.platform === 'win32') {
+    return;
+  }
+  const fs = require('node:fs');
+  const { versions } = require('../dist');
+  const dir = fs.mkdtempSync(require('node:path').join(require('node:os').tmpdir(), 'si-env-'));
+  const path = process.env.PATH;
+  try {
+    fs.writeFileSync(`${dir}/yarn`, '#!/bin/sh\necho "corepack=$COREPACK_ENABLE_NETWORK,checkpoint=$CHECKPOINT_DISABLE"\n', { mode: 0o755 });
+    process.env.PATH = `${dir}:${path}`;
+    assert.deepStrictEqual(await versions('yarn'), { yarn: 'corepack=0,checkpoint=1' });
+  } finally {
+    process.env.PATH = path;
+    fs.rmSync(dir, { recursive: true });
+  }
+});
+
+test('applySmartData: status, temperature, wear', () => {
+  const { applySmartData } = require('../dist/common/filesys.js');
+  const apply = (smart) => {
+    const disk = { smartStatus: 'Degraded', temperature: null, wearPercent: null };
+    applySmartData(disk, smart);
+    assert.strictEqual(disk.smartData, smart);
+    return [disk.smartStatus, disk.temperature, disk.wearPercent];
+  };
+  assert.deepStrictEqual(apply({ smart_status: { passed: true }, temperature: { current: 38 }, nvme_smart_health_information_log: { percentage_used: 0 } }), ['Ok', 38, 0]);
+  assert.deepStrictEqual(apply({ smart_status: { passed: false } }), ['Predicted Failure', null, null]);
+  assert.deepStrictEqual(apply({}), ['Degraded', null, null]);
+});
+
 test('child_process is only used through common/exec (fixed cwd)', () => {
   const fs = require('node:fs');
   const path = require('node:path');
