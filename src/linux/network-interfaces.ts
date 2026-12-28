@@ -84,7 +84,7 @@ const getNmcliValue = (stdout: string, property: string) => grep(stdout, propert
 const readInterfacesLines = async (file: string): Promise<string[]> => {
   if (file.includes('*') || file.includes('?')) {
     try {
-      const rx = new RegExp(`^${basename(file).replace(/\./g, '\\.').replace(/\*/g, '.*').replace(/\?/g, '.')}$`);
+      const rx = new RegExp(`^${basename(file).replace(/[\\.]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.')}$`);
       const names = (await readdir(dirname(file))).filter((n) => rx.test(n) && isSafePathSegment(n)).sort();
       const out: string[] = [];
       for (const n of names) {

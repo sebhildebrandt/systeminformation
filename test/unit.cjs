@@ -692,6 +692,25 @@ test('applySmartData: status, temperature, wear', () => {
   assert.deepStrictEqual(apply({}), ['Degraded', null, null]);
 });
 
+test('checkLinuxDCHPInterfaces: glob in the source directive, backslash is literal', async () => {
+  const fs = require('node:fs');
+  const { join } = require('node:path');
+  const { checkLinuxDCHPInterfaces } = require('../dist/linux/network-interfaces.js');
+  const dir = fs.mkdtempSync(join(require('node:os').tmpdir(), 'si-nic-'));
+  try {
+    for (const name of ['a1.cfg', 'eth0.cfg', 'eth1xcfg']) {
+      fs.writeFileSync(join(dir, name), `iface ${name.slice(0, -4)} inet dhcp\n`);
+    }
+    const nics = (glob) => checkLinuxDCHPInterfaces(join(dir, glob));
+    assert.deepStrictEqual(await nics('*.cfg'), ['a1', 'eth0']);
+    assert.deepStrictEqual(await nics('eth?.cfg'), ['eth0']);
+    assert.deepStrictEqual(await nics('[b-e]*'), ['eth0', 'eth1']);
+    assert.deepStrictEqual(await nics('a\\d*'), []);
+  } finally {
+    fs.rmSync(dir, { recursive: true });
+  }
+});
+
 test('versions (windows): ng, grunt, gulp, mvn, pm2, rails are not started, powershell version', () => {
   const fs = require('node:fs');
   const { join } = require('node:path');
