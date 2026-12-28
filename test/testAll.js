@@ -127,6 +127,43 @@ function macOfContainerInterface() {
   });
 }
 
+// versions() on a simulated platform, returns the versions and the started commands
+function simulatedVersions(platform, apps) {
+  const fs = require('fs');
+  const path = require('path');
+  const dir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'si-wün-'));
+  const files = [];
+  const dirs = [dir, path.join(dir, 'node_modules')];
+  fs.mkdirSync(dirs[1]);
+  [
+    ['grunt', 'grunt-cli', '1.5.0'],
+    ['gulp', 'gulp-cli', '3.1.0'],
+    ['pm2', 'pm2', '7.1.4']
+  ].forEach((tool) => {
+    const pkg = path.join(dirs[1], tool[1]);
+    dirs.push(pkg);
+    files.push(path.join(dir, `${tool[0]}.cmd`), path.join(pkg, 'package.json'));
+    fs.mkdirSync(pkg);
+    fs.writeFileSync(path.join(dir, `${tool[0]}.cmd`), '');
+    fs.writeFileSync(path.join(pkg, 'package.json'), JSON.stringify({ version: tool[2] }));
+  });
+  const script = `
+    Object.defineProperty(process, 'platform', { value: '${platform}' });
+    process.env.PATH = ${JSON.stringify(['.', '', path.join(dir, 'missing'), dir].join(path.delimiter))};
+    const calls = [];
+    require('child_process').exec = (cmd, opts, cb) => { calls.push(cmd); (cb || opts)(null, 'CLI version: 3.1.0\\nLocal version: Unknown\\n'); };
+    const util = require(${JSON.stringify(require.resolve('../lib/util'))});
+    util.powerShell = () => Promise.resolve('\\r\\nName      Value\\r\\nPSVersion      5.1.26100.8875      \\r\\nPSEdition      Desktop\\r\\n');
+    require(${JSON.stringify(require.resolve('../lib/osinfo'))}).versions('${apps}').then((v) => console.log(JSON.stringify([v, calls])));`;
+  return new Promise((resolve) => {
+    require('child_process').execFile(process.execPath, ['-e', script], (error, stdout, stderr) => {
+      files.forEach((f) => fs.unlinkSync(f));
+      dirs.reverse().forEach((d) => fs.rmdirSync(d));
+      resolve(error ? stderr : stdout.trim());
+    });
+  });
+}
+
 // all modules must use util.execCwd, util.execSyncCwd, util.execFileSyncCwd (fixed cwd)
 function rawChildProcessUsage() {
   const fs = require('fs');
@@ -184,6 +221,14 @@ async function regressions() {
     checks.push(toolsRunFromCwd().then((out) => ({ name: 'no tools from the working directory (relative PATH entry)', ok: out === '', detail: out })));
   }
   checks.push(macOfContainerInterface().then((out) => ({ name: 'MAC address of eth0@if34', ok: out === '{"eth0":"aa:bb:cc:00:00:01"}', detail: out })));
+  checks.push(
+    simulatedVersions('win32', 'grunt, gulp, pm2, powershell').then((out) => ({
+      name: 'versions() on windows does not start grunt, gulp, pm2',
+      ok: out === '[{"grunt":"1.5.0","gulp":"3.1.0","pm2":"7.1.4","powershell":"5.1.26100.8875"},[]]',
+      detail: out
+    }))
+  );
+  checks.push(simulatedVersions('linux', 'gulp').then((out) => ({ name: 'versions() gulp version only', ok: out === '[{"gulp":"3.1.0"},["gulp --version"]]', detail: out })));
   const raw = rawChildProcessUsage();
   checks.push({ name: 'child_process only used with fixed cwd', ok: raw.length === 0, detail: raw.join() });
   return Promise.all(checks);
