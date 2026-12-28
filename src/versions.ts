@@ -1,4 +1,6 @@
+import { readdir, readFile } from 'node:fs/promises';
 import { release } from 'node:os';
+import { delimiter, isAbsolute, join } from 'node:path';
 import { getValue, semverCompare } from './common';
 import { DARWIN, FREEBSD, NETBSD, OPENBSD, VBOXMANAGE, WINDOWS } from './common/const';
 import { darwinXcodeExists } from './common/darwin';
@@ -14,9 +16,6 @@ const env = () => ({ ...process.env, COREPACK_ENABLE_NETWORK: '0', CHECKPOINT_DI
 const exec = (cmd: string) => execCmd(cmd, { encoding: 'utf8', timeout: EXEC_TIMEOUT, env: env() });
 const execSave = (cmd: string) => execSaveCmd(cmd, { timeout: EXEC_TIMEOUT, env: env() });
 
-// npm shims need the extension on windows
-const CMD = WINDOWS ? '.cmd' : '';
-
 // macOS: some commands are stubs that open an install dialog when the tool is missing
 const xcodeOr =
   (...homebrewPaths: string[]) =>
@@ -27,8 +26,22 @@ const javaInstalled = async () => {
   return stdout !== '' && !stdout.toLowerCase().includes('no java runtime');
 };
 
-export const TOOLS: { key: string; cmd: string; version: RegExp; darwinCheck?: () => Promise<boolean> }[] = [
-  { key: 'angular', cmd: 'ng version', version: /^angular cli[^:\n]*:\s*(\S+)/im },
+// windows: every user may create folders in C:\ and these tools run code from there
+// (node_modules, .gulp.js, .mvn), so they are not started - the version is read from their files
+// no `where`: its output is not UTF-8, paths with special characters would be lost
+const toolDir = async (file: string) => {
+  for (const dir of (process.env.PATH || '').split(delimiter)) {
+    if (isAbsolute(dir) && (await fileExists(join(dir, file)))) {
+      return dir;
+    }
+  }
+  throw new Error(`${file} not found`);
+};
+const packageVersion = (file: string, name: string) => async () => JSON.parse(await readFile(join(await toolDir(file), 'node_modules', name, 'package.json'), 'utf8')).version;
+const mavenVersion = async () => (await readdir(join(await toolDir('mvn.cmd'), '..', 'lib'))).join('\n').match(/^maven-core-(.+)\.jar$/m)?.[1];
+
+export const TOOLS: { key: string; cmd: string; version: RegExp; darwinCheck?: () => Promise<boolean>; windowsVersion?: () => Promise<string | undefined> }[] = [
+  { key: 'angular', cmd: 'ng version', version: /^angular cli[^:\n]*:\s*(\S+)/im, windowsVersion: packageVersion('ng.cmd', '@angular/cli') },
   { key: 'ansible', cmd: 'ansible --version', version: /^ansible (?:\[core )?(\d[^\s\]]*)/m },
   { key: 'apache', cmd: 'apachectl -v 2>&1', version: /^[^:\n]*:\s*Apache\/([^\s(]+)/ },
   { key: 'aws', cmd: 'aws --version', version: /^aws-cli\/(\S+)/m },
@@ -48,8 +61,8 @@ export const TOOLS: { key: string; cmd: string; version: RegExp; darwinCheck?: (
   { key: 'git', cmd: 'git --version', version: /^git version (\S+)/m, darwinCheck: xcodeOr('/usr/local/Cellar/git', '/opt/homebrew/bin/git') },
   { key: 'go', cmd: 'go version', version: /^go version .*?\bgo(\d\S*)/ },
   { key: 'gradle', cmd: 'gradle -v', version: /^gradle (\S+)/im },
-  { key: 'grunt', cmd: `grunt${CMD} --version`, version: /cli v(\S+)/i },
-  { key: 'gulp', cmd: `gulp${CMD} --version`, version: /version:? (\S+)/i },
+  { key: 'grunt', cmd: 'grunt --version', version: /cli v(\S+)/i, windowsVersion: packageVersion('grunt.cmd', 'grunt-cli') },
+  { key: 'gulp', cmd: 'gulp --version', version: /version:? (\S+)/i, windowsVersion: packageVersion('gulp.cmd', 'gulp-cli') },
   { key: 'helm', cmd: 'helm version --short', version: /^v(\d[^\s+]*)/m },
   { key: 'herd', cmd: 'herd --version', version: /^\S+ (\S+)/ },
   { key: 'homebrew', cmd: 'brew --version', version: /^homebrew (\S+)/i },
@@ -60,7 +73,7 @@ export const TOOLS: { key: string; cmd: string; version: RegExp; darwinCheck?: (
   { key: 'laravel', cmd: 'laravel --version', version: /^\S+ \S+ (\S+)/ },
   { key: 'make', cmd: FREEBSD || NETBSD || OPENBSD ? 'gmake --version' : 'make --version', version: /^GNU Make (\S+)/m, darwinCheck: xcodeOr() },
   { key: 'mariadb', cmd: 'mariadb --version', version: /(\d[\d.]*)-MariaDB/i },
-  { key: 'maven', cmd: 'mvn --version', version: /^\S+ \S+ (\S+)/ },
+  { key: 'maven', cmd: 'mvn --version', version: /^\S+ \S+ (\S+)/, windowsVersion: mavenVersion },
   { key: 'mongodb', cmd: 'mongod --version', version: /^db version v([\d.]+)/ },
   { key: 'nginx', cmd: 'nginx -v 2>&1', version: /^\w+ version: [^/\n]+\/(\S+)/im },
   { key: 'node', cmd: 'node -v', version: /^v?(\S+)/ },
@@ -69,18 +82,21 @@ export const TOOLS: { key: string; cmd: string; version: RegExp; darwinCheck?: (
   { key: 'php', cmd: 'php -v', version: /^PHP ([\d.]+)/ },
   { key: 'pip', cmd: 'pip -V 2>&1', version: /^pip (\S+)/m, darwinCheck: xcodeOr('/usr/local/Cellar/pip', '/opt/homebrew/bin/pip') },
   { key: 'pip3', cmd: 'pip3 -V 2>&1', version: /^pip (\S+)/m, darwinCheck: xcodeOr('/usr/local/Cellar/pip3', '/opt/homebrew/bin/pip3') },
+  // the first start prints [PM2] messages in front of the version
+  { key: 'pm2', cmd: 'pm2 -v', version: /(?:^|\n)(\d\S*)\s*$/, windowsVersion: packageVersion('pm2.cmd', 'pm2') },
   { key: 'pnpm', cmd: 'pnpm -v', version: /^(\d+\.\S+)/m },
   { key: 'podman', cmd: 'podman --version', version: /^\S+ \S+ (\S+)/ },
   { key: 'postfix', cmd: 'postconf -d | grep mail_version', version: /^mail_version = (\S+)/m },
   { key: 'python3', cmd: 'python3 -V 2>&1', version: /^python (\d\S*)/im, darwinCheck: xcodeOr('/usr/local/Cellar/python3', '/opt/homebrew/bin/python3') },
   // the 'rails' stub answers with a hint text when rails is not installed
-  { key: 'rails', cmd: 'rails -v', version: /^Rails\s+(\d+(?:\.\d+)*)/i },
+  // windows: rails would run C:\bin\rails or C:\script\rails, gem without --norc plugins from C:\ProgramData\gemrc
+  { key: 'rails', cmd: WINDOWS ? 'gem list --norc --local --exact rails' : 'rails -v', version: /^Rails\s+\(?(\d+(?:\.\d+)*)/i },
   { key: 'redis', cmd: 'redis-server --version', version: /\bv=(\S+)/ },
   { key: 'ruby', cmd: 'ruby -v', version: /^ruby (\S+)/ },
   { key: 'rust', cmd: 'rustc --version', version: /^rustc (\S+)/ },
   { key: 'sqlite3', cmd: 'sqlite3 --version', version: /^(\S+)/ },
   { key: 'terraform', cmd: 'terraform version', version: /^Terraform v(\S+)/m },
-  { key: 'tsc', cmd: `tsc${CMD} --version`, version: /version (\S+)/i },
+  { key: 'tsc', cmd: WINDOWS ? 'tsc.cmd --version' : 'tsc --version', version: /version (\S+)/i },
   { key: 'uv', cmd: 'uv --version', version: /^uv (\S+)/m },
   { key: 'valkey', cmd: 'valkey-server --version', version: /\bv=(\S+)/ },
   { key: 'vi', cmd: 'vi --version', version: /^([^(\n]*[^\s(])/ },
@@ -219,9 +235,11 @@ export const versions = async (apps?: string | string[]): Promise<VersionData> =
       })();
 
       try {
-        const toolVersion = async ({ key, cmd, version, darwinCheck }: (typeof TOOLS)[number]) => {
+        const toolVersion = async ({ key, cmd, version, darwinCheck, windowsVersion }: (typeof TOOLS)[number]) => {
           try {
-            if (!DARWIN || !darwinCheck || (await darwinCheck())) {
+            if (WINDOWS && windowsVersion) {
+              appsObj.versions[key] = (await windowsVersion()) || '';
+            } else if (!DARWIN || !darwinCheck || (await darwinCheck())) {
               const { stdout } = await exec(cmd);
               appsObj.versions[key] = stdout.match(version)?.[1] || '';
             }
@@ -238,22 +256,6 @@ export const versions = async (apps?: string | string[]): Promise<VersionData> =
                 const openssl = openssl_string.split(' ');
                 appsObj.versions.systemOpenssl = openssl.length > 0 ? openssl[1] : openssl[0];
                 appsObj.versions.systemOpensslLib = openssl.length > 0 ? openssl[0] : 'openssl';
-              }
-              functionProcessed();
-            })
-            .catch(() => {
-              functionProcessed();
-            });
-        }
-        if (Object.keys(appsObj.versions).includes('pm2')) {
-          exec(`pm2${CMD} -v`)
-            .then((res) => {
-              if (res.stdout) {
-                const lines = res.stdout.split('\n').slice(0, -1);
-                const pm2 = lines[lines.length - 1];
-                if (!pm2.startsWith('[PM2]')) {
-                  appsObj.versions.pm2 = pm2;
-                }
               }
               functionProcessed();
             })
@@ -415,11 +417,7 @@ export const versions = async (apps?: string | string[]): Promise<VersionData> =
           if (WINDOWS) {
             ps.exec('$PSVersionTable')
               .then((stdout: any) => {
-                const lines = (stdout ? stdout.toString() : '')
-                  .toLowerCase()
-                  .split('\n')
-                  .map((line: string) => line.replace(/ +/g, ' ').replace(/ +/g, ':'));
-                appsObj.versions.powershell = getValue(lines, 'psversion');
+                appsObj.versions.powershell = String(stdout || '').match(/^PSVersion\s+(\S+)/im)?.[1] || '';
                 functionProcessed();
               })
               .catch(() => {

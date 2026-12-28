@@ -35,6 +35,23 @@
       <nav class="sidebar" id="sidebar" aria-label="Documentation"></nav>
       <main class="doc" id="main">
         <h1>Security Advisories</h1>
+        <h2>versions(): Code Execution via Folders in the Root of the System Drive (Windows)</h2>
+        <p>
+          <strong>Affected versions:</strong> &lt; 5.33.44, version 6 &lt; 6.6.1 (Windows)<br />
+          <strong>Date:</strong> 2026-12-28<br />
+          <strong>CVSS Score:</strong> 7.0 (High)
+        </p>
+
+        <h3>Impact</h3>
+        <p>
+          On Windows <code>versions()</code> started <code>grunt</code>, <code>gulp</code> and <code>pm2</code>, and in version 6 also <code>ng</code>, <code>mvn</code> and <code>rails</code>, to read their version. These tools also look for folders such as <code>node_modules</code> or <code>.gulp.js</code> up to the root of the system drive and run code from there. By default every logged in user can create folders in <code>C:\</code>. A local user could therefore place such a folder and have code executed with the rights of another user or service that runs an application using systeminformation. Only systems where one of these tools is installed globally are affected. <code>getStaticData()</code> and <code>getAllData()</code> call <code>versions()</code> for all tools, so an application did not need to pass any input.
+        </p>
+
+        <h3>Patch</h3>
+        <p>
+          Problem was fixed by no longer starting these tools on Windows. The version is now read from their installed files. Please upgrade to version >= 6.6.1 (version 5: >= 5.33.44).
+        </p>
+        <hr />
         <h2>Command Search Path Hijacking via relative PATH Entries (Current Working Directory)</h2>
         <p>
           <strong>Affected versions:</strong> &lt; 5.33.43 (Linux, macOS, BSD), version 6 &lt; 6.5.1 (Linux)<br />

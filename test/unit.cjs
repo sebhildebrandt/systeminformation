@@ -588,6 +588,9 @@ test('versions: recorded outputs of table driven tools', () => {
     ['php', 'PHP 7.4.3-4ubuntu2.18 (cli) (built: x)', '7.4.3'],
     ['pip', 'pip 26.1.2 from /usr/lib/python3/site-packages/pip (python 3.13)', '26.1.2'],
     ['pip3', 'WARNING: something\npip 26.1.2 from /usr/lib/python3/site-packages/pip (python 3.13)', '26.1.2'],
+    ['pm2', '7.1.4\n', '7.1.4'],
+    ['pm2', '[PM2] Spawning PM2 daemon\n[PM2] PM2 Successfully daemonized\n7.1.4\n', '7.1.4'],
+    ['pm2', '[PM2] Spawning PM2 daemon\n', undefined],
     ['pnpm', '11.29.0\n', '11.29.0'],
     ['podman', 'podman version 5.6.1\n', '5.6.1'],
     ['postfix', 'mail_version = 3.10.4\nmilter_macro_v = $mail_name $mail_version', '3.10.4'],
@@ -687,6 +690,41 @@ test('applySmartData: status, temperature, wear', () => {
   assert.deepStrictEqual(apply({ smart_status: { passed: true }, temperature: { current: 38 }, nvme_smart_health_information_log: { percentage_used: 0 } }), ['Ok', 38, 0]);
   assert.deepStrictEqual(apply({ smart_status: { passed: false } }), ['Predicted Failure', null, null]);
   assert.deepStrictEqual(apply({}), ['Degraded', null, null]);
+});
+
+test('versions (windows): ng, grunt, gulp, mvn, pm2, rails are not started, powershell version', () => {
+  const fs = require('node:fs');
+  const { join } = require('node:path');
+  const dir = fs.mkdtempSync(join(require('node:os').tmpdir(), 'si-wün-'));
+  try {
+    for (const [name, version] of [['@angular/cli', '22.3.2'], ['grunt-cli', '1.5.0'], ['gulp-cli', '3.1.0'], ['pm2', '7.1.4']]) {
+      fs.mkdirSync(join(dir, 'npm', 'node_modules', name), { recursive: true });
+      fs.writeFileSync(join(dir, 'npm', 'node_modules', name, 'package.json'), JSON.stringify({ version }));
+    }
+    fs.mkdirSync(join(dir, 'maven', 'bin'), { recursive: true });
+    fs.mkdirSync(join(dir, 'maven', 'lib'));
+    for (const file of ['npm/ng.cmd', 'npm/grunt.cmd', 'npm/gulp.cmd', 'npm/pm2.cmd', 'maven/bin/mvn.cmd']) {
+      fs.writeFileSync(join(dir, file), '');
+    }
+    fs.writeFileSync(join(dir, 'maven', 'lib', 'maven-core-4.0.0-rc-4.jar'), '');
+    const script = `
+      Object.defineProperty(process, 'platform', { value: 'win32' });
+      process.env.PATH = ${JSON.stringify(['.', '', join(dir, 'missing'), join(dir, 'npm'), join(dir, 'maven', 'bin')].join(require('node:path').delimiter))};
+      const out = { 'gem list --norc --local --exact rails': 'rails (8.1.4.1, 7.2.0)\\r\\n' };
+      const calls = [];
+      require('node:child_process').exec = (cmd, options, callback) => {
+        calls.push(cmd);
+        callback(out[cmd] ? null : new Error('not found'), { stdout: out[cmd] || '', stderr: '' });
+      };
+      const dist = ${JSON.stringify(join(__dirname, '..', 'dist'))};
+      require(dist + '/common/windows.js').ps.exec = async () => '\\r\\nName      Value\\r\\n----      -----\\r\\nPSVersion      5.1.26100.8875      \\r\\nPSEdition      Desktop\\r\\n';
+      require(dist + '/versions.js').versions('angular grunt gulp maven pm2 rails powershell').then((v) => console.log(JSON.stringify([v, calls])));`;
+    const [versions, started] = JSON.parse(require('node:child_process').execFileSync(process.execPath, ['-e', script], { encoding: 'utf8' }));
+    assert.deepStrictEqual(versions, { angular: '22.3.2', grunt: '1.5.0', gulp: '3.1.0', maven: '4.0.0-rc-4', pm2: '7.1.4', rails: '8.1.4.1', powershell: '5.1.26100.8875' });
+    assert.deepStrictEqual(started, ['gem list --norc --local --exact rails']);
+  } finally {
+    fs.rmSync(dir, { recursive: true });
+  }
 });
 
 test('child_process is only used through common/exec (fixed cwd)', () => {

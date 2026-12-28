@@ -174,6 +174,7 @@ For major (breaking) changes - **version 6, 5, 4, 3 and 2** - see end of page.
 
 | Version | Date       | Comment                                                                                             |
 | ------- | ---------- | --------------------------------------------------------------------------------------------------- |
+| 6.6.1      | 2026-12-28 | `versions()` no longer starts `ng`, `grunt`, `gulp`, `mvn`, `pm2` and `rails` to get their version (windows), fixed `powershell` version |
 | 6.6.0      | 2026-12-28 | `versions()` added ansible, aws, clang, cmake, ffmpeg, gh, helm, kubectl, make, mariadb, pnpm, terraform, uv, valkey, fixed `gulp`, `go` and `nginx` version (number only), `java` with JAVA_TOOL_OPTIONS, no downloads by corepack (yarn), `mem()` added `compressed` (linux, macOS) and `pressure` (linux), `cpuCurrentLoad()` added `pressure` (linux), `diskLayout()` added `wearPercent` (NVMe), fixed `smartStatus` if smartctl has no status (windows) |
 | 6.5.1      | 2026-12-27 | `uuid()` command for masked MAC addresses now runs with a fixed working directory (linux), fixed missing MAC addresses in containers and on VLANs (linux) |
 | 6.5.0      | 2026-12-26 | `dockerStacks()` added docker compose projects, `dockerPorts()` added published ports, `dockerUpdates()` added check for newer images, `dockerContainerStats()` fixed container names with capital letters, `dockerContainers()` fixed `ports` always an array, fixed types of `ports` and `status` |
