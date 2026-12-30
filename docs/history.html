@@ -56,6 +56,11 @@
             </thead>
             <tbody>
               <tr>
+                <th scope="row">6.7.1</th>
+                <td>2026-12-30</td>
+                <td><code>bios()</code> fixed <code>releaseDate</code> (linux, BSD), <code>users()</code> fixed user name and <code>command</code> with uutils <code>who</code> (linux), <code>cpu()</code> fixed <code>brand</code> with generation prefix, <code>speed</code> is now the base frequency if available (linux), <code>wifiNetworks()</code> fixed <code>wpaFlags</code> and <code>rsnFlags</code> on non-English systems (linux), <code>gpu()</code> fixed trailing space in <code>model</code> (linux), <code>memLayout()</code>, <code>baseboard()</code> and <code>bios()</code> more details without root (linux), <code>fans()</code> <code>pwm</code> is now <code>null</code> for on / off ACPI fans (linux)</td>
+              </tr>
+              <tr>
                 <th scope="row">6.7.0</th>
                 <td>2026-12-30</td>
                 <td><code>networkInterfaces()</code> added <code>dnsServers</code> (all platforms), <code>processes()</code> added <code>ioRead</code> and <code>ioWrite</code> (linux, windows), <code>osInfo()</code> added <code>rebootRequired</code> (windows, debian, ubuntu), <code>memLayout()</code> fixed <code>size</code>, <code>baseboard()</code> fixed <code>memMax</code>, <code>bios()</code> fixed <code>revision</code> with dmidecode 3.7 or newer (linux, BSD), <code>cpuCache()</code> fixed sizes with dmidecode 3.7 or newer (BSD), <code>memLayout()</code> fixed <code>size</code> of modules with 1 TB or more (linux, BSD)</td>

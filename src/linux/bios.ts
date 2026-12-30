@@ -9,6 +9,9 @@ import type { BiosData } from './../common/types';
 
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 
+// fixed by the SMBIOS specification
+const DMI_DATE = { dateFormat: 'mm/dd/yyyy' };
+
 export const parseRpiFirmware = (stdout: string) => {
   const [firmware = '', bootloader = ''] = stdout.split('---');
   const hash = (text: string) => (text.match(/^version\s+([0-9a-f]+)/m)?.[1] || '').slice(0, 12);
@@ -29,7 +32,7 @@ export const bios = async () => {
   result.vendor = getValue(lines, 'Vendor');
   result.version = getValue(lines, 'Version');
   let datetime = getValue(lines, 'Release Date');
-  result.releaseDate = parseDateTime(datetime).date;
+  result.releaseDate = parseDateTime(datetime, DMI_DATE).date;
   // renamed in dmidecode 3.7
   result.revision = getValue(lines, 'BIOS Revision') || getValue(lines, 'Platform Firmware Revision');
   result.serial = getValue(lines, 'SerialNumber');
@@ -49,11 +52,12 @@ export const bios = async () => {
   }
   // Non-Root values
   try {
-    lines = await readSysfsMany(DMI_PATH, ['bios_date', 'bios_vendor', 'bios_version']);
+    lines = await readSysfsMany(DMI_PATH, ['bios_date', 'bios_release', 'bios_vendor', 'bios_version']);
     result.vendor = !result.vendor ? getValue(lines, 'bios_vendor') : result.vendor;
     result.version = !result.version ? getValue(lines, 'bios_version') : result.version;
+    result.revision = !result.revision ? getValue(lines, 'bios_release') : result.revision;
     datetime = getValue(lines, 'bios_date');
-    result.releaseDate = !result.releaseDate ? parseDateTime(datetime).date : result.releaseDate;
+    result.releaseDate = !result.releaseDate ? parseDateTime(datetime, DMI_DATE).date : result.releaseDate;
   } catch {}
   if (!result.vendor && (await isRaspberry())) {
     const { stdout } = await execSave("vcgencmd version 2>/dev/null; echo '---'; vcgencmd bootloader_version 2>/dev/null", execOptsLinux);

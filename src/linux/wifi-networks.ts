@@ -9,7 +9,7 @@ import type { WifiNetworkData } from '../common/types';
 const getWifiNetworkListNmi = async () => {
   const result: WifiNetworkData[] = [];
   try {
-    const { stdout } = await exec('nmcli -t -m multiline --fields active,ssid,bssid,mode,chan,freq,signal,security,wpa-flags,rsn-flags device wifi list 2>/dev/null', execOptsLinux);
+    const { stdout } = await exec('LC_ALL=C.UTF-8 nmcli -t -m multiline --fields active,ssid,bssid,mode,chan,freq,signal,security,wpa-flags,rsn-flags device wifi list 2>/dev/null', execOptsLinux);
     const parts = stdout.toString().split('ACTIVE:').splice(1);
     parts.forEach((part: string) => {
       part = `ACTIVE:${part}`;

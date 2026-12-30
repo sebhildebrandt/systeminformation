@@ -7,6 +7,7 @@ import { execSave } from '../common/exec';
 import { DMI_PATH, readSysfsMany } from '../common/files';
 import { cleanDefaults, parseDmiSize } from '../common/parse';
 import { decodePiCpuinfo, isRaspberry } from '../common/raspberry';
+import { udevMemory } from './udev-memory';
 
 export const baseboard = async () => {
   await nextTick();
@@ -39,6 +40,11 @@ export const baseboard = async () => {
   lines = memLines;
   let memMax = parseDmiSize(getValue(lines, 'Maximum Capacity')) || null;
   let memSlots = toInt(getValue(lines, 'Number Of Devices')) || null;
+  if (!memMax && !memSlots) {
+    lines = await udevMemory();
+    memMax = toInt(getValue(lines, 'MEMORY_ARRAY_MAX_CAPACITY', '=')) || null;
+    memSlots = toInt(getValue(lines, 'MEMORY_ARRAY_NUM_DEVICES', '=')) || null;
+  }
 
   // raspberry
   let linesRpi: string[] = [];

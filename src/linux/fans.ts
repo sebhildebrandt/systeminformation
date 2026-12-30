@@ -78,7 +78,8 @@ const coolingDeviceFans = async (thermalPath: string): Promise<FanData[]> => {
       id: node,
       label: null,
       rpm: null,
-      pwm: Math.round((current / max) * 100),
+      // plain ACPI fans only have a power state (on / off), often without any relation to the real fan
+      pwm: type === 'Fan' && max === 1 ? null : Math.round((current / max) * 100),
       source: type
     });
   }

@@ -324,8 +324,8 @@ const parseLinesLinuxControllers = async (lines: string[]) => {
               currentController.vendor = parts[1].substring(0, parts[1].toLowerCase().indexOf('corporation') + 11).trim();
               currentController.model = parts[1]
                 .substring(parts[1].toLowerCase().indexOf('corporation') + 11, 200)
-                .trim()
-                .split('(')[0];
+                .split('(')[0]
+                .trim();
               currentController.bus = pciIDs.length > 0 && isExternal ? 'PCIe' : 'Onboard';
               currentController.vram = null;
               currentController.vramDynamic = false;

@@ -1536,6 +1536,8 @@ export const cpuBrandManufacturer = (brand: string): CpuBrandData => {
     .replace(/\s+/g, ' ')
     .trim();
   brand = brand.replace(/CPU+/g, '').replace(/\s+/g, ' ').trim();
+  // 13th Gen Intel® Core™ i5-1340P
+  brand = brand.replace(/^\d+(st|nd|rd|th) Gen /i, '');
   const manufacturer = cpuManufacturer(brand);
 
   const parts = brand.split(' ').splice(1);

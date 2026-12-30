@@ -7,6 +7,7 @@ import { getMemManufacturer, memType, raspberryClockSpeed } from '../common/mapp
 import { parseDmiSize } from '../common/parse';
 import { isRaspberry } from '../common/raspberry';
 import type { MemLayoutData } from '../common/types';
+import { udevMemory, udevMemoryDevices } from './udev-memory';
 
 export const memLayout = async () => {
   await nextTick();
@@ -16,7 +17,10 @@ export const memLayout = async () => {
       'export LC_ALL=C; dmidecode -t memory 2>/dev/null | grep -iE "Size:|Type|Speed|Manufacturer|Form Factor|Locator|Memory Device|Serial Number|Voltage|Part Number"; unset LC_ALL',
       execOptsLinux
     );
-    const devices = stdout.toString().split('Memory Device').splice(1);
+    let devices = stdout.toString().split('Memory Device').splice(1);
+    if (!devices.length) {
+      devices = udevMemoryDevices(await udevMemory());
+    }
     devices.forEach((device) => {
       const lines = device.split('\n');
       const size = parseDmiSize(getValue(lines, 'Size'));

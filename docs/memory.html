@@ -422,6 +422,11 @@ console.log(data);</code></pre>
             </div>
           </details>
         </section>
+        <h3>Memory layout on Linux</h3>
+        <p>
+          <code>memLayout()</code> uses <code>dmidecode</code>, which needs root. Without root the same data is read from <code>udevadm</code> (systemd). If neither is available (e.g. in containers), you
+          get one entry with the total memory.
+        </p>
         <h3>ZFS ARC and the active / available values</h3>
         <p>
           <code>mem().active</code>

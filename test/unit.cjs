@@ -957,6 +957,110 @@ test('memLayout, baseboard, bios, cpuCache: dmidecode 3.7 output', async () => {
   assert.strictEqual(cache.l2, 2 ** 19);
 });
 
+// mocked exec, execSave and readSysfs
+const withLinuxHost = async (outputs, sysfs, fn) => {
+  const files = require('../dist/common/files.js');
+  const orig = { exec: exec.exec, readSysfs: files.readSysfs, readSysfsMany: files.readSysfsMany };
+  exec.exec = async (cmd) => ({ stdout: (outputs.find(([match]) => cmd.includes(match)) || ['', ''])[1], stderr: '' });
+  files.readSysfs = async (file) => sysfs[file.split('/').pop()] || '';
+  files.readSysfsMany = async (dir, names) => names.map((name) => `${name}: ${sysfs[name] || ''}`);
+  try {
+    return await withExecSave(outputs, fn);
+  } finally {
+    exec.exec = orig.exec;
+    Object.assign(files, { readSysfs: orig.readSysfs, readSysfsMany: orig.readSysfsMany });
+  }
+};
+
+test('memLayout, baseboard: udev data without root', async () => {
+  const { memLayout } = require('../dist/linux/mem-layout.js');
+  const { baseboard } = require('../dist/linux/baseboard.js');
+  const device = (i, voltage) =>
+    ['TOTAL_WIDTH=16', 'DATA_WIDTH=16', 'SIZE=4294967296', 'FORM_FACTOR=Row Of Chips', `LOCATOR=Controller0-Channel${i}`, `BANK_LOCATOR=BANK ${i}`, 'TYPE=LPDDR5', 'TYPE_DETAIL=Synchronous', 'SPEED_MTS=6400', 'MANUFACTURER=Samsung', 'SERIAL_NUMBER=1234', 'CONFIGURED_SPEED_MTS=6000', `CONFIGURED_VOLTAGE=${voltage}`, 'VOLATILE_SIZE=4294967296']
+      .map((line) => `MEMORY_DEVICE_${i}_${line}`)
+      .join('\n');
+  const udev = `ID_VENDOR=X\nMEMORY_ARRAY_MAX_CAPACITY=34359738368\n${device(0, '0.5')}\n${device(1, '1')}\nMEMORY_DEVICE_2_PRESENT=0\nMEMORY_DEVICE_2_BANK_LOCATOR=BANK 2\nMEMORY_ARRAY_NUM_DEVICES=3\n`;
+  const layout = await withLinuxHost([['udevadm', udev]], {}, memLayout);
+  assert.deepStrictEqual(
+    layout.map((m) => [m.size, m.bank, m.type, m.ecc, m.clockSpeed, m.formFactor, m.manufacturer, m.serialNum, m.voltageConfigured]),
+    [
+      [2 ** 32, 'BANK 0', 'LPDDR5', false, 6000, 'Row Of Chips', 'Samsung Electronics Inc.', '1234', 0.5],
+      [2 ** 32, 'BANK 1', 'LPDDR5', false, 6000, 'Row Of Chips', 'Samsung Electronics Inc.', '1234', null],
+      [0, 'BANK 2', 'Empty', null, 0, '', '', '', null]
+    ]
+  );
+  const board = await withLinuxHost([['udevadm', udev]], {}, baseboard);
+  assert.deepStrictEqual([board.memMax, board.memSlots], [2 ** 35, 3]);
+  // dmidecode wins, neither of them: total memory
+  const dmi = await withLinuxHost([['dmidecode', 'Memory Device\n\tSize: 32 GB\n'], ['udevadm', udev]], {}, memLayout);
+  assert.deepStrictEqual(dmi.map((m) => m.size), [2 ** 35]);
+  assert.deepStrictEqual((await withLinuxHost([], {}, memLayout)).map((m) => m.size), [require('node:os').totalmem()]);
+  const none = await withLinuxHost([], {}, baseboard);
+  assert.deepStrictEqual([none.memMax, none.memSlots], [null, null]);
+});
+
+test('bios: date is mm/dd/yyyy, revision without root', async () => {
+  const { bios } = require('../dist/linux/bios.js');
+  const user = await withLinuxHost([], { bios_date: '06/13/2023', bios_release: '5.27', bios_vendor: 'X' }, bios);
+  assert.deepStrictEqual([user.releaseDate, user.revision], ['2023-06-13', '5.27']);
+  const root = await withLinuxHost([['dmidecode', '\tVendor: X\n\tRelease Date: 06/05/2023\n\tBIOS Revision: 5.13\n']], { bios_release: '5.27' }, bios);
+  assert.deepStrictEqual([root.releaseDate, root.revision], ['2023-06-05', '5.13']);
+});
+
+test('users: uid instead of name in who (uutils)', async () => {
+  const { users } = require('../dist/linux/users.js');
+  const w = 'USER     TTY      VON              LOGIN@   IDLE   JCPU   PCPU  WHAT\nsebastia tty2     -                10:26    1:31 m  0.02 s   ?    /usr/bin/gnome-session\n';
+  const who = '1000     seat0        2026-12-30 10:26\n1000     tty2         2026-12-30 10:26\n---\n';
+  const run = (passwd) => withLinuxHost([['who --ips', `---\n${w}`], ['who;', who + w], ['getent passwd 1000', passwd]], {}, users);
+  assert.deepStrictEqual(await run('sebastian:x:1000:1000:S:/home/sebastian:/bin/bash\n'), [
+    { user: 'sebastian', tty: 'tty2', date: '2026-12-30', time: '10:26', ip: '', command: '/usr/bin/gnome-session' }
+  ]);
+  assert.strictEqual((await run(''))[0].user, '1000');
+});
+
+test('cpu: generation prefix in brand, base frequency', async () => {
+  const { cpuBrandManufacturer } = require('../dist/common/mappings.js');
+  assert.deepStrictEqual(cpuBrandManufacturer('13th Gen Intel(R) Core(TM) i5-1340P'), { brand: 'Core™ i5-1340P', manufacturer: 'Intel' });
+  assert.strictEqual(cpuBrandManufacturer('Intel(R) Core(TM) i7-9750H CPU').brand, 'Core™ i7-9750H');
+  const { cpu } = require('../dist/linux/cpu.js');
+  const { speed, brand } = await withLinuxHost([['lscpu', 'Model name: 13th Gen Intel(R) Core(TM) i5-1340P\n']], { base_frequency: '1900000' }, cpu);
+  assert.deepStrictEqual([speed, brand], [1.9, 'Core™ i5-1340P']);
+});
+
+test('wifiNetworks: flags independent of the system language', async () => {
+  const { wifiNetworks } = require('../dist/linux/wifi-networks.js');
+  const nmcli = (none) => `ACTIVE:no\nSSID:x\nBSSID:AA:BB:CC:00:00:01\nMODE:Infra\nCHAN:1\nFREQ:2412 MHz\nSIGNAL:85\nSECURITY:WPA2\nWPA-FLAGS:(${none})\nRSN-FLAGS:pair_ccmp group_ccmp psk\n`;
+  const [network] = await withLinuxHost([['LC_ALL=C.UTF-8 nmcli', nmcli('none')], ['nmcli', nmcli('keine')]], {}, wifiNetworks);
+  assert.deepStrictEqual([network.wpaFlags, network.rsnFlags], [[], ['pair_ccmp', 'group_ccmp', 'psk']]);
+});
+
+test('gpu: model without trailing space (linux)', async () => {
+  const { gpu } = require('../dist/linux/gpu.js');
+  const lspci = '00:02.0 VGA compatible controller: Intel Corporation Raptor Lake-P [Iris Xe Graphics] (rev 04) (prog-if 00 [VGA controller])\n';
+  const [controller] = await withLinuxHost([['lspci', lspci]], {}, gpu);
+  assert.deepStrictEqual([controller.vendor, controller.model], ['Intel Corporation', 'Raptor Lake-P [Iris Xe Graphics]']);
+});
+
+test('fans: no pwm for on / off ACPI fans', async () => {
+  const os = require('node:os');
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'si-fans-'));
+  [['Fan', 0, 1], ['pwm-fan', 2, 4], ['gpio-fan', 1, 1]].forEach(([type, cur, max], i) => {
+    const node = path.join(dir, `cooling_device${i}`);
+    fs.mkdirSync(node);
+    fs.writeFileSync(path.join(node, 'type'), type);
+    fs.writeFileSync(path.join(node, 'cur_state'), `${cur}`);
+    fs.writeFileSync(path.join(node, 'max_state'), `${max}`);
+  });
+  try {
+    const fans = await require('../dist/linux/fans.js').fans(path.join(dir, 'none'), dir);
+    assert.deepStrictEqual(Object.fromEntries(fans.map((f) => [f.source, f.pwm])), { Fan: null, 'pwm-fan': 50, 'gpio-fan': 100 });
+  } finally {
+    fs.rmSync(dir, { recursive: true });
+  }
+});
+
 test('networkStats operstate: unknown for a missing interface', async () => {
   assert.strictEqual((await si.networkStats('nosuchif0'))[0].operstate, 'unknown');
 });

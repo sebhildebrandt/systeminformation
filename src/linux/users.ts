@@ -1,7 +1,7 @@
 import { nextTick } from '../common';
 import { execOptsLinux } from '../common/const';
 import { parseDateUnix } from '../common/datetime';
-import { exec } from '../common/exec';
+import { exec, execSave } from '../common/exec';
 import type { UserData } from '../common/types';
 
 const parseUsersLinux = (lines: string[], phase: number): UserData[] => {
@@ -89,6 +89,18 @@ const parseUsersLinux = (lines: string[], phase: number): UserData[] => {
   }
 };
 
+// who (uutils) can print the uid instead of the user name
+const resolveUids = async (lines: string[]): Promise<string[]> => {
+  const whoEnd = lines.indexOf('---');
+  const uids = lines.slice(0, whoEnd).flatMap((line) => line.match(/^\d+(?= )/) || []);
+  if (!uids.length) {
+    return lines;
+  }
+  const { stdout } = await execSave(`getent passwd ${[...new Set(uids)].join(' ')}`, execOptsLinux);
+  const names = new Map(stdout.split('\n').map((line) => [line.split(':')[2], line.split(':')[0]]));
+  return lines.map((line, i) => (i < whoEnd ? line.replace(/^\d+(?= )/, (uid) => names.get(uid) || uid) : line));
+};
+
 export const users = async () => {
   await nextTick();
   let result: UserData[] = [];
@@ -99,7 +111,7 @@ export const users = async () => {
   if (result.length === 0) {
     ({ stdout } = await exec('who; echo "---"; w | tail -n +2', execOptsLinux));
     // lines / split
-    lines = stdout.toString().split('\n');
+    lines = await resolveUids(stdout.toString().split('\n'));
     result = parseUsersLinux(lines, 2);
   }
   return result;

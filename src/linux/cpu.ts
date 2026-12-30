@@ -42,6 +42,9 @@ export const cpu = async () => {
     speed = getAMDSpeed(brand);
   }
   if (speed === 0) {
+    speed = Math.round(toInt(await readSysfs('/sys/devices/system/cpu/cpu0/cpufreq/base_frequency')) / 10000) / 100;
+  }
+  if (speed === 0) {
     const current = await getCpuCurrentSpeed();
     if (current.avg !== 0) {
       speed = current.avg;
