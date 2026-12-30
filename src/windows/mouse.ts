@@ -1,31 +1,6 @@
 import { nextTick } from '../common';
 import type { MouseData } from '../common/types';
-import { ps, psArray } from '../common/windows';
-
-const matchId = (deviceId: string, key: string): string => {
-  const match = deviceId.match(new RegExp(`${key}_([0-9A-Fa-f]{4})`));
-  return match ? match[1].toLowerCase() : '';
-};
-
-const parseSerial = (deviceId: string): string => {
-  const last = deviceId.split('\\').pop() || '';
-  return last.includes('&') ? '' : last;
-};
-
-const parseConnection = (deviceId: string): string => {
-  const id = deviceId.toUpperCase();
-  // {00001124-...} is the Bluetooth HID service class UUID
-  if (id.includes('BTHENUM') || id.startsWith('BTH') || id.includes('{00001124')) {
-    return 'bluetooth';
-  }
-  if (id.startsWith('USB') || (id.startsWith('HID') && id.includes('VID_'))) {
-    return 'usb';
-  }
-  if (id.startsWith('ACPI') || id.startsWith('PS2')) {
-    return 'internal';
-  }
-  return '';
-};
+import { hidConnection, hidId, hidSerial, ps, psArray } from '../common/windows';
 
 // Win32_PointingDevice.PointingType
 const parseType = (pointingType: number, name: string): string => {
@@ -51,10 +26,11 @@ const parseMouse = (devices: any[]): MouseData[] =>
     return {
       name,
       type: parseType(parseInt(data.PointingType, 10) || 0, name),
-      vendor: (data.Manufacturer || '').trim() || matchId(deviceId, 'VID'),
-      model: matchId(deviceId, 'PID'),
-      serial: parseSerial(deviceId),
-      connection: parseConnection(deviceId)
+      // Manufacturer is the driver vendor (mostly Microsoft)
+      vendor: hidId(deviceId, 'VID') || (data.Manufacturer || '').trim(),
+      model: hidId(deviceId, 'PID'),
+      serial: hidSerial(deviceId),
+      connection: hidConnection(deviceId)
     };
   });
 

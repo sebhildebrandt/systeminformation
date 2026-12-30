@@ -368,7 +368,7 @@ console.log(data);</code></pre>
         </p>
         <ul>
           <li><strong>Linux</strong>: an active IOMMU (Intel VT-d, AMD-Vi, ARM SMMU) registers in <code>/sys/class/iommu</code>.</li>
-          <li><strong>Windows</strong>: DMA protection in <code>AvailableSecurityProperties</code> of <code>Win32_DeviceGuard</code>.</li>
+          <li><strong>Windows</strong>: DMA protection is available according to <code>AvailableSecurityProperties</code> of <code>Win32_DeviceGuard</code>.</li>
           <li><strong>macOS</strong>: always <code>true</code> on Macs with T2 chip and Apple Silicon, <code>null</code> on older Intel Macs.</li>
         </ul>
 

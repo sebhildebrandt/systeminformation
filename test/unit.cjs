@@ -720,6 +720,7 @@ test('networkInterfaces: dns servers from resolvectl, scutil and resolv.conf', a
     global: ['9.9.9.9'],
     links: { eth0: ['192.168.1.1', 'fe80::1', '8.8.8.8'], docker0: [] }
   });
+  assert.deepStrictEqual(parseResolvectlDns('Global: 9.9.9.9\nLink 2 (eth0): 192.168.1.1\nDelegate corp: 10.0.0.53\n               10.0.0.54\n'), { global: ['9.9.9.9'], links: { eth0: ['192.168.1.1'] } });
   assert.deepStrictEqual(parseResolvectlDns(''), { global: [], links: {} });
 
   const { parseScutilDns } = require('../dist/darwin/network-interfaces.js');
@@ -972,6 +973,24 @@ const withLinuxHost = async (outputs, sysfs, fn) => {
   }
 };
 
+test('memLayout: ecc from dmidecode widths, placeholders (linux)', async () => {
+  const { memLayout } = require('../dist/linux/mem-layout.js');
+  const device = (total) => `Memory Device\n\tTotal Width: ${total} bits\n\tData Width: 64 bits\n\tSize: 32 GB\n\tForm Factor: Unknown\n\tManufacturer: Not Specified\n\tSerial Number: Not Specified\n\tPart Number: Not Specified\n\tType: DDR5\n`;
+  const orig = exec.exec;
+  // apply the grep of the command, it must not drop needed lines
+  exec.exec = async (cmd) => {
+    const filter = new RegExp(cmd.match(/grep -iE "([^"]+)"/)[1], 'i');
+    return { stdout: `${device(72)}${device(64)}`.split('\n').filter((line) => filter.test(line)).join('\n'), stderr: '' };
+  };
+  try {
+    const layout = await memLayout();
+    assert.deepStrictEqual(layout.map((m) => m.ecc), [true, false]);
+    assert.deepStrictEqual([layout[0].formFactor, layout[0].manufacturer, layout[0].serialNum, layout[0].partNum], ['', '', '', '']);
+  } finally {
+    exec.exec = orig;
+  }
+});
+
 test('memLayout, baseboard: udev data without root', async () => {
   const { memLayout } = require('../dist/linux/mem-layout.js');
   const { baseboard } = require('../dist/linux/baseboard.js');
@@ -1029,7 +1048,7 @@ test('cpu: generation prefix in brand, base frequency', async () => {
 
 test('wifiNetworks: flags independent of the system language', async () => {
   const { wifiNetworks } = require('../dist/linux/wifi-networks.js');
-  const nmcli = (none) => `ACTIVE:no\nSSID:x\nBSSID:AA:BB:CC:00:00:01\nMODE:Infra\nCHAN:1\nFREQ:2412 MHz\nSIGNAL:85\nSECURITY:WPA2\nWPA-FLAGS:(${none})\nRSN-FLAGS:pair_ccmp group_ccmp psk\n`.replaceAll('\n', require('node:os').EOL);
+  const nmcli = (none) => `ACTIVE:no\nSSID:x\nBSSID:AA:BB:CC:00:00:01\nMODE:Infra\nCHAN:1\nFREQ:2412 MHz\nSIGNAL:85\nSECURITY:WPA2\nWPA-FLAGS:(${none})\nRSN-FLAGS:pair_ccmp group_ccmp psk\n`;
   const [network] = await withLinuxHost([['LC_ALL=C.UTF-8 nmcli', nmcli('none')], ['nmcli', nmcli('keine')]], {}, wifiNetworks);
   assert.deepStrictEqual([network.wpaFlags, network.rsnFlags], [[], ['pair_ccmp', 'group_ccmp', 'psk']]);
 });
@@ -1067,6 +1086,88 @@ test('networkStats operstate: unknown for a missing interface', async () => {
 
 test('wifiInterfaces: iface as documented', async () => {
   for (const w of await si.wifiInterfaces()) assert.strictEqual(w.iface, w.networkInterface);
+});
+
+test('keyboard: wireless Logitech mouse is not a keyboard (linux)', async () => {
+  const fsp = require('node:fs/promises');
+  const { keyboard } = require('../dist/linux/keyboard.js');
+  const { mouse } = require('../dist/linux/mouse.js');
+  const device = (vendor, product, name, handlers, ev, key) =>
+    `I: Bus=0003 Vendor=${vendor} Product=${product} Version=0111\nN: Name="${name}"\nU: Uniq=\nH: Handlers=${handlers}\nB: PROP=0\nB: EV=${ev}\nB: KEY=${key}\n`;
+  const g305 = '3f00733fff 0 0 483ffff17aff32d bfd4444600000000 ffff0001 130ff38b17d007 ffff7bfad9415fff ffbeffdfffefffff fffffffffffffffe';
+  // same bitmap as printed for 32 bit
+  const to32 = (key) => key.split(' ').map((w) => w.padStart(16, '0')).flatMap((w) => [w.slice(0, 8), w.slice(8)]).map((w) => w.replace(/^0+(?=.)/, '')).join(' ');
+  const withWakeup = g305.replace('ffff7bfad9415fff', 'ffff7bfad941dfff');
+  for (const conv of [(key) => key, to32]) {
+    const stdout = [
+      device('04f2', '0402', 'Chicony USB Keyboard', 'sysrq kbd event3 leds', '120013', conv('1000000000007 ff9f207ac14057ff febeffdfffefffff fffffffffffffffe')),
+      device('046d', '4074', 'Logitech G305', 'sysrq kbd mouse0 event6 leds', '12001f', conv(g305)),
+      device('046d', '404d', 'Logitech Touchpad Keyboard', 'sysrq kbd mouse1 event7 leds', '12001f', conv(withWakeup))
+    ].join('\n');
+    const orig = fsp.readFile;
+    fsp.readFile = async () => stdout;
+    try {
+      assert.deepStrictEqual((await keyboard()).map((k) => k.name), ['Chicony USB Keyboard', 'Logitech Touchpad Keyboard']);
+      assert.deepStrictEqual((await mouse()).map((m) => m.name), ['Logitech G305', 'Logitech Touchpad Keyboard']);
+    } finally {
+      fsp.readFile = orig;
+    }
+  }
+});
+
+test('system, keyboard, mouse, memLayout: placeholders and driver values (windows)', async () => {
+  const windows = require('../dist/common/windows.js');
+  const HID = 'Erweitert (101 oder 102 Tasten)';
+  const memory = { DataWidth: 16, TotalWidth: 16, Capacity: 4294967296, BankLabel: 'BANK 0', SMBIOSMemoryType: 35, ConfiguredClockSpeed: 6000, Manufacturer: 'Samsung', Tag: 'Physical Memory 0' };
+  const outputs = [
+    ['Win32_ComputerSystemProduct', ['Name              : LattePanda Sigma', 'Vendor            : LattePanda', 'Version           : Default string', 'IdentifyingNumber : Default string', 'UUID              : 03000200-0400-0500-0006-000700080009'].join('\r\n')],
+    ['MS_Systeminformation', 'systemsku : Default string\r\n'],
+    ['Win32_Keyboard', ['HID\\CONVERTEDDEVICE&COL01\\5&22B9CC3E&0&0000', 'HID\\INTC816&COL01\\3&3AA90496&0&0000', 'HID\\GDIX1001&COL03\\5&349BFAFC&0&0002', 'HID\\MSHW0263&COL01\\4&1&0&0000', 'USB\\VID_04F2&PID_0402&MI_00\\6&29EDF78&0&0000'].map((PNPDeviceID) => ({ Name: HID, PNPDeviceID }))],
+    ['Win32_PointingDevice', [{ Name: 'HID-konforme Maus', Manufacturer: 'Microsoft', PNPDeviceID: 'HID\\VID_046D&PID_C53F&MI_01&COL01\\7&18B9CD1D&0&0000', PointingType: 2 }, { Name: 'PS/2', Manufacturer: 'Microsoft', PNPDeviceID: 'ACPI\\PNP0F13\\4&1&0', PointingType: 2 }]],
+    ['Win32_PnPEntity', [{ Name: 'Integrated Webcam', Manufacturer: 'Microsoft', DeviceID: 'USB\\VID_0C45&PID_6A09&MI_00\\6&1&0&0000' }]],
+    ['Win32_PhysicalMemory', [{ ...memory, FormFactor: 0, ConfiguredVoltage: 500, MinVoltage: 0, MaxVoltage: null }, { ...memory, FormFactor: 12, ConfiguredClockSpeed: 0 }]]
+  ];
+  const mock = async (cmd) => (outputs.find(([match]) => cmd.includes(match)) || ['', ''])[1];
+  const orig = { psStatic: windows.psStatic, exec: windows.ps.exec };
+  windows.psStatic = windows.ps.exec = mock;
+  try {
+    const s = await require('../dist/windows/system.js').system();
+    assert.deepStrictEqual([s.manufacturer, s.model, s.version, s.serial, s.sku, s.virtual], ['LattePanda', 'LattePanda Sigma', '', '-', '-', false]);
+    const keyboards = await require('../dist/windows/keyboard.js').keyboard();
+    assert.deepStrictEqual(keyboards.map((k) => [k.vendor, k.model]), [['', ''], ['04f2', '0402']]);
+    const mice = await require('../dist/windows/mouse.js').mouse();
+    assert.deepStrictEqual(mice.map((m) => [m.vendor, m.model]), [['046d', 'c53f'], ['Microsoft', '']]);
+    const [camera] = await require('../dist/windows/camera.js').camera();
+    assert.deepStrictEqual([camera.vendor, camera.model, camera.connection], ['0c45', '6a09', 'usb']);
+    const layout = await require('../dist/windows/mem-layout.js').memLayout();
+    assert.deepStrictEqual(layout.map((m) => m.clockSpeed), [6000, null]);
+    assert.deepStrictEqual(layout.map((m) => [m.formFactor, m.voltageConfigured, m.voltageMin, m.voltageMax]), [['', 0.5, null, null], ['SODIMM', null, null, null]]);
+  } finally {
+    windows.psStatic = orig.psStatic;
+    windows.ps.exec = orig.exec;
+  }
+});
+
+test('cleanDefaults: manufacturer placeholders', () => {
+  const { cleanDefaults } = require('../dist/common/parse.js');
+  assert.deepStrictEqual(['Not Specified', 'Default string', 'To Be Filled By O.E.M.', 'X1'].map(cleanDefaults), ['', '', '', 'X1']);
+});
+
+test('Bluetooth and USB device IDs (windows)', () => {
+  const { hidConnection, hidId } = require('../dist/common/windows.js');
+  const ids = [
+    'HID\\VID_046D&PID_C53F&MI_01&COL01\\7&18B9CD1D&0&0000',
+    'HID\\{00001124-0000-1000-8000-00805F9B34FB}_VID&0002046D_PID&B342&COL01\\8&1&0&0000',
+    'HID\\{00001812-0000-1000-8000-00805F9B34FB}_DEV_VID&02046D_PID&B023_REV&0014_C0FFEE001122&COL01\\8&1&0&0000',
+    'ACPI\\PNP0F13\\4&1&0'
+  ];
+  assert.deepStrictEqual(ids.map((id) => [hidId(id, 'VID'), hidId(id, 'PID'), hidConnection(id)]), [['046d', 'c53f', 'usb'], ['046d', 'b342', 'bluetooth'], ['046d', 'b023', 'bluetooth'], ['', '', 'internal']]);
+});
+
+test('platformSecurity: TPM from the registry without admin rights (windows)', () => {
+  const { parseWindowsPlatformSecurity } = require('../dist/windows/platform-security.js');
+  const r = parseWindowsPlatformSecurity({ sb: 0, fw: 2, cap: null, db: null, tpm: null, dev: ['ACPI\\MSFT0101\\1 ACPI\\VEN_MSFT&DEV_0101 ACPI\\MSFT0101 *MSFT0101'], dg: null });
+  assert.deepStrictEqual([r.securityChip.type, r.securityChip.specVersion, r.secureBoot.enabled], ['tpm', '2.0', false]);
 });
 
 test('serialPorts type: null if unknown (windows)', () => {

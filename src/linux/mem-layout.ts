@@ -4,7 +4,7 @@ import { execOptsLinux } from '../common/const';
 import { exec } from '../common/exec';
 import { readFileLines } from '../common/files';
 import { getMemManufacturer, memType, raspberryClockSpeed } from '../common/mappings';
-import { parseDmiSize } from '../common/parse';
+import { cleanDefaults, parseDmiSize } from '../common/parse';
 import { isRaspberry } from '../common/raspberry';
 import type { MemLayoutData } from '../common/types';
 import { udevMemory, udevMemoryDevices } from './udev-memory';
@@ -14,7 +14,7 @@ export const memLayout = async () => {
   const result: MemLayoutData[] = [];
   try {
     let { stdout } = await exec(
-      'export LC_ALL=C; dmidecode -t memory 2>/dev/null | grep -iE "Size:|Type|Speed|Manufacturer|Form Factor|Locator|Memory Device|Serial Number|Voltage|Part Number"; unset LC_ALL',
+      'export LC_ALL=C; dmidecode -t memory 2>/dev/null | grep -iE "Size:|Width:|Type|Speed|Manufacturer|Form Factor|Locator|Memory Device|Serial Number|Voltage|Part Number"; unset LC_ALL',
       execOptsLinux
     );
     let devices = stdout.toString().split('Memory Device').splice(1);
@@ -28,6 +28,7 @@ export const memLayout = async () => {
       if (bank.toLowerCase().indexOf('bad') >= 0) {
         bank = '';
       }
+      const formFactor = getValue(lines, 'Form Factor:').replace(/^unknown$/i, '');
 
       if (size > 0) {
         const totalWidth = toInt(getValue(lines, 'Total Width'));
@@ -41,10 +42,10 @@ export const memLayout = async () => {
           // dmidecode >= 3.1 renamed "Configured Clock Speed" to "Configured Memory Speed" - without
           // the new label this silently fell back to Speed, the rated instead of the running speed
           clockSpeed: toInt(getValue(lines, 'Configured Memory Speed:')) || toInt(getValue(lines, 'Configured Clock Speed:')) || toInt(getValue(lines, 'Speed:')) || null,
-          formFactor: getValue(lines, 'Form Factor:'),
-          manufacturer: getMemManufacturer(getValue(lines, 'Manufacturer:')),
-          partNum: getValue(lines, 'Part Number:'),
-          serialNum: getValue(lines, 'Serial Number:'),
+          formFactor,
+          manufacturer: getMemManufacturer(cleanDefaults(getValue(lines, 'Manufacturer:'))),
+          partNum: cleanDefaults(getValue(lines, 'Part Number:')),
+          serialNum: cleanDefaults(getValue(lines, 'Serial Number:')),
           voltageConfigured: parseFloat(getValue(lines, 'Configured Voltage:')) || null,
           voltageMin: parseFloat(getValue(lines, 'Minimum Voltage:')) || null,
           voltageMax: parseFloat(getValue(lines, 'Maximum Voltage:')) || null
@@ -57,7 +58,7 @@ export const memLayout = async () => {
           type: 'Empty',
           ecc: null,
           clockSpeed: 0,
-          formFactor: getValue(lines, 'Form Factor:'),
+          formFactor,
           manufacturer: '',
           partNum: '',
           serialNum: '',

@@ -1,5 +1,4 @@
 import { readdir } from 'node:fs/promises';
-import { EOL } from 'node:os';
 import { getValue, nextTick } from '../common';
 import { execOptsLinux } from '../common/const';
 import { exec } from '../common/exec';
@@ -12,9 +11,9 @@ const getAudioPci = async () => {
   const result: any = [];
   try {
     const { stdout } = await exec('lspci -v 2>/dev/null', execOptsLinux);
-    const parts = stdout.split(`${EOL}${EOL}`);
+    const parts = stdout.split('\n\n');
     parts.forEach((part) => {
-      const lines = part.split(EOL);
+      const lines = part.split('\n');
       if (lines?.length && lines[0].toLowerCase().indexOf('audio') >= 0) {
         result.push({
           slotId: lines[0].split(' ')[0],
@@ -114,7 +113,7 @@ export const audio = async (): Promise<AudioData[]> => {
   try {
     const { stdout } = await exec('lspci -vmm 2>/dev/null', execOptsLinux);
     const audioPCI = await getAudioPci();
-    const parts = stdout.toString().split(`${EOL}${EOL}`);
+    const parts = stdout.toString().split('\n\n');
     parts.forEach((part) => {
       const lines = part.split('\n');
       if (getValue(lines, 'class', ':', true).toLowerCase().indexOf('audio') >= 0) {

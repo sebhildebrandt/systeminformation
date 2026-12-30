@@ -1,16 +1,6 @@
 import { nextTick } from '../common';
 import type { CameraData } from '../common/types';
-import { ps, psArray } from '../common/windows';
-
-const matchId = (deviceId: string, key: string): string => {
-  const match = deviceId.match(new RegExp(`${key}_([0-9A-Fa-f]{4})`));
-  return match ? match[1].toLowerCase() : '';
-};
-
-const parseSerial = (deviceId: string): string => {
-  const last = deviceId.split('\\').pop() || '';
-  return last.includes('&') ? '' : last;
-};
+import { hidId, hidSerial, ps, psArray } from '../common/windows';
 
 const parseConnection = (deviceId: string): string => {
   const id = deviceId.toUpperCase();
@@ -31,9 +21,10 @@ const parseCamera = (devices: any[]): CameraData[] =>
     const deviceId = data.DeviceID || '';
     return {
       name: (data.Name || '').trim(),
-      vendor: (data.Manufacturer || '').trim() || matchId(deviceId, 'VID'),
-      model: matchId(deviceId, 'PID'),
-      serial: parseSerial(deviceId),
+      // Manufacturer is the driver vendor (mostly Microsoft)
+      vendor: hidId(deviceId, 'VID') || (data.Manufacturer || '').trim(),
+      model: hidId(deviceId, 'PID'),
+      serial: hidSerial(deviceId),
       connection: parseConnection(deviceId)
     };
   });

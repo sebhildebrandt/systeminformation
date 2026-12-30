@@ -3,14 +3,18 @@ import { initPlatformSecurity } from '../common/defaults';
 import type { PlatformSecurityData } from '../common/types';
 import { psArray, psStatic } from '../common/windows';
 
-// Win32_Tpm needs admin rights - the PnP device (no admin) still tells presence and spec version
+// Win32_Tpm needs admin rights and takes seconds without - the TPM device (no admin) still tells presence and spec version.
+// It is read from the registry, Win32_PnPEntity (slow) is only the fallback
 const SCRIPT = [
   String.raw`$sb=(Get-ItemProperty -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\SecureBoot\State' -ErrorAction SilentlyContinue).UEFISecureBootEnabled`,
   String.raw`$fw=(Get-ItemProperty -Path 'HKLM:\SYSTEM\CurrentControlSet\Control' -ErrorAction SilentlyContinue).PEFirmwareType`,
   String.raw`$cap=(Get-ItemProperty -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\SecureBoot\Servicing' -ErrorAction SilentlyContinue).WindowsUEFICA2023Capable`,
   `$db=try { [Text.Encoding]::ASCII.GetString((Get-SecureBootUEFI -Name db -ErrorAction Stop).Bytes) -match 'UEFI CA 2023' } catch { $null }`,
-  `$tpm=Get-CimInstance -Namespace root/cimv2/security/microsofttpm -ClassName Win32_Tpm -ErrorAction SilentlyContinue | Select-Object ManufacturerIdTxt,ManufacturerVersion,SpecVersion`,
-  `$dev=@(Get-CimInstance Win32_PnPEntity -Filter "PNPClass='SecurityDevices'" -ErrorAction SilentlyContinue | ForEach-Object { (@($_.DeviceID) + @($_.HardwareID) + @($_.CompatibleID)) -join ' ' })`,
+  // blocked in ConstrainedLanguage
+  `$admin=try { ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator) } catch { $false }`,
+  `$tpm=if ($admin) { Get-CimInstance -Namespace root/cimv2/security/microsofttpm -ClassName Win32_Tpm -ErrorAction SilentlyContinue | Select-Object ManufacturerIdTxt,ManufacturerVersion,SpecVersion }`,
+  String.raw`$dev=@(try { $e=Get-ItemProperty -Path 'HKLM:\SYSTEM\CurrentControlSet\Services\TPM\Enum' -ErrorAction Stop; for ($i=0; $i -lt $e.Count; $i++) { $id=$e."$i"; $p=Get-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Enum\$id" -ErrorAction SilentlyContinue; (@($id) + @($p.HardwareID) + @($p.CompatibleIDs)) -join ' ' } } catch {})`,
+  `if (-not $dev) { $dev=@(Get-CimInstance Win32_PnPEntity -Filter "PNPClass='SecurityDevices'" -ErrorAction SilentlyContinue | ForEach-Object { (@($_.DeviceID) + @($_.HardwareID) + @($_.CompatibleID)) -join ' ' }) }`,
   `$dg=Get-CimInstance -Namespace root/Microsoft/Windows/DeviceGuard -ClassName Win32_DeviceGuard -ErrorAction SilentlyContinue | Select-Object VirtualizationBasedSecurityStatus,SecurityServicesRunning,AvailableSecurityProperties`,
   '@{sb=$sb;fw=$fw;cap=$cap;db=$db;tpm=$tpm;dev=$dev;dg=$dg} | ConvertTo-Json -Depth 3 -Compress'
 ].join('; ');

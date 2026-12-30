@@ -446,3 +446,29 @@ export const windowsPciBusAddresses = async () => {
     return new Map<string, string>();
   }
 };
+
+// USB: VID_046D, Bluetooth: VID&0002046D or VID&02046D (vendor ID source first)
+export const hidId = (deviceId: string, key: string): string => {
+  const match = deviceId.match(new RegExp(`${key}(?:_|&(?:[0-9A-F]{2}|[0-9A-F]{4})?)([0-9A-F]{4})(?![0-9A-F])`, 'i'));
+  return match ? match[1].toLowerCase() : '';
+};
+
+export const hidSerial = (deviceId: string): string => {
+  const last = deviceId.split('\\').pop() || '';
+  return last.includes('&') ? '' : last;
+};
+
+export const hidConnection = (deviceId: string): string => {
+  const id = deviceId.toUpperCase();
+  // Bluetooth HID service UUIDs: {00001124-...} classic, {00001812-...} low energy
+  if (id.includes('BTHENUM') || id.startsWith('BTH') || id.includes('{00001124') || id.includes('{00001812')) {
+    return 'bluetooth';
+  }
+  if (id.startsWith('USB') || (id.startsWith('HID') && id.includes('VID_'))) {
+    return 'usb';
+  }
+  if (id.startsWith('ACPI') || id.startsWith('PS2')) {
+    return 'internal';
+  }
+  return '';
+};

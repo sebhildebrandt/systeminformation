@@ -9,7 +9,7 @@ const memoryTypes =
   'Unknown|Other|DRAM|Synchronous DRAM|Cache DRAM|EDO|EDRAM|VRAM|SRAM|RAM|ROM|FLASH|EEPROM|FEPROM|EPROM|CDRAM|3DRAM|SDRAM|SGRAM|RDRAM|DDR|DDR2|DDR2 FB-DIMM|Reserved|DDR3|FBD2|DDR4|LPDDR|LPDDR2|LPDDR3|LPDDR4|Logical non-volatile device|HBM|HBM2|DDR5|LPDDR5'.split(
     '|'
   );
-const formFactors = 'Unknown|Other|SIP|DIP|ZIP|SOJ|Proprietary|SIMM|DIMM|TSOP|PGA|RIMM|SODIMM|SRIMM|SMD|SSMP|QFP|TQFP|SOIC|LCC|PLCC|BGA|FPBGA|LGA'.split('|');
+const formFactors = '|Other|SIP|DIP|ZIP|SOJ|Proprietary|SIMM|DIMM|TSOP|PGA|RIMM|SODIMM|SRIMM|SMD|SSMP|QFP|TQFP|SOIC|LCC|PLCC|BGA|FPBGA|LGA'.split('|');
 
 export const memLayout = async (): Promise<MemLayoutData[]> => {
   await nextTick();
@@ -30,14 +30,14 @@ export const memLayout = async (): Promise<MemLayoutData[]> => {
           channel: null,
           type: memType(memoryTypes[device.MemoryType || device.SMBIOSMemoryType || 0]),
           ecc: device.DataWidth && device.TotalWidth ? device.TotalWidth > device.DataWidth : false,
-          clockSpeed: device.ConfiguredClockSpeed || device.Speed || 0,
+          clockSpeed: device.ConfiguredClockSpeed || device.Speed || null,
           formFactor: formFactors[device.FormFactor || 0] || '',
           manufacturer: getMemManufacturer(device.Manufacturer || ''),
           partNum: (device.PartNumber || '').trim(),
           serialNum: (device.SerialNumber || '').trim(),
-          voltageConfigured: (device.ConfiguredVoltage || 0) / 1000.0,
-          voltageMin: (device.MinVoltage || 0) / 1000.0,
-          voltageMax: (device.MaxVoltage || 0) / 1000.0
+          voltageConfigured: device.ConfiguredVoltage ? device.ConfiguredVoltage / 1000.0 : null,
+          voltageMin: device.MinVoltage ? device.MinVoltage / 1000.0 : null,
+          voltageMax: device.MaxVoltage ? device.MaxVoltage / 1000.0 : null
         };
       });
   } catch {

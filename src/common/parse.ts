@@ -107,7 +107,7 @@ export const calcProcStatLinux = (line: string, all: number, _cpu_old: ProcessCp
 
 export const cleanDefaults = (str: string): string => {
   const cmpStr = str.toLowerCase();
-  if (cmpStr.indexOf('o.e.m.') === -1 && cmpStr.indexOf('default string') === -1 && cmpStr !== 'default') {
+  if (cmpStr.indexOf('o.e.m.') === -1 && cmpStr.indexOf('default string') === -1 && cmpStr !== 'default' && cmpStr !== 'not specified') {
     return str || '';
   }
   return '';

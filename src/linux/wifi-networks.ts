@@ -1,4 +1,3 @@
-import { EOL } from 'node:os';
 import { decodeHexEscapes, getValue, nextTick, toInt } from '../common';
 import { execOptsLinux } from '../common/const';
 import { exec, timeout } from '../common/exec';
@@ -6,14 +5,14 @@ import { wifiDBFromQuality, wifiQualityFromDB } from '../common/network';
 import { sanitizeShellString } from '../common/security';
 import type { WifiNetworkData } from '../common/types';
 
-const getWifiNetworkListNmi = async () => {
+export const getWifiNetworkListNmi = async () => {
   const result: WifiNetworkData[] = [];
   try {
     const { stdout } = await exec('LC_ALL=C.UTF-8 nmcli -t -m multiline --fields active,ssid,bssid,mode,chan,freq,signal,security,wpa-flags,rsn-flags device wifi list 2>/dev/null', execOptsLinux);
     const parts = stdout.toString().split('ACTIVE:').splice(1);
     parts.forEach((part: string) => {
       part = `ACTIVE:${part}`;
-      const lines = part.split(EOL);
+      const lines = part.split('\n');
       const channel = getValue(lines, 'CHAN');
       const frequency = getValue(lines, 'FREQ').toLowerCase().replace('mhz', '').trim();
       const security = getValue(lines, 'SECURITY').replace('(', '').replace(')', '');

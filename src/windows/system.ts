@@ -1,5 +1,6 @@
 import { cloneObj, getValue, nextTick } from '../common';
 import { initSystem } from '../common/defaults';
+import { cleanDefaults } from '../common/parse';
 import { psStatic } from '../common/windows';
 
 export const system = async () => {
@@ -9,10 +10,10 @@ export const system = async () => {
     let stdout = (await psStatic('Get-CimInstance Win32_ComputerSystemProduct | select Name,Vendor,Version,IdentifyingNumber,UUID | fl')).toString();
     if (stdout) {
       let lines = stdout.split('\r\n');
-      result.manufacturer = getValue(lines, 'vendor', ':');
-      result.model = getValue(lines, 'name', ':');
-      result.version = getValue(lines, 'version', ':');
-      result.serial = getValue(lines, 'identifyingnumber', ':');
+      result.manufacturer = cleanDefaults(getValue(lines, 'vendor', ':'));
+      result.model = cleanDefaults(getValue(lines, 'name', ':')) || result.model;
+      result.version = cleanDefaults(getValue(lines, 'version', ':'));
+      result.serial = cleanDefaults(getValue(lines, 'identifyingnumber', ':')) || result.serial;
       result.uuid = getValue(lines, 'uuid', ':').toLowerCase();
       // detect virtual (1)
       const model = result.model.toLowerCase();
@@ -56,7 +57,7 @@ export const system = async () => {
       stdout = (await psStatic('Get-CimInstance MS_Systeminformation -Namespace "root/wmi" | select systemsku | fl')).toString();
       if (stdout) {
         lines = stdout.split('\r\n');
-        result.sku = getValue(lines, 'systemsku', ':');
+        result.sku = cleanDefaults(getValue(lines, 'systemsku', ':')) || result.sku;
       }
       if (!result.virtual) {
         stdout = (await psStatic('Get-CimInstance Win32_bios | select Version, SerialNumber, SMBIOSBIOSVersion')).toString();

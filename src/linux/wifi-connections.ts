@@ -1,10 +1,10 @@
-import { EOL } from 'node:os';
 import { getValue, nextTick, toInt } from '../common';
 import { execOptsLinux } from '../common/const';
 import { exec, execSave, execSecure } from '../common/exec';
-import { wifiChannelFromFrequencies, wifiDBFromQuality, wifiFrequencyFromChannel, wifiQualityFromDB } from '../common/network';
+import { wifiChannelFromFrequencies, wifiFrequencyFromChannel, wifiQualityFromDB } from '../common/network';
 import { sanitizeShellString } from '../common/security';
-import type { WifiConnectionData, WifiNetworkData } from '../common/types';
+import type { WifiConnectionData } from '../common/types';
+import { getWifiNetworkListNmi } from './wifi-networks';
 
 type interfaceList = {
   id: number;
@@ -143,39 +143,6 @@ const wpaConnectionLinux = async (networkInterface: string) => {
     };
   } catch {
     return {};
-  }
-};
-
-const getWifiNetworkListNmi = async () => {
-  const result: WifiNetworkData[] = [];
-  try {
-    const { stdout } = await exec('LC_ALL=C.UTF-8 nmcli -t -m multiline --fields active,ssid,bssid,mode,chan,freq,signal,security,wpa-flags,rsn-flags device wifi list 2>/dev/null', execOptsLinux);
-    const parts = stdout.toString().split('ACTIVE:').splice(1);
-    parts.forEach((part: string) => {
-      part = `ACTIVE:${part}`;
-      const lines = part.split(EOL);
-      const channel = getValue(lines, 'CHAN');
-      const frequency = getValue(lines, 'FREQ').toLowerCase().replace('mhz', '').trim();
-      const security = getValue(lines, 'SECURITY').replace('(', '').replace(')', '');
-      const wpaFlags = getValue(lines, 'WPA-FLAGS').replace('(', '').replace(')', '');
-      const rsnFlags = getValue(lines, 'RSN-FLAGS').replace('(', '').replace(')', '');
-      const quality = getValue(lines, 'SIGNAL');
-      result.push({
-        ssid: getValue(lines, 'SSID'),
-        bssid: getValue(lines, 'BSSID').toLowerCase(),
-        mode: getValue(lines, 'MODE'),
-        channel: channel ? parseInt(channel, 10) : null,
-        frequency: frequency ? parseInt(frequency, 10) : null,
-        signalLevel: wifiDBFromQuality(quality),
-        quality: quality ? parseInt(quality, 10) : null,
-        security: security && security !== 'none' ? security.split(' ') : [],
-        wpaFlags: wpaFlags && wpaFlags !== 'none' ? wpaFlags.split(' ') : [],
-        rsnFlags: rsnFlags && rsnFlags !== 'none' ? rsnFlags.split(' ') : []
-      });
-    });
-    return result;
-  } catch {
-    return [];
   }
 };
 

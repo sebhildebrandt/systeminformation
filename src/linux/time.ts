@@ -1,10 +1,10 @@
-import { EOL, uptime } from 'node:os';
+import { uptime } from 'node:os';
 import { execSave } from '../common/exec';
 
 export const nixTime = async () => {
   try {
     const { stdout } = await execSave('date +%Z && date +%z && ls -l /etc/localtime 2>/dev/null');
-    const lines = stdout.toString().split(EOL);
+    const lines = stdout.toString().split('\n');
     if (lines.length > 3 && !lines[0]) {
       lines.shift();
     }

@@ -79,21 +79,22 @@ const getLinuxConnectionDetails = async (connectionName: string) => {
 };
 
 // 'Global: 1.1.1.1' and 'Link 2 (eth0): 192.168.1.1 fe80::1', long lists continue on the next line
+// 'Delegate corp: 10.0.0.53' (systemd >= 258) only serves its own domains - skipped
 export const parseResolvectlDns = (stdout: string): DnsConfig => {
   const links: DnsConfig['links'] = {};
   let global: string[] = [];
   let current: string[] = [];
   for (const line of stdout.split('\n')) {
-    const head = line.match(/^\s*(?:Global|Link \d+ \((.+?)\)):(.*)$/);
+    const head = line.match(/^\s*(Global|Delegate .+?|Link \d+ \((.+?)\)):(.*)$/);
     if (head) {
       current = [];
-      if (head[1]) {
-        links[head[1]] = current;
-      } else {
+      if (head[2]) {
+        links[head[2]] = current;
+      } else if (head[1] === 'Global') {
         global = current;
       }
     }
-    current.push(...(head ? head[2] : line).trim().split(/\s+/));
+    current.push(...(head ? head[3] : line).trim().split(/\s+/));
   }
   for (const iface of Object.keys(links)) {
     links[iface] = cleanDnsServers(links[iface]);
