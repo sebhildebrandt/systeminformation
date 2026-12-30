@@ -1029,7 +1029,7 @@ test('cpu: generation prefix in brand, base frequency', async () => {
 
 test('wifiNetworks: flags independent of the system language', async () => {
   const { wifiNetworks } = require('../dist/linux/wifi-networks.js');
-  const nmcli = (none) => `ACTIVE:no\nSSID:x\nBSSID:AA:BB:CC:00:00:01\nMODE:Infra\nCHAN:1\nFREQ:2412 MHz\nSIGNAL:85\nSECURITY:WPA2\nWPA-FLAGS:(${none})\nRSN-FLAGS:pair_ccmp group_ccmp psk\n`;
+  const nmcli = (none) => `ACTIVE:no\nSSID:x\nBSSID:AA:BB:CC:00:00:01\nMODE:Infra\nCHAN:1\nFREQ:2412 MHz\nSIGNAL:85\nSECURITY:WPA2\nWPA-FLAGS:(${none})\nRSN-FLAGS:pair_ccmp group_ccmp psk\n`.replaceAll('\n', require('node:os').EOL);
   const [network] = await withLinuxHost([['LC_ALL=C.UTF-8 nmcli', nmcli('none')], ['nmcli', nmcli('keine')]], {}, wifiNetworks);
   assert.deepStrictEqual([network.wpaFlags, network.rsnFlags], [[], ['pair_ccmp', 'group_ccmp', 'psk']]);
 });
