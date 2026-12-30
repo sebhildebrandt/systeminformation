@@ -182,6 +182,30 @@ function simulatedDmidecode() {
   });
 }
 
+// who (uutils) with uid, BIOS date, CPU name and base frequency on simulated linux
+function simulatedLinuxHost() {
+  const script = `
+    Object.defineProperty(process, 'platform', { value: 'linux' });
+    Object.defineProperty(process, 'arch', { value: 'x64' });
+    const w = 'USER     TTY      VON              LOGIN@   IDLE   JCPU   PCPU  WHAT\\nsebastia tty2     -                10:26    1:31 m  0.02 s   ?    /usr/bin/gnome-session\\n';
+    const outputs = [
+      ['who --ips', '---\\n' + w],
+      ['who;', '1000     seat0        2026-12-30 10:26\\n1000     tty2         2026-12-30 10:26\\n---\\n' + w],
+      ['getent passwd 1000', 'sebastian:x:1000:1000:S:/home/sebastian:/bin/bash\\n'],
+      ['-t bios', '\\tVendor: X\\n\\tRelease Date: 06/13/2023\\n'],
+      ['lscpu', 'Model name: 13th Gen Intel(R) Core(TM) i5-1340P\\nBase Frequency: 1900000\\n']
+    ];
+    const cp = require('child_process');
+    cp.exec = (cmd, opts, cb) => { (cb || opts)(null, (outputs.find((o) => cmd.indexOf(o[0]) >= 0) || ['', ''])[1], ''); };
+    const nmcli = 'ACTIVE:no\\nSSID:x\\nBSSID:AA:BB:CC:00:00:01\\nMODE:Infra\\nCHAN:1\\nFREQ:2412 MHz\\nSIGNAL:85\\nSECURITY:WPA2\\nRSN-FLAGS:psk\\nWPA-FLAGS:';
+    cp.execSync = (cmd) => (cmd.indexOf('device wifi list') < 0 ? '' : nmcli + (cmd.indexOf('LC_ALL=C.UTF-8 nmcli') === 0 ? '(none)' : '(keine)') + '\\n');
+    const si = require(${JSON.stringify(require.resolve('../lib/index'))});
+    Promise.all([si.users(), si.bios(), si.cpu(), si.wifiNetworks()]).then((r) => console.log(JSON.stringify([r[0].map((u) => [u.user, u.tty, u.command]), r[1].releaseDate, r[2].brand, r[2].speed, r[3][0].wpaFlags, r[3][0].rsnFlags])));`;
+  return new Promise((resolve) => {
+    require('child_process').execFile(process.execPath, ['-e', script], (error, stdout, stderr) => resolve(error ? stderr : stdout.trim()));
+  });
+}
+
 // all modules must use util.execCwd, util.execSyncCwd, util.execFileSyncCwd (fixed cwd)
 function rawChildProcessUsage() {
   const fs = require('fs');
@@ -250,6 +274,13 @@ async function regressions() {
   const dmiSizes = ['512 bytes', '512 kB', '512 KiB', '16384 MB', '512 MiB', '32 GB', '32 GiB', '2 TB', '2 TiB', 'No Module Installed', ''].map(require('../lib/util').parseDmiSize).join();
   checks.push({ name: 'dmidecode sizes (GB and GiB)', ok: dmiSizes === '512,524288,524288,17179869184,536870912,34359738368,34359738368,2199023255552,2199023255552,0,0', detail: dmiSizes });
   checks.push(simulatedDmidecode().then((out) => ({ name: 'memLayout(), baseboard(), bios() with dmidecode 3.7', ok: out === '[34359738368,0,2199023255552,"5.17"]', detail: out })));
+  checks.push(
+    simulatedLinuxHost().then((out) => ({
+      name: 'users() with uutils who, bios() date, cpu() brand and speed, wifiNetworks() flags',
+      ok: out === '[[["sebastian","tty2","/usr/bin/gnome-session"]],"2023-06-13","Core™ i5-1340P",1.9,[],["psk"]]',
+      detail: out
+    }))
+  );
   const raw = rawChildProcessUsage();
   checks.push({ name: 'child_process only used with fixed cwd', ok: raw.length === 0, detail: raw.join() });
   return Promise.all(checks);
