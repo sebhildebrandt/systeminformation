@@ -5,7 +5,7 @@ import { ANDROID, DARWIN, execOptsLinux, FREEBSD, LINUX, NETBSD, OPENBSD, SUNOS 
 import { parseElapsedTime, parseTimeUnix } from '../common/datetime';
 import { initProcesses } from '../common/defaults';
 import { exec } from '../common/exec';
-import { fileExists, readProcStats } from '../common/files';
+import { fileExists, readProcIo, readProcStats } from '../common/files';
 import { cloneObj } from '../common/index';
 import { calcProcStatLinux, parseProcStat } from '../common/parse';
 import type { ProcessesData, ProcessesProcessData, ProcStatData } from '../common/types';
@@ -189,6 +189,8 @@ const parseLine = async (line: string): Promise<ProcessesProcessData | null> => 
     cpuTime,
     cpuCore: null,
     threads: null,
+    ioRead: null,
+    ioWrite: null,
     mem: mem,
     priority: priority,
     memVsz: vsz,
@@ -299,6 +301,8 @@ export const parseProcesses2 = (lines: string[]) => {
         cpuTime: null,
         cpuCore: null,
         threads: null,
+        ioRead: null,
+        ioWrite: null,
         command: command,
         params: '',
         path: ''
@@ -341,7 +345,11 @@ export const processes = async (): Promise<ProcessesData> => {
           // freeze the baseline before awaiting: a concurrent call overwrites _processes_cpu
           // and would leave this one dividing by a few jiffies (#1007)
           const cpuBaseline = { ..._processes_cpu };
-          const stats = await readProcStats(result.list.map((element) => element.pid));
+          const pids = result.list.map((element) => element.pid);
+          const [stats, io] = await Promise.all([readProcStats(pids), readProcIo(pids)]);
+          result.list.forEach((element, i) => {
+            Object.assign(element, io[i]);
+          });
           const all = parseProcStat(stats.all);
           const curr_processes = stats.procs;
 

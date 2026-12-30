@@ -4,6 +4,7 @@ import { execOptsLinux } from '../common/const';
 import { exec } from '../common/exec';
 import { readFileLines } from '../common/files';
 import { getMemManufacturer, memType, raspberryClockSpeed } from '../common/mappings';
+import { parseDmiSize } from '../common/parse';
 import { isRaspberry } from '../common/raspberry';
 import type { MemLayoutData } from '../common/types';
 
@@ -18,14 +19,13 @@ export const memLayout = async () => {
     const devices = stdout.toString().split('Memory Device').splice(1);
     devices.forEach((device) => {
       const lines = device.split('\n');
-      const sizeString = getValue(lines, 'Size');
-      const size = sizeString.indexOf('GB') >= 0 ? parseInt(sizeString, 10) * 1024 * 1024 * 1024 : parseInt(sizeString, 10) * 1024 * 1024;
+      const size = parseDmiSize(getValue(lines, 'Size'));
       let bank = getValue(lines, 'Bank Locator');
       if (bank.toLowerCase().indexOf('bad') >= 0) {
         bank = '';
       }
 
-      if (parseInt(getValue(lines, 'Size'), 10) > 0) {
+      if (size > 0) {
         const totalWidth = toInt(getValue(lines, 'Total Width'));
         const dataWidth = toInt(getValue(lines, 'Data Width'));
         result.push({

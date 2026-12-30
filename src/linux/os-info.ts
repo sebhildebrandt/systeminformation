@@ -55,6 +55,15 @@ const getLastUpdate = async (): Promise<Date | null> => {
   return times.length ? new Date(Math.max(...times) * 1000) : null;
 };
 
+// only Debian / Ubuntu leave a marker, and only with one of these kernel hooks installed - otherwise unknown
+const getRebootRequired = async (): Promise<boolean | null> => {
+  if (await fileExists('/var/run/reboot-required')) {
+    return true;
+  }
+  const hooks = await Promise.all(['unattended-upgrades', 'update-notifier'].map((hook) => fileExists(`/etc/kernel/postinst.d/${hook}`)));
+  return hooks.includes(true) ? false : null;
+};
+
 // '' = headless/console session; Android uses SurfaceFlinger instead of X11/Wayland
 const getDisplayServer = async (): Promise<string> => {
   if (ANDROID) {
@@ -140,7 +149,8 @@ const parseOsInfo = async (stdout: string, defaults: OsData) => {
     serial: (await uuid()).os,
     installDate: await getInstallDate(),
     lastUpdate: await getLastUpdate(),
-    displayServer: await getDisplayServer()
+    displayServer: await getDisplayServer(),
+    rebootRequired: await getRebootRequired()
   };
 };
 

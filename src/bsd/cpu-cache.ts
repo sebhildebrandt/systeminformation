@@ -1,6 +1,7 @@
 import { cloneObj, getValue, nextTick } from '../common';
 import { initCpuCacheResult } from '../common/defaults';
 import { execSave } from '../common/exec';
+import { parseDmiSize } from '../common/parse';
 
 export const cpuCache = async () => {
   await nextTick();
@@ -12,11 +13,7 @@ export const cpuCache = async () => {
     const lines = cache[i].split('\n');
     const cacheTypeParts = getValue(lines, 'Socket Designation').toLowerCase().replace(' ', '-').split('-');
     const cacheType = cacheTypeParts.length ? cacheTypeParts[0] : '';
-    const sizeParts = getValue(lines, 'Installed Size').split(' ');
-    let size = parseInt(sizeParts[0], 10);
-    // dmidecode writes kB (older versions KB)
-    const unit = (sizeParts.length > 1 ? sizeParts[1] : 'kb').toLowerCase();
-    size = size * (unit === 'kb' ? 1024 : unit === 'mb' ? 1024 * 1024 : unit === 'gb' ? 1024 * 1024 * 1024 : 1);
+    const size = parseDmiSize(getValue(lines, 'Installed Size'));
     if (cacheType) {
       switch (true) {
         case cacheType === 'l1':

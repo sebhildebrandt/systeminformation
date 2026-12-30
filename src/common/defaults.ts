@@ -172,6 +172,7 @@ export const initOsInfo = async (): Promise<OsData> => {
     lastUpdate: null,
     displayServer: '',
     awake: true,
+    rebootRequired: null,
     hwAcceleration: await hwAcceleration()
   };
 };
@@ -355,6 +356,7 @@ export const initNetworkInterface: NetworkInterfaceData = {
   speed: 0,
   dhcp: false,
   dnsSuffix: '',
+  dnsServers: [],
   ieee8021xAuth: '',
   ieee8021xState: '',
   carrierChanges: 0,

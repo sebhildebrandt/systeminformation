@@ -1,4 +1,4 @@
-import { readdir, readFile, realpath } from 'node:fs/promises';
+import { readdir, readFile, readlink, realpath } from 'node:fs/promises';
 import { networkInterfaces as osNetworkInterfaces } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import { getValue, grep, nextTick, toInt } from '../common';
@@ -7,7 +7,7 @@ import { initNetworkInterface } from '../common/defaults';
 import { exec, execFile, execSecure, shareInflight } from '../common/exec';
 import { fileExists, readFileLines, readSysfs, readSysfsMany } from '../common/files';
 import { cloneObj } from '../common/index';
-import { filterDefaultInterface, testVirtualNic } from '../common/network';
+import { cleanDnsServers, type DnsConfig, filterDefaultInterface, readResolvConf, testVirtualNic } from '../common/network';
 import { isSafePathSegment, sanitizeString } from '../common/security';
 import type { NetworkInterfaceData, PciData } from '../common/types';
 import { networkInterfaceDefault } from './network-interface-default';
@@ -77,6 +77,46 @@ const getLinuxConnectionDetails = async (connectionName: string) => {
     return null;
   }
 };
+
+// 'Global: 1.1.1.1' and 'Link 2 (eth0): 192.168.1.1 fe80::1', long lists continue on the next line
+export const parseResolvectlDns = (stdout: string): DnsConfig => {
+  const links: DnsConfig['links'] = {};
+  let global: string[] = [];
+  let current: string[] = [];
+  for (const line of stdout.split('\n')) {
+    const head = line.match(/^\s*(?:Global|Link \d+ \((.+?)\)):(.*)$/);
+    if (head) {
+      current = [];
+      if (head[1]) {
+        links[head[1]] = current;
+      } else {
+        global = current;
+      }
+    }
+    current.push(...(head ? head[2] : line).trim().split(/\s+/));
+  }
+  for (const iface of Object.keys(links)) {
+    links[iface] = cleanDnsServers(links[iface]);
+  }
+  return { global: cleanDnsServers(global), links };
+};
+
+// servers per link from systemd-resolved, otherwise only the global list is known
+const getLinuxDnsServers = async (): Promise<DnsConfig> => {
+  try {
+    // only exists while the service is active - resolvectl would start a stopped one
+    await readlink('/run/systemd/units/invocation:systemd-resolved.service');
+    const { stdout } = await execFile('resolvectl', ['dns'], { ...EXEC_OPTS_LINUX, env: { ...process.env, SYSTEMD_COLORS: '0' } });
+    return parseResolvectlDns(stdout);
+  } catch {
+    // the file in /run can be a leftover of a stopped service - only valid while resolv.conf points to its stub
+    const global = await readResolvConf();
+    return { global: global.includes('127.0.0.53') ? await readResolvConf('/run/systemd/resolve/resolv.conf') : global, links: {} };
+  }
+};
+
+// NetworkManager: 'IP4.DNS[1]:    192.168.1.1'
+const getNmcliDnsServers = (stdout: string | null) => cleanDnsServers([...(stdout || '').matchAll(/^IP[46]\.DNS\[\d+\]:\s*(\S+)/gm)].map((match) => match[1]));
 
 const getNmcliValue = (stdout: string, property: string) => grep(stdout, property).replace(/\s+/g, ' ').trim().split(' ').slice(1).toString();
 
@@ -281,11 +321,12 @@ const scanInterfaces = async (interfaces: any): Promise<NetworkInterfaceData[]> 
   const result: NetworkInterfaceData[] = [];
 
   try {
-    const [_dhcpNics, defaultInterface, deviceStatus, gateways, sysfsDevices, wirelessLines] = await Promise.all([
+    const [_dhcpNics, defaultInterface, deviceStatus, gateways, dns, sysfsDevices, wirelessLines] = await Promise.all([
       getLinuxDHCPNics(),
       networkInterfaceDefault(),
       getLinuxDeviceStatus(),
       getLinuxGateways(),
+      getLinuxDnsServers(),
       // interfaces are symlinks, plain files like bonding_masters are not
       readdir('/sys/class/net', { withFileTypes: true })
         .then((entries) => entries.filter((e) => e.isSymbolicLink()).map((e) => e.name))
@@ -313,6 +354,7 @@ const scanInterfaces = async (interfaces: any): Promise<NetworkInterfaceData[]> 
       let carrierChanges = 0;
       let dhcp = false;
       let dnsSuffix = '';
+      let dnsServers: string[] = [];
       let ieee8021xAuth = '';
       let ieee8021xState = '';
       let type = '';
@@ -387,6 +429,7 @@ const scanInterfaces = async (interfaces: any): Promise<NetworkInterfaceData[]> 
         );
         dhcp = getLinuxIfaceDHCPstatus(ifaceSanitized, details, _dhcpNics);
         dnsSuffix = getLinuxIfaceDNSsuffix(details);
+        dnsServers = getNmcliDnsServers(details);
         ieee8021xAuth = getLinuxIfaceIEEE8021xAuth(details);
         ieee8021xState = getLinuxIfaceIEEE8021xState(ieee8021xAuth);
       } catch {}
@@ -418,6 +461,12 @@ const scanInterfaces = async (interfaces: any): Promise<NetworkInterfaceData[]> 
       if (dev.toLowerCase().indexOf('loopback') > -1 || ifaceName.toLowerCase().indexOf('loopback') > -1) {
         internal = true;
       }
+      const linkServers = dns.links[ifaceDevName];
+      if (linkServers?.length) {
+        dnsServers = linkServers;
+      } else if (!dnsServers.length && ifaceDevName === defaultInterface) {
+        dnsServers = dns.global;
+      }
       const virtual = internal ? false : !hasDevice || testVirtualNic(dev, ifaceName, mac);
       return {
         ...initNetworkInterface,
@@ -441,6 +490,7 @@ const scanInterfaces = async (interfaces: any): Promise<NetworkInterfaceData[]> 
         speed,
         dhcp,
         dnsSuffix,
+        dnsServers,
         ieee8021xAuth,
         ieee8021xState,
         carrierChanges,

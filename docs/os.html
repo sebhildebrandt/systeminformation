@@ -259,6 +259,15 @@
                   <td>system is fully awake (macOS: false during dark wake, see notes)</td>
                 </tr>
                 <tr>
+                  <td>rebootRequired</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>reboot pending after an update (see notes); null if unknown</td>
+                </tr>
+                <tr>
                   <td>hwAcceleration</td>
                   <td class="os-cell" data-os="L">X</td>
                   <td class="os-cell" data-os="B">X</td>
@@ -296,6 +305,7 @@ console.log(data);</code></pre>
   lastUpdate: '2026-07-09T22:44:10.000Z',
   displayServer: 'quartz',
   awake: true,
+  rebootRequired: null,
   hwAcceleration: [ 'metal', 'opencl' ]
 }</pre>
             </div>
@@ -1294,6 +1304,12 @@ console.log(data);</code></pre>
         <p>
           Windows caveat: <code>Get-HotFix</code> lists the servicing patches (KB) of the machine, which can also include e.g. .NET Framework updates - the date may therefore belong to a KB that did
           not raise the build revision of Windows itself.
+        </p>
+        <h3>Reboot required</h3>
+        <p>
+          <code>osInfo().rebootRequired</code> is read on every call. On Windows it is <code>true</code> if Windows Update or the component servicing wait for a reboot. On Debian and Ubuntu it uses the
+          marker <code>/var/run/reboot-required</code>, which needs the package <code>unattended-upgrades</code> or <code>update-notifier-common</code>. On all other systems the value is
+          <code>null</code> (unknown).
         </p>
         <h3>System sleep / awake state</h3>
         <p>

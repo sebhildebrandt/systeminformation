@@ -254,6 +254,15 @@
                   <td>DNS suffix</td>
                 </tr>
                 <tr>
+                  <td>[0].dnsServers</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B">X</td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>DNS servers of this interface (empty array if unknown, see notes)</td>
+                </tr>
+                <tr>
                   <td>[0].ieee8021xAuth</td>
                   <td class="os-cell" data-os="L">X</td>
                   <td class="os-cell" data-os="B"></td>
@@ -321,6 +330,7 @@ console.log(data);</code></pre>
     speed: null,
     dhcp: false,
     dnsSuffix: '',
+    dnsServers: [],
     ieee8021xAuth: '',
     ieee8021xState: '',
     carrierChanges: 0,
@@ -347,6 +357,7 @@ console.log(data);</code></pre>
     speed: 1000,
     dhcp: true,
     dnsSuffix: '',
+    dnsServers: [ '192.168.0.1' ],
     ieee8021xAuth: '',
     ieee8021xState: '',
     carrierChanges: 0,
@@ -380,6 +391,7 @@ console.log(data);</code></pre>
   speed: 1000,
   dhcp: true,
   dnsSuffix: '',
+  dnsServers: [ '192.168.0.1' ],
   ieee8021xAuth: '',
   ieee8021xState: '',
   carrierChanges: 0,
@@ -1158,6 +1170,11 @@ console.log(data);</code></pre>
             </div>
           </details>
         </section>
+        <h3>DNS servers</h3>
+        <p>
+          <code>networkInterfaces()</code> returns the DNS servers per interface where the system knows them: on macOS, on Windows and on Linux with <code>systemd-resolved</code> or NetworkManager.
+          Everywhere else there is only one global list (<code>/etc/resolv.conf</code>) - it is returned for the default interface. This can also be a local resolver like <code>127.0.0.1</code>.
+        </p>
         <h3>Public IP addresses</h3>
 
         <p>

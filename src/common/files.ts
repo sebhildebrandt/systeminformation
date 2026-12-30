@@ -67,6 +67,24 @@ export const readSysfsMany = async (dir: string, names: string[]) => {
 // the number of processes `ps` reports
 const PROC_READ_BATCH = 64;
 
+const readBatched = async (paths: string[]) => {
+  const result: string[] = [];
+  for (let i = 0; i < paths.length; i += PROC_READ_BATCH) {
+    result.push(...(await Promise.all(paths.slice(i, i + PROC_READ_BATCH).map((path) => readSysfs(path)))));
+  }
+  return result;
+};
+
+// bytes read from / written to the storage layer - without root only readable for own processes
+export const readProcIo = async (pids: number[]) => {
+  const contents = await readBatched(pids.map((pid) => `/proc/${pid}/io`));
+  return contents.map((content) => {
+    const read = content.match(/^read_bytes: (\d+)$/m);
+    const write = content.match(/^write_bytes: (\d+)$/m);
+    return { ioRead: read ? Number(read[1]) : null, ioWrite: write ? Number(write[1]) : null };
+  });
+};
+
 // aggregate cpu line of /proc/stat plus one /proc/<pid>/stat line per (living) pid
 export const readProcStats = async (pids: any[]) => {
   const paths: string[] = [];
@@ -78,10 +96,7 @@ export const readProcStats = async (pids: any[]) => {
     }
   }
   const statLines = await readFileLines('/proc/stat');
-  const procs: string[] = [];
-  for (let i = 0; i < paths.length; i += PROC_READ_BATCH) {
-    procs.push(...(await Promise.all(paths.slice(i, i + PROC_READ_BATCH).map((path) => readSysfs(path)))));
-  }
+  const procs = await readBatched(paths);
   return {
     all: statLines.find((line) => line.startsWith('cpu ')) || '',
     procs: procs.filter((line) => line)

@@ -92,6 +92,7 @@
           <li><code>diskLayout()</code> added <code>wearPercent</code> (NVMe, needs smartctl)</li>
           <li><code>blockDevices()</code> added <code>partUuid</code>, <code>partLabel</code>, <code>partType</code>, <code>partFlags</code> and <code>partStart</code> (Linux)</li>
           <li><code>networkInterfaces()</code> added <code>bridgeMembers</code> (Linux, macOS) and <code>type</code> <code>can</code> for SocketCAN interfaces (Linux)</li>
+          <li><code>networkInterfaces()</code> added <code>dnsServers</code> (DNS servers per interface)</li>
           <li><code>pci()</code> added <code>iommuGroup</code> (Linux)</li>
           <li><code>osInfo()</code> detects Ubuntu flavors, Raspberry Pi OS and Fedora Atomic variants in <code>distro</code> (Linux)</li>
           <li><code>cpuCurrentSpeed()</code> real current frequency per core on Apple Silicon (optional <code>macos-smc</code> package)</li>
@@ -100,11 +101,12 @@
           <li><code>osInfo()</code> added <code>lastUpdate</code> (date of the last OS update on macOS / Windows, last package update on Linux / BSD)</li>
           <li><code>osInfo()</code> added <code>hwAcceleration</code> (available compute layers: cuda, rocm, oneapi, vulkan, opencl, metal, dx12, directml)</li>
           <li><code>osInfo()</code> added <code>awake</code> (system fully awake - <code>false</code> during macOS dark wake)</li>
+          <li><code>osInfo()</code> added <code>rebootRequired</code> (Windows, Debian / Ubuntu)</li>
           <li><code>osInfo()</code> improved distribution / <code>logofile</code> detection (Linux)</li>
           <li><code>networkStats()</code> added <code>rx_packets</code> and <code>tx_packets</code> (received / transferred packets overall)</li>
           <li><code>displays()</code> added <code>powerState</code> (<code>on</code>, <code>standby</code>, <code>suspend</code>, <code>off</code> or <code>''</code> when unknown)</li>
           <li><code>displays()</code> added <code>gpu</code> and <code>gpuBusAddress</code> (graphics controller driving the display)</li>
-          <li><code>processes()</code> added <code>threads</code> (Linux, Windows) and <code>cpuCore</code> (Linux)</li>
+          <li><code>processes()</code> added <code>threads</code>, <code>ioRead</code>, <code>ioWrite</code> (Linux, Windows) and <code>cpuCore</code> (Linux)</li>
           <li><code>wifiConnections()</code> added <code>rxRate</code> (receive link rate in Mbit/s - Linux, Windows)</li>
           <li><code>displays()</code> added <code>mirror</code> (true if the display is part of a mirrored / duplicated set)</li>
           <li><code>displays()</code> added <code>scale</code> (DPI scaling factor of the display, e.g. <code>1.5</code> for 150% - Windows only)</li>

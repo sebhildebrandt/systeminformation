@@ -1,6 +1,27 @@
+import { isIP } from 'node:net';
+import { readFileLines } from './files';
 import { toInt } from './index';
 import { wifiFrequencies } from './mappings';
 import type { NetworkInterfaceData, NetworkStatsData } from './types';
+
+export type DnsConfig = { global: string[]; links: { [iface: string]: string[] } };
+
+// plain addresses only: 1.1.1.1:53#name, [fe80::1]:53%eth0 -> 1.1.1.1, fe80::1
+export const cleanDnsServers = (values: string[]) => [
+  ...new Set(
+    values
+      .map((value) =>
+        value
+          .trim()
+          .replace(/[#%].*$/, '')
+          .replace(/^\[(.+)\](:\d+)?$/, '$1')
+          .replace(/^([\d.]+):\d+$/, '$1')
+      )
+      .filter((value) => isIP(value))
+  )
+];
+
+export const readResolvConf = async (file = '/etc/resolv.conf') => cleanDnsServers((await readFileLines(file)).map((line) => line.match(/^\s*nameserver\s+(\S+)/)?.[1] || ''));
 
 // result of the last measurement, for calls within 500 ms of it
 export const cachedNetworkStats = (defaults: NetworkStatsData, last: any): NetworkStatsData => ({

@@ -174,6 +174,7 @@ For major (breaking) changes - **version 6, 5, 4, 3 and 2** - see end of page.
 
 | Version | Date       | Comment                                                                                             |
 | ------- | ---------- | --------------------------------------------------------------------------------------------------- |
+| 6.7.0      | 2026-12-30 | `networkInterfaces()` added `dnsServers` (all platforms), `processes()` added `ioRead` and `ioWrite` (linux, windows), `osInfo()` added `rebootRequired` (windows, debian, ubuntu), `memLayout()` fixed `size`, `baseboard()` fixed `memMax`, `bios()` fixed `revision` with dmidecode 3.7 or newer (linux, BSD), `cpuCache()` fixed sizes with dmidecode 3.7 or newer (BSD), `memLayout()` fixed `size` of modules with 1 TB or more (linux, BSD) |
 | 6.6.2      | 2026-12-29 | `networkInterfaces()` fixed backslash in `source` patterns of `/etc/network/interfaces` (linux) |
 | 6.6.1      | 2026-12-28 | `versions()` no longer starts `ng`, `grunt`, `gulp`, `mvn`, `pm2` and `rails` to get their version (windows), fixed `powershell` version |
 | 6.6.0      | 2026-12-28 | `versions()` added ansible, aws, clang, cmake, ffmpeg, gh, helm, kubectl, make, mariadb, pnpm, terraform, uv, valkey, fixed `gulp`, `go` and `nginx` version (number only), `java` with JAVA_TOOL_OPTIONS, no downloads by corepack (yarn), `mem()` added `compressed` (linux, macOS) and `pressure` (linux), `cpuCurrentLoad()` added `pressure` (linux), `diskLayout()` added `wearPercent` (NVMe), fixed `smartStatus` if smartctl has no status (windows) |

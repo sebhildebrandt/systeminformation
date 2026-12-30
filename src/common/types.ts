@@ -575,6 +575,7 @@ export type OsData = {
   lastUpdate: Date | null;
   displayServer: string;
   awake: boolean;
+  rebootRequired: boolean | null;
   hwAcceleration: string[];
   hypervizor?: boolean;
   remoteSession?: boolean;
@@ -1128,6 +1129,8 @@ export type ProcessesProcessData = {
   cpuTime: number | null;
   cpuCore: number | null;
   threads: number | null;
+  ioRead: number | null;
+  ioWrite: number | null;
   mem: number;
   priority: number;
   memVsz: number;
@@ -1186,6 +1189,7 @@ export type NetworkInterfaceData = {
   speed: number | null;
   dhcp: boolean;
   dnsSuffix: string;
+  dnsServers: string[];
   ieee8021xAuth: string;
   ieee8021xState: string;
   carrierChanges: number;

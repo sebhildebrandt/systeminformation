@@ -3,7 +3,7 @@ import { getValue, nextTick, toInt } from '../common';
 import { DARWIN, MAX_BUFFER_SIZE } from '../common/const';
 import { exec, execFile, shareInflight } from '../common/exec';
 import { cloneObj } from '../common/index';
-import { filterDefaultInterface, testVirtualNic } from '../common/network';
+import { cleanDnsServers, type DnsConfig, filterDefaultInterface, readResolvConf, testVirtualNic } from '../common/network';
 import { isPrototypePolluted, mathMin, sanitizeShellString } from '../common/security';
 import type { NetworkInterfaceData } from '../common/types';
 import { networkInterfaceDefault } from './network-interface-default';
@@ -147,6 +147,31 @@ const getBsdGateways = async () => {
   }
 };
 
+// resolvers without an interface are global, those with a domain only serve that domain (/etc/resolver)
+export const parseScutilDns = (stdout: string): DnsConfig => {
+  const links: DnsConfig['links'] = {};
+  const global: string[] = [];
+  for (const resolver of stdout.split(/^resolver #\d+$/m).slice(1)) {
+    const servers = [...resolver.matchAll(/^\s*nameserver\[\d+\]\s*:\s*(\S+)/gm)].map((match) => match[1]);
+    const iface = resolver.match(/^\s*if_index\s*:\s*\d+ \((.+)\)/m)?.[1];
+    if (iface && servers.length) {
+      links[iface] = cleanDnsServers([...(links[iface] || []), ...servers]);
+    } else if (!/^\s*domain\s*:/m.test(resolver)) {
+      global.push(...servers);
+    }
+  }
+  return { global: cleanDnsServers(global), links };
+};
+
+const getDnsServers = async (): Promise<DnsConfig> => {
+  if (DARWIN) {
+    try {
+      return parseScutilDns((await exec('scutil --dns')).stdout);
+    } catch {}
+  }
+  return { global: await readResolvConf(), links: {} };
+};
+
 // ioreg lists the controller (vendor / model) with its interface as child node - static, so cached
 let _nicVendors: { [iface: string]: { vendor: string; model: string } } | null = null;
 
@@ -218,7 +243,7 @@ const scanInterfaces = async (interfaces: any): Promise<NetworkInterfaceData[]> 
   const dhcpJobs: Promise<void>[] = [];
 
   try {
-    const [nics, defaultInterface, gateways, vendors] = await Promise.all([getBsdNics(), networkInterfaceDefault(), getBsdGateways(), getBsdNicVendors()]);
+    const [nics, defaultInterface, gateways, vendors, dns] = await Promise.all([getBsdNics(), networkInterfaceDefault(), getBsdGateways(), getBsdNicVendors(), getDnsServers()]);
     for (const nic of nics) {
       let ip4link = '';
       let ip4linksubnet = '';
@@ -288,6 +313,7 @@ const scanInterfaces = async (interfaces: any): Promise<NetworkInterfaceData[]> 
         speed: nic.speed,
         dhcp: false,
         dnsSuffix: '',
+        dnsServers: dns.links[nic.iface] || (nic.iface === defaultInterface ? dns.global : []),
         ieee8021xAuth: '',
         ieee8021xState: '',
         carrierChanges: 0,

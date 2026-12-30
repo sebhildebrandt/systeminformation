@@ -49,6 +49,28 @@ const windowsIsUefi = () => {
   return _uefi;
 };
 
+// the marker is a subkey that only exists while a reboot is pending - null if neither parent key is readable
+const REBOOT_KEYS = [
+  ['HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Component Based Servicing', 'RebootPending'],
+  ['HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\WindowsUpdate\\Auto Update', 'RebootRequired']
+];
+
+export const getRebootRequired = async (): Promise<boolean | null> => {
+  const results = await Promise.all(
+    REBOOT_KEYS.map(([key, marker]) =>
+      execFile(REG_EXE, ['query', key], execOptsWin).then(
+        ({ stdout }) =>
+          stdout
+            .toString()
+            .split(/\r?\n/)
+            .some((line) => line.trim().endsWith(`\\${marker}`)),
+        () => null
+      )
+    )
+  );
+  return results.includes(true) ? true : results.includes(false) ? false : null;
+};
+
 const parseRegValues = (stdout: string) => {
   const values: Record<string, string> = {};
   for (const line of stdout.split(/\r?\n/)) {
@@ -61,6 +83,7 @@ const parseRegValues = (stdout: string) => {
 export const osInfo = async () => {
   await nextTick();
   const result = await initOsInfo();
+  const rebootRequired = getRebootRequired();
   try {
     result.logofile = getLogoFile();
     result.release = result.kernel;
@@ -103,5 +126,6 @@ export const osInfo = async () => {
       result.lastUpdate = Number.isNaN(lastUpdate.getTime()) ? null : lastUpdate;
     }
   } catch {}
+  result.rebootRequired = await rebootRequired;
   return result;
 };

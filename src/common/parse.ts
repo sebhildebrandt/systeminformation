@@ -113,6 +113,12 @@ export const cleanDefaults = (str: string): string => {
   return '';
 };
 
+// size with unit as printed by dmidecode in bytes: "32 GB", since version 3.7 "32 GiB"
+export const parseDmiSize = (value: string): number => {
+  const match = value.match(/^(\d+)\s*([kmgtp]?)(i?b|bytes)$/i);
+  return match ? parseInt(match[1], 10) * 1024 ** ' kmgtp'.indexOf(match[2].toLowerCase()) : 0;
+};
+
 export const kFactor = (str: string): number => {
   return str.indexOf('K') !== -1 ? 1024 : 1;
 };

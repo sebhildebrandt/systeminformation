@@ -460,6 +460,24 @@ console.log(data);</code></pre>
                   <td>number of threads; null if not available</td>
                 </tr>
                 <tr>
+                  <td>...[0].ioRead</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>bytes read since process start (Linux: storage only, own processes without root; Windows: all I/O); null if not available</td>
+                </tr>
+                <tr>
+                  <td>...[0].ioWrite</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M"></td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>bytes written since process start (see ioRead); null if not available</td>
+                </tr>
+                <tr>
                   <td>...[0].mem</td>
                   <td class="os-cell" data-os="L">X</td>
                   <td class="os-cell" data-os="B">X</td>
@@ -601,6 +619,8 @@ console.log(data);</code></pre>
       cpuTime: 12.34,
       cpuCore: 3,
       threads: 1,
+      ioRead: 184320,
+      ioWrite: 4096,
       mem: 0,
       priority: 19,
       memVsz: 166144,
@@ -927,6 +947,11 @@ console.log(data);</code></pre>
             </div>
           </details>
         </section>
+        <h3>Process I/O</h3>
+        <p>
+          <code>ioRead</code> and <code>ioWrite</code> are totals since the start of the process, for a rate use the difference of two calls. On Linux they only count bytes that really went to or came
+          from the storage. Without root they are only available for your own processes, all others are <code>null</code>. On Windows they count all I/O of the process, including network and devices.
+        </p>
         <h3>Getting correct stats values</h3>
 
         <p>

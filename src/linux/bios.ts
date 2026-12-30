@@ -30,7 +30,8 @@ export const bios = async () => {
   result.version = getValue(lines, 'Version');
   let datetime = getValue(lines, 'Release Date');
   result.releaseDate = parseDateTime(datetime).date;
-  result.revision = getValue(lines, 'BIOS Revision');
+  // renamed in dmidecode 3.7
+  result.revision = getValue(lines, 'BIOS Revision') || getValue(lines, 'Platform Firmware Revision');
   result.serial = getValue(lines, 'SerialNumber');
   const language = getValue(lines, 'Currently Installed Language').split('|')[0];
   if (language) {

@@ -4,10 +4,10 @@ import { execOptsWin } from '../common/const';
 import { initNetworkInterface } from '../common/defaults';
 import { exec, execFile, shareInflight } from '../common/exec';
 import { cloneObj } from '../common/index';
-import { filterDefaultInterface, testVirtualNic } from '../common/network';
+import { cleanDnsServers, filterDefaultInterface, testVirtualNic } from '../common/network';
 import { sanitizeString } from '../common/security';
 import type { NetworkInterfaceData } from '../common/types';
-import { ps } from '../common/windows';
+import { ps, psArray } from '../common/windows';
 import { networkInterfaceDefault } from './network-interface-default';
 
 let _interfaces: any = {}; // nodejs structure
@@ -69,6 +69,24 @@ const getWindowsNics = async () => {
   } catch {
     return [];
   }
+};
+
+// one entry per interface and address family; fec0:0:0:ffff::1-3 are placeholders of interfaces without IPv6 DNS
+const getWindowsDnsServers = async () => {
+  const result: { [iface: string]: string[] } = {};
+  try {
+    const entries = psArray(
+      await ps.exec(
+        "Get-CimInstance -Namespace root/StandardCimv2 MSFT_DNSClientServerAddress | Select-Object InterfaceAlias,@{n='Servers';e={$_.ServerAddresses -join ','}} | ConvertTo-Json -compress"
+      )
+    );
+    for (const { InterfaceAlias, Servers } of entries) {
+      const iface = String(InterfaceAlias).toLowerCase();
+      const servers = cleanDnsServers(String(Servers || '').split(',')).filter((server) => !/^fec0:0:0:ffff::[123]$/i.test(server));
+      result[iface] = [...(result[iface] || []), ...servers];
+    }
+  } catch {}
+  return result;
 };
 
 const getWindowsDNSsuffixes = async () => {
@@ -252,7 +270,7 @@ const scanInterfaces = async (interfaces: any): Promise<NetworkInterfaceData[]> 
 
   try {
     const defaultInterface = await networkInterfaceDefault();
-    const nics: any = await getWindowsNics();
+    const [nics, dnsServers]: [any, { [iface: string]: string[] }] = await Promise.all([getWindowsNics(), getWindowsDnsServers()]);
     // adapters are matched by connection name - the same MAC can belong to several adapters, e.g. a docking station mirroring it (#762)
     nics.forEach((nic: any) => {
       const name = nic.iface || nic.name;
@@ -359,6 +377,7 @@ const scanInterfaces = async (interfaces: any): Promise<NetworkInterfaceData[]> 
         speed,
         dhcp,
         dnsSuffix,
+        dnsServers: dnsServers[dev.toLowerCase()] || [],
         ieee8021xAuth,
         ieee8021xState
       });

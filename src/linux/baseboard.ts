@@ -5,7 +5,7 @@ import { execOptsLinux } from '../common/const';
 import { initBaseboard } from '../common/defaults';
 import { execSave } from '../common/exec';
 import { DMI_PATH, readSysfsMany } from '../common/files';
-import { cleanDefaults } from '../common/parse';
+import { cleanDefaults, parseDmiSize } from '../common/parse';
 import { decodePiCpuinfo, isRaspberry } from '../common/raspberry';
 
 export const baseboard = async () => {
@@ -37,10 +37,7 @@ export const baseboard = async () => {
 
   // mem
   lines = memLines;
-  // dmidecode picks the largest unit that divides evenly: 1536 MB, 64 GB, 2 TB
-  const [memMaxValue, memMaxUnit] = getValue(lines, 'Maximum Capacity').split(' ');
-  const memMaxExp = ['kb', 'mb', 'gb', 'tb'].indexOf((memMaxUnit || 'gb').toLowerCase()) + 1 || 3;
-  let memMax = toInt(memMaxValue) * 1024 ** memMaxExp || null;
+  let memMax = parseDmiSize(getValue(lines, 'Maximum Capacity')) || null;
   let memSlots = toInt(getValue(lines, 'Number Of Devices')) || null;
 
   // raspberry

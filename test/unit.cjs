@@ -711,6 +711,131 @@ test('checkLinuxDCHPInterfaces: glob in the source directive, backslash is liter
   }
 });
 
+test('networkInterfaces: dns servers from resolvectl, scutil and resolv.conf', async () => {
+  const { cleanDnsServers, readResolvConf } = require('../dist/common/network.js');
+  assert.deepStrictEqual(cleanDnsServers(['1.1.1.1:53#name', '[fe80::1]:53%eth0', 'fe80::1%en0', '::1', '1.1.1.1', '', 'n/a']), ['1.1.1.1', 'fe80::1', '::1']);
+
+  const { parseResolvectlDns } = require('../dist/linux/network-interfaces.js');
+  assert.deepStrictEqual(parseResolvectlDns('Global: 9.9.9.9#dns.quad9.net\nLink 2 (eth0): 192.168.1.1 fe80::1%2\n               8.8.8.8\nLink 3 (docker0):\n'), {
+    global: ['9.9.9.9'],
+    links: { eth0: ['192.168.1.1', 'fe80::1', '8.8.8.8'], docker0: [] }
+  });
+  assert.deepStrictEqual(parseResolvectlDns(''), { global: [], links: {} });
+
+  const { parseScutilDns } = require('../dist/darwin/network-interfaces.js');
+  const scutil = `DNS configuration
+
+resolver #1
+  nameserver[0] : 192.168.3.1
+  nameserver[1] : fe80::1%en0
+  if_index : 15 (en0)
+  flags    : Request A records
+
+resolver #2
+  domain   : local
+  options  : mdns
+
+resolver #3
+  domain   : test
+  nameserver[0] : 127.0.0.1
+
+resolver #4
+  nameserver[0] : 9.9.9.9
+
+DNS configuration (for scoped queries)
+
+resolver #1
+  nameserver[0] : 192.168.3.1
+  if_index : 15 (en0)
+  flags    : Scoped, Request A records
+
+resolver #2
+  search domain[0] : corp.example
+  nameserver[0] : 10.8.0.1
+  if_index : 22 (utun4)
+
+resolver #3
+  search domain[0] : lan
+  if_index : 16 (en1)
+`;
+  assert.deepStrictEqual(parseScutilDns(scutil), { global: ['9.9.9.9'], links: { en0: ['192.168.3.1', 'fe80::1'], utun4: ['10.8.0.1'] } });
+
+  const fs = require('node:fs');
+  const dir = fs.mkdtempSync(require('node:path').join(require('node:os').tmpdir(), 'si-dns-'));
+  const file = require('node:path').join(dir, 'resolv.conf');
+  try {
+    fs.writeFileSync(file, '# nameserver 4.4.4.4\nsearch lan\nnameserver 1.1.1.1\nnameserver\t2606:4700::1111 # x\n');
+    assert.deepStrictEqual(await readResolvConf(file), ['1.1.1.1', '2606:4700::1111']);
+    assert.deepStrictEqual(await readResolvConf(`${file}.missing`), []);
+  } finally {
+    fs.rmSync(dir, { recursive: true });
+  }
+});
+
+test('networkInterfaces (windows): dns servers by original name, without placeholders', () => {
+  const script = `
+    Object.defineProperty(process, 'platform', { value: 'win32' });
+    require('node:os').networkInterfaces = () => ({ 'Ethernet [LAN]': [{ address: '10.0.0.5', netmask: '255.0.0.0', family: 'IPv4', mac: 'aa:bb:cc:dd:ee:ff', internal: false }] });
+    const cp = require('node:child_process');
+    cp.exec = cp.execFile = (...args) => args.pop()(new Error('not found'), { stdout: '', stderr: '' });
+    const dist = ${JSON.stringify(require('node:path').join(__dirname, '..', 'dist'))};
+    require(dist + '/common/windows.js').ps.exec = async (cmd) =>
+      cmd.includes('MSFT_DNSClientServerAddress')
+        ? [{ InterfaceAlias: 'Ethernet [LAN]', Servers: '10.0.0.1' }, { InterfaceAlias: 'Ethernet [LAN]', Servers: 'fe80::1,fe80::1' }, { InterfaceAlias: 'Loopback', Servers: 'fec0:0:0:ffff::1,fec0:0:0:ffff::2' }]
+        : cmd.includes('Win32_NetworkAdapter ')
+          ? 'Name : Intel\\r\\nNetConnectionID : Ethernet [LAN]\\r\\nNetEnabled : True\\r\\nMACAddress : AA:BB:CC:DD:EE:FF\\r\\n#-#-#-#'
+          : '';
+    require(dist + '/windows/network-interfaces.js').networkInterfaces().then((r) => console.log(JSON.stringify(r.find((n) => n.ip4 === '10.0.0.5').dnsServers)));`;
+  const out = require('node:child_process').execFileSync(process.execPath, ['-e', script], { encoding: 'utf8' });
+  assert.deepStrictEqual(JSON.parse(out), ['10.0.0.1', 'fe80::1']);
+});
+
+test('linux: process io and rebootRequired from files', () => {
+  const run = (files) => {
+    const script = `
+      Object.defineProperty(process, 'platform', { value: 'linux' });
+      const files = ${JSON.stringify(files)};
+      const fsp = require('node:fs/promises');
+      const read = async (file) => { if (files[file] === undefined) { throw new Error('EACCES'); } return files[file]; };
+      fsp.readFile = fsp.access = read;
+      fsp.readdir = async () => [];
+      const cp = require('node:child_process');
+      cp.exec = cp.execFile = (...args) => args.pop()(new Error('not found'), { stdout: '', stderr: '' });
+      const dist = ${JSON.stringify(require('node:path').join(__dirname, '..', 'dist'))};
+      Promise.all([require(dist + '/common/files.js').readProcIo([1, 2]), require(dist + '/linux/os-info.js').osInfo()])
+        .then(([io, os]) => console.log(JSON.stringify([io, os.rebootRequired])));`;
+    return JSON.parse(require('node:child_process').execFileSync(process.execPath, ['-e', script], { encoding: 'utf8' }));
+  };
+  const io = 'rchar: 1\nwchar: 2\nsyscr: 3\nsyscw: 4\nread_bytes: 4096\nwrite_bytes: 0\ncancelled_write_bytes: 7\n';
+  const none = { ioRead: null, ioWrite: null };
+  assert.deepStrictEqual(run({ '/proc/2/io': io }), [[none, { ioRead: 4096, ioWrite: 0 }], null]);
+  assert.deepStrictEqual(run({ '/etc/kernel/postinst.d/update-notifier': '' }), [[none, none], false]);
+  assert.deepStrictEqual(run({ '/etc/kernel/postinst.d/unattended-upgrades': '', '/var/run/reboot-required': '' }), [[none, none], true]);
+});
+
+test('osInfo (windows): rebootRequired from the registry', () => {
+  const run = (keys) => {
+    const script = `
+      Object.defineProperty(process, 'platform', { value: 'win32' });
+      const keys = ${JSON.stringify(keys)};
+      require('node:child_process').execFile = (file, args, options, callback) => {
+        const out = keys[args[1].split('\\\\').pop()];
+        callback(out === undefined ? new Error('not found') : null, { stdout: out || '', stderr: '' });
+      };
+      const dist = ${JSON.stringify(require('node:path').join(__dirname, '..', 'dist'))};
+      require(dist + '/windows/os-info.js').getRebootRequired().then((v) => console.log(JSON.stringify(v)));`;
+    return JSON.parse(require('node:child_process').execFileSync(process.execPath, ['-e', script], { encoding: 'utf8' }));
+  };
+  const cbs = 'Component Based Servicing';
+  const wu = 'Auto Update';
+  const none = '\r\n    Version    REG_SZ    RebootPending\r\nHKEY_LOCAL_MACHINE\\SOFTWARE\\X\\Packages\r\n';
+  assert.strictEqual(run({ [cbs]: none, [wu]: none }), false);
+  assert.strictEqual(run({ [cbs]: `${none}HKEY_LOCAL_MACHINE\\SOFTWARE\\X\\RebootPending\r\n`, [wu]: none }), true);
+  assert.strictEqual(run({ [cbs]: none, [wu]: 'HKEY_LOCAL_MACHINE\\SOFTWARE\\X\\RebootRequired\r\n' }), true);
+  assert.strictEqual(run({ [cbs]: none }), false);
+  assert.strictEqual(run({}), null);
+});
+
 test('versions (windows): ng, grunt, gulp, mvn, pm2, rails are not started, powershell version', () => {
   const fs = require('node:fs');
   const { join } = require('node:path');
@@ -806,6 +931,30 @@ test('users: empty line in who output (macOS, bsd)', () => {
 test('memLayout type: null if unknown', () => {
   const { memType } = require('../dist/common/mappings.js');
   assert.deepStrictEqual(['DDR5', 'Unknown', '', undefined].map((v) => memType(v)), ['DDR5', null, null, null]);
+});
+
+test('dmidecode sizes: decimal and binary (>= 3.7) unit names', () => {
+  const sizes = ['512 bytes', '512 kB', '512 KB', '512 KiB', '16384 MB', '512 MiB', '32 GB', '32 GiB', '2 TB', '2 TiB', 'No Module Installed', 'Unknown', ''];
+  assert.deepStrictEqual(sizes.map(parse.parseDmiSize), [512, 2 ** 19, 2 ** 19, 2 ** 19, 2 ** 34, 2 ** 29, 2 ** 35, 2 ** 35, 2 ** 41, 2 ** 41, 0, 0, 0]);
+});
+
+test('memLayout, baseboard, bios, cpuCache: dmidecode 3.7 output', async () => {
+  const mem = 'Physical Memory Array\n\tMaximum Capacity: 2 TiB\n\tNumber Of Devices: 2\n\nMemory Device\n\tSize: 32 GiB\n\tType: DDR5\n\nMemory Device\n\tSize: No Module Installed\n';
+  const orig = exec.exec;
+  exec.exec = async () => ({ stdout: mem, stderr: '' });
+  try {
+    const layout = await require('../dist/linux/mem-layout.js').memLayout();
+    assert.deepStrictEqual(layout.map((m) => [m.size, m.type]), [[2 ** 35, 'DDR5'], [0, 'Empty']]);
+  } finally {
+    exec.exec = orig;
+  }
+  const board = await withExecSave([['-t memory', mem]], require('../dist/linux/baseboard.js').baseboard);
+  assert.strictEqual(board.memMax, 2 ** 41);
+  const revision = async (stdout) => (await withExecSave([['-t bios', stdout]], require('../dist/linux/bios.js').bios)).revision;
+  assert.strictEqual(await revision('\tVendor: X\n\tPlatform Firmware Revision: 5.17\n\tEmbedded Controller Firmware Revision: 1.2\n'), '5.17');
+  assert.strictEqual(await revision('\tVendor: X\n\tBIOS Revision: 5.17\n\tFirmware Revision: 1.2\n'), '5.17');
+  const cache = await withExecSave([['-t 7', 'Cache Information\n\tSocket Designation: L2 Cache\n\tInstalled Size: 512 KiB\n']], require('../dist/bsd/cpu-cache.js').cpuCache);
+  assert.strictEqual(cache.l2, 2 ** 19);
 });
 
 test('networkStats operstate: unknown for a missing interface', async () => {
