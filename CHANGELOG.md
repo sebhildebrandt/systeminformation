@@ -91,6 +91,7 @@ For major (breaking) changes - **version 4, 3 and 2** - see end of page.
 
 | Version | Date       | Comment                                                                                             |
 | ------- | ---------- | --------------------------------------------------------------------------------------------------- |
+| 5.33.45 | 2026-12-30 | `memLayout()` fixed `size`, `baseboard()` fixed `memMax`, `bios()` fixed `revision` with dmidecode 3.7 or newer (linux, BSD), `cpu()`, `cpuCache()` fixed cache sizes with dmidecode 3.7 or newer (BSD), `memLayout()` fixed `size` of modules with 1 TB or more (linux, BSD) |
 | 5.33.44 | 2026-12-28 | `versions()` no longer starts `grunt`, `gulp` and `pm2` to get their version (windows), fixed `gulp` and `powershell` version |
 | 5.33.43 | 2026-12-27 | all commands now run with a fixed working directory (linux, macOS, BSD), `uuid()` fixed missing MAC addresses in containers and on VLANs (linux) |
 | 5.33.42 | 2026-12-26 | `dockerContainerStats()` fixed container names with capital letters |

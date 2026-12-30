@@ -164,6 +164,24 @@ function simulatedVersions(platform, apps) {
   });
 }
 
+// dmidecode 3.7 output on simulated linux
+function simulatedDmidecode() {
+  const script = `
+    Object.defineProperty(process, 'platform', { value: 'linux' });
+    Object.defineProperty(process, 'arch', { value: 'x64' });
+    const out = (cmd) => cmd.indexOf('-t memory') >= 0
+      ? 'Physical Memory Array\\n\\tMaximum Capacity: 2 TiB\\n\\nMemory Device\\n\\tSize: 32 GiB\\n\\nMemory Device\\n\\tSize: No Module Installed\\n'
+      : cmd.indexOf('-t bios') >= 0 ? '\\tVendor: X\\n\\tPlatform Firmware Revision: 5.17\\n' : '';
+    const cp = require('child_process');
+    cp.exec = (cmd, opts, cb) => { (cb || opts)(null, out(cmd), ''); };
+    cp.execSync = () => '';
+    const si = require(${JSON.stringify(require.resolve('../lib/index'))});
+    Promise.all([si.memLayout(), si.baseboard(), si.bios()]).then((r) => console.log(JSON.stringify([r[0][0].size, r[0][1].size, r[1].memMax, r[2].revision])));`;
+  return new Promise((resolve) => {
+    require('child_process').execFile(process.execPath, ['-e', script], (error, stdout, stderr) => resolve(error ? stderr : stdout.trim()));
+  });
+}
+
 // all modules must use util.execCwd, util.execSyncCwd, util.execFileSyncCwd (fixed cwd)
 function rawChildProcessUsage() {
   const fs = require('fs');
@@ -229,6 +247,9 @@ async function regressions() {
     }))
   );
   checks.push(simulatedVersions('linux', 'gulp').then((out) => ({ name: 'versions() gulp version only', ok: out === '[{"gulp":"3.1.0"},["gulp --version"]]', detail: out })));
+  const dmiSizes = ['512 bytes', '512 kB', '512 KiB', '16384 MB', '512 MiB', '32 GB', '32 GiB', '2 TB', '2 TiB', 'No Module Installed', ''].map(require('../lib/util').parseDmiSize).join();
+  checks.push({ name: 'dmidecode sizes (GB and GiB)', ok: dmiSizes === '512,524288,524288,17179869184,536870912,34359738368,34359738368,2199023255552,2199023255552,0,0', detail: dmiSizes });
+  checks.push(simulatedDmidecode().then((out) => ({ name: 'memLayout(), baseboard(), bios() with dmidecode 3.7', ok: out === '[34359738368,0,2199023255552,"5.17"]', detail: out })));
   const raw = rawChildProcessUsage();
   checks.push({ name: 'child_process only used with fixed cwd', ok: raw.length === 0, detail: raw.join() });
   return Promise.all(checks);
