@@ -65,6 +65,25 @@ const tests = {
     assert.deepStrictEqual(layout.map((m) => m.formFactor), ['', 'SODIMM']);
   },
 
+  'diskLayout: all physical disks (macOS)': async () => {
+    const disk = (id, name, protocol, smart, size) =>
+      `   Device Identifier:         ${id}\n   Device / Media Name:       ${name}\n\n   Protocol:                  ${protocol}\n   SMART Status:              ${smart}\n\n   Disk Size:                 30.8 GB (${size} Bytes) (exactly 1 512-Byte-Units)\n`;
+    const nvme =
+      'NVMExpress:\n\n    Apple SSD Controller:\n\n        APPLE SSD AP4096Z:\n\n          Capacity: 4 TB (4.002.222.325.760 bytes)\n          Model: APPLE SSD AP4096Z\n          BSD Name: disk0\n          S.M.A.R.T. status: Verified\n\n';
+    const filesystem = load('filesystem.js', 'darwin', [
+      [
+        'system_profiler',
+        `${nvme}USB:\n\n    USB 3.1 Bus:\n\nPhysical Disks:\n${disk('disk0', 'APPLE SSD AP4096Z', 'Apple Fabric', 'Verified', 4002222325760)}\n${disk('disk4', 'SanDisk 3.2Gen1', 'USB', 'Not Supported', 30765219840)}\n${disk('disk5', 'SanDisk 3.2Gen1', 'USB', 'Not Supported', 30765219840)}`
+      ],
+      ['| grep SMART', '\ndisk0|   SMART Status:              Verified\n\ndisk4|   SMART Status:              Not Supported\n\ndisk5|   SMART Status:              Not Supported\n']
+    ]);
+    assert.deepStrictEqual((await filesystem.diskLayout()).map((d) => [d.device, d.type, d.name, d.size, d.smartStatus]), [
+      ['disk0', 'NVMe', 'APPLE SSD AP4096Z', 4002222325760, 'Ok'],
+      ['disk4', 'USB', 'SanDisk 3.2Gen1', 30765219840, 'not supported'],
+      ['disk5', 'USB', 'SanDisk 3.2Gen1', 30765219840, 'not supported']
+    ]);
+  },
+
   'users: uid instead of name in who (uutils)': async () => {
     const users = load('users.js', 'linux', [
       ['who --ips', "error: unexpected argument '--ips' found\n---\n"],
