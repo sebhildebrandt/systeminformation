@@ -2,6 +2,7 @@ import { spawn } from 'node:child_process';
 import { fileExists } from '../common/files';
 import { EXEC_CWD, WINDIR, WINDOWS } from './const';
 import { shareInflight } from './exec';
+import { bluetoothVendors, usbVendor } from './mappings';
 
 // ----------------------------------------------------------------------------
 // PowerShell Wrapper - pool of persistent PowerShell processes
@@ -451,6 +452,17 @@ export const windowsPciBusAddresses = async () => {
 export const hidId = (deviceId: string, key: string): string => {
   const match = deviceId.match(new RegExp(`${key}(?:_|&(?:[0-9A-F]{2}|[0-9A-F]{4})?)([0-9A-F]{4})(?![0-9A-F])`, 'i'));
   return match ? match[1].toLowerCase() : '';
+};
+
+// Manufacturer is the driver vendor (mostly Microsoft), only used without vendor ID
+export const hidVendor = (deviceId: string, manufacturer?: string): { vendor: string; vendorId: string } => {
+  const vendorId = hidId(deviceId, 'VID');
+  if (!vendorId) {
+    return { vendor: (manufacturer || '').trim(), vendorId };
+  }
+  // vendor ID source: 01 = Bluetooth SIG, 02 = USB
+  const isSig = /VID&(00)?01[0-9A-F]{4}(?![0-9A-F])/i.test(deviceId);
+  return { vendor: isSig ? bluetoothVendors[parseInt(vendorId, 16)] || '' : usbVendor(vendorId), vendorId };
 };
 
 export const hidSerial = (deviceId: string): string => {

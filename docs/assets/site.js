@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '6.7.2';
+  const VERSION = '6.8.0';
   const GITHUB = 'https://github.com/sebhildebrandt/systeminformation';
 
   // single source for navigation: [page, title, icon]

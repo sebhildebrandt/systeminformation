@@ -4426,19 +4426,53 @@ export const bluetoothVendors: { [index: number]: any } = {
   65535: 'SPECIAL USE/DEFAULT'
 };
 
-// macOS reports either a Bluetooth SIG company id or a USB vendor id (HID devices) without telling which -
-// common USB vendor ids win, as the same numbers belong to unrelated companies in the SIG list
+// common vendors of keyboards, mice and cameras
 const USB_VENDORS: { [index: string]: string } = {
-  '046d': 'Logitech',
+  '03f0': 'HP',
   '045e': 'Microsoft',
-  '05ac': 'Apple',
-  '3434': 'Keychron',
+  '0461': 'Primax',
+  '046a': 'Cherry',
+  '046d': 'Logitech',
+  '04ca': 'Lite-On',
+  '04d9': 'Holtek',
+  '04e8': 'Samsung',
+  '04f2': 'Chicony',
+  '04f3': 'Elan',
   '054c': 'Sony',
+  '056a': 'Wacom',
+  '056e': 'Elecom',
   '057e': 'Nintendo',
-  '1532': 'Razer'
+  '05ac': 'Apple',
+  '06cb': 'Synaptics',
+  '0951': 'Kingston',
+  '0b05': 'ASUS',
+  '0bda': 'Realtek',
+  '0c45': 'Microdia',
+  '1038': 'SteelSeries',
+  '13d3': 'IMC Networks',
+  '1532': 'Razer',
+  '174f': 'Syntek',
+  '17ef': 'Lenovo',
+  '18d1': 'Google',
+  '1b1c': 'Corsair',
+  '1bcf': 'Sunplus',
+  '1e7d': 'Roccat',
+  '1ea7': 'Sharkoon',
+  '2516': 'Cooler Master',
+  '291a': 'Anker',
+  '2b89': 'UGREEN',
+  '2dc8': '8BitDo',
+  '30c9': 'Luxvisions',
+  '3434': 'Keychron',
+  '413c': 'Dell',
+  '5986': 'Bison'
 };
 
-export const parseBluetoothVendor = (str: string) => {
+export const usbVendor = (id: string): string => USB_VENDORS[id.toLowerCase()] || '';
+
+// macOS and Linux report either a Bluetooth SIG company id or a USB vendor id (HID devices) without telling which -
+// common USB vendor ids win, as the same numbers belong to unrelated companies in the SIG list
+export const parseBluetoothVendor = (str: string): string => {
   const id = parseInt(str, 16);
-  return Number.isNaN(id) ? '' : USB_VENDORS[id.toString(16).padStart(4, '0')] || bluetoothVendors[id] || '';
+  return Number.isNaN(id) ? '' : usbVendor(id.toString(16).padStart(4, '0')) || bluetoothVendors[id] || '';
 };

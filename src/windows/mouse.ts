@@ -1,6 +1,6 @@
 import { nextTick } from '../common';
 import type { MouseData } from '../common/types';
-import { hidConnection, hidId, hidSerial, ps, psArray } from '../common/windows';
+import { hidConnection, hidId, hidSerial, hidVendor, ps, psArray } from '../common/windows';
 
 // Win32_PointingDevice.PointingType
 const parseType = (pointingType: number, name: string): string => {
@@ -26,8 +26,7 @@ const parseMouse = (devices: any[]): MouseData[] =>
     return {
       name,
       type: parseType(parseInt(data.PointingType, 10) || 0, name),
-      // Manufacturer is the driver vendor (mostly Microsoft)
-      vendor: hidId(deviceId, 'VID') || (data.Manufacturer || '').trim(),
+      ...hidVendor(deviceId, data.Manufacturer),
       model: hidId(deviceId, 'PID'),
       serial: hidSerial(deviceId),
       connection: hidConnection(deviceId)

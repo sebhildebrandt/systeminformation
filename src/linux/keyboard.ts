@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { nextTick } from '../common';
+import { parseBluetoothVendor, usbVendor } from '../common/mappings';
 import type { KeyboardData } from '../common/types';
 
 // wireless Logitech mice are also registered as a full keyboard (same device), real keyboards additionally report KEY_WAKEUP (143)
@@ -50,7 +51,8 @@ const parseKeyboard = (stdout: string): KeyboardData[] => {
       const connection = bus === '0003' ? 'usb' : bus === '0005' ? 'bluetooth' : bus === '0011' || bus === '0019' ? 'internal' : '';
       result.push({
         name,
-        vendor,
+        vendor: connection === 'bluetooth' ? parseBluetoothVendor(vendor) : usbVendor(vendor),
+        vendorId: vendor,
         model: product,
         serial,
         connection

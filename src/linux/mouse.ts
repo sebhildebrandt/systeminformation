@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { nextTick } from '../common';
+import { parseBluetoothVendor, usbVendor } from '../common/mappings';
 import type { MouseData } from '../common/types';
 
 const parseMouse = (stdout: string): MouseData[] => {
@@ -47,7 +48,8 @@ const parseMouse = (stdout: string): MouseData[] => {
       result.push({
         name,
         type: isTrackpad ? 'Trackpad' : 'Mouse',
-        vendor,
+        vendor: connection === 'bluetooth' ? parseBluetoothVendor(vendor) : usbVendor(vendor),
+        vendorId: vendor,
         model: product,
         serial,
         connection

@@ -3,6 +3,7 @@ import { access } from 'node:fs/promises';
 import { MAX_BUFFER_SIZE } from './const';
 import { parseDateUnix } from './datetime';
 import { exec, shareInflight } from './exec';
+import { usbVendor } from './mappings';
 import type { UserData } from './types';
 
 export const darwinXcodeExists = async () => {
@@ -45,6 +46,15 @@ export const darwinWifiSecurity = (securityMode: string): string => {
 
 export const USB_DATA_TYPES = ['SPUSBDataType', 'SPUSBHostDataType'];
 
+// '0x046d  (Logitech Inc.)', '0x05AC', 'apple_vendor_id' - 0 = unknown
+export const darwinVendorId = (value: any): string => {
+  if (value === 'apple_vendor_id') {
+    return '05ac';
+  }
+  const id = parseInt((/^0x([0-9a-f]+)/i.exec(value) || [])[1], 16);
+  return id ? id.toString(16).padStart(4, '0') : '';
+};
+
 // Picks the _items of the given system_profiler data types (order preserved, missing types skipped).
 export const spItems = (data: any, dataTypes: string | string[]): any[] => {
   const types = Array.isArray(dataTypes) ? dataTypes : [dataTypes];
@@ -59,6 +69,25 @@ export const spItems = (data: any, dataTypes: string | string[]): any[] => {
     }
   }
   return result;
+};
+
+// all USB devices of a system_profiler result, including those behind hubs
+export const darwinUsbTree = (data: any): any[] => {
+  const flatten = (items: any): any[] => (Array.isArray(items) ? items.flatMap((item) => [item, ...flatten(item?._items)]) : []);
+  return spItems(data, USB_DATA_TYPES).flatMap((bus) => flatten(bus?._items));
+};
+
+// SPUSBHostDataType (macOS 27) also uses other field names
+export const darwinUsbDevice = (usb: any) => {
+  const vendorId = darwinVendorId(usb.vendor_id || usb.USBDeviceKeyVendorID);
+  return {
+    name: (usb._name || '').trim(),
+    vendor: (usb.manufacturer || usb.USBDeviceKeyVendorName || '').trim() || usbVendor(vendorId),
+    vendorId,
+    model: usb.product_id || usb.USBDeviceKeyProductID || '',
+    serial: usb.serial_num || usb.USBDeviceKeySerialNumber || '',
+    connection: 'usb'
+  };
 };
 
 // plist strings are XML escaped (e.g. the "<redacted>" SSID of macOS 14+ without location permission)

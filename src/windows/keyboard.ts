@@ -1,6 +1,6 @@
 import { nextTick } from '../common';
 import type { KeyboardData } from '../common/types';
-import { hidConnection, hidId, hidSerial, ps, psArray } from '../common/windows';
+import { hidConnection, hidId, hidSerial, hidVendor, ps, psArray } from '../common/windows';
 
 // no real keyboards: button converter, Intel HID events, Goodix touch controller
 const NO_KEYBOARD = /^HID\\(CONVERTEDDEVICE|INTC|GDIX)/i;
@@ -12,7 +12,7 @@ const parseKeyboard = (devices: any[]): KeyboardData[] =>
       const deviceId = data.PNPDeviceID || data.DeviceID || '';
       return {
         name: (data.Name || data.Description || '').trim(),
-        vendor: hidId(deviceId, 'VID'),
+        ...hidVendor(deviceId),
         model: hidId(deviceId, 'PID'),
         serial: hidSerial(deviceId),
         connection: hidConnection(deviceId)

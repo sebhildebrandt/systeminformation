@@ -81,7 +81,16 @@
                   <td class="os-cell" data-os="M">X</td>
                   <td class="os-cell" data-os="W">X</td>
                   <td class="os-cell" data-os="S"></td>
-                  <td>vendor / vendor id</td>
+                  <td>vendor name, empty if unknown</td>
+                </tr>
+                <tr>
+                  <td>vendorId</td>
+                  <td class="os-cell" data-os="L">X</td>
+                  <td class="os-cell" data-os="B"></td>
+                  <td class="os-cell" data-os="M">X</td>
+                  <td class="os-cell" data-os="W">X</td>
+                  <td class="os-cell" data-os="S"></td>
+                  <td>vendor id (hex) e.g. '046d', empty if unknown</td>
                 </tr>
                 <tr>
                   <td>model</td>
@@ -124,6 +133,7 @@ console.log(data);</code></pre>
   {
     name: 'Apple Internal Keyboard / Trackpad',
     vendor: 'Apple',
+    vendorId: '',
     model: '0x0359',
     serial: 'XXXXXXXXXXXXXXXXXXXXXXX',
     connection: 'internal'

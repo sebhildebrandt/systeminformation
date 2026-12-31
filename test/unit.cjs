@@ -1109,10 +1109,28 @@ test('keyboard: wireless Logitech mouse is not a keyboard (linux)', async () => 
     try {
       assert.deepStrictEqual((await keyboard()).map((k) => k.name), ['Chicony USB Keyboard', 'Logitech Touchpad Keyboard']);
       assert.deepStrictEqual((await mouse()).map((m) => m.name), ['Logitech G305', 'Logitech Touchpad Keyboard']);
+      assert.deepStrictEqual((await keyboard()).map((k) => [k.vendor, k.vendorId]), [['Chicony', '04f2'], ['Logitech', '046d']]);
     } finally {
       fsp.readFile = orig;
     }
   }
+});
+
+test('keyboard, mouse, camera: vendor name and ID', async () => {
+  const { bluetoothVendors, parseBluetoothVendor, usbVendor } = require('../dist/common/mappings.js');
+  const { hidVendor } = require('../dist/common/windows.js');
+  const { darwinVendorId } = require('../dist/common/darwin.js');
+  assert.deepStrictEqual(['046d', '046D', '258a', ''].map(usbVendor), ['Logitech', 'Logitech', '', '']);
+  // same number, other company in the Bluetooth SIG list
+  assert.deepStrictEqual(['0x046D', '0x004C', '046a', ''].map(parseBluetoothVendor), ['Logitech', 'Apple, Inc.', 'Cherry', '']);
+  const hid = (id, manufacturer) => Object.values(hidVendor(id, manufacturer));
+  assert.deepStrictEqual(hid('HID\\VID_258A&PID_0001\\7&1', 'Microsoft'), ['', '258a']);
+  assert.deepStrictEqual(hid('ACPI\\PNP0F13\\4&1&0', 'Microsoft'), ['Microsoft', '']);
+  assert.deepStrictEqual(hid('HID\\{00001124-0000-1000-8000-00805F9B34FB}_VID&0002046D_PID&B342\\8&1'), ['Logitech', '046d']);
+  assert.deepStrictEqual(hid('HID\\{00001812-0000-1000-8000-00805F9B34FB}_DEV_VID&02046D_PID&B023\\9&1'), ['Logitech', '046d']);
+  assert.deepStrictEqual(hid('HID\\{00001124-0000-1000-8000-00805F9B34FB}_VID&0001046D_PID&0001\\8&1'), [bluetoothVendors[0x46d], '046d']);
+  assert.deepStrictEqual(hid('HID\\{00001812-0000-1000-8000-00805F9B34FB}_DEV_VID&01004C_PID&0269\\9&1'), [bluetoothVendors[0x4c], '004c']);
+  assert.deepStrictEqual(['0x046d  (Logitech Inc.)', '0x05AC', 'apple_vendor_id', '0', undefined].map(darwinVendorId), ['046d', '05ac', '05ac', '', '']);
 });
 
 test('system, keyboard, mouse, memLayout: placeholders and driver values (windows)', async () => {
@@ -1134,11 +1152,11 @@ test('system, keyboard, mouse, memLayout: placeholders and driver values (window
     const s = await require('../dist/windows/system.js').system();
     assert.deepStrictEqual([s.manufacturer, s.model, s.version, s.serial, s.sku, s.virtual], ['LattePanda', 'LattePanda Sigma', '', '-', '-', false]);
     const keyboards = await require('../dist/windows/keyboard.js').keyboard();
-    assert.deepStrictEqual(keyboards.map((k) => [k.vendor, k.model]), [['', ''], ['04f2', '0402']]);
+    assert.deepStrictEqual(keyboards.map((k) => [k.vendor, k.model]), [['', ''], ['Chicony', '0402']]);
     const mice = await require('../dist/windows/mouse.js').mouse();
-    assert.deepStrictEqual(mice.map((m) => [m.vendor, m.model]), [['046d', 'c53f'], ['Microsoft', '']]);
+    assert.deepStrictEqual(mice.map((m) => [m.vendor, m.vendorId, m.model]), [['Logitech', '046d', 'c53f'], ['Microsoft', '', '']]);
     const [camera] = await require('../dist/windows/camera.js').camera();
-    assert.deepStrictEqual([camera.vendor, camera.model, camera.connection], ['0c45', '6a09', 'usb']);
+    assert.deepStrictEqual([camera.vendor, camera.vendorId, camera.model, camera.connection], ['Microdia', '0c45', '6a09', 'usb']);
     const layout = await require('../dist/windows/mem-layout.js').memLayout();
     assert.deepStrictEqual(layout.map((m) => m.clockSpeed), [6000, null]);
     assert.deepStrictEqual(layout.map((m) => [m.formFactor, m.voltageConfigured, m.voltageMin, m.voltageMax]), [['', 0.5, null, null], ['SODIMM', null, null, null]]);
@@ -1182,6 +1200,53 @@ test('serialPorts type: null if unknown (windows)', () => {
 test('smartStatus: system_profiler values (macOS)', () => {
   const { smartStatus } = require('../dist/darwin/disk-layout.js');
   assert.deepStrictEqual(['Verified', 'Not Supported', undefined].map(smartStatus), ['OK', 'not supported', 'unknown']);
+});
+
+const DISKUTIL = [
+  ['disk0', 'APPLE SSD AP4096Z', 'Apple Fabric', 'Verified', '4.0 TB (4002222325760 Bytes)', 'Yes'],
+  ['disk4', 'SanDisk 3.2Gen1', 'USB', 'Not Supported', '30.8 GB (30765219840 Bytes)', 'Info not available'],
+  ['disk5', 'SanDisk 3.2Gen1', 'USB', 'Not Supported', '30.8 GB (30765219840 Bytes)', 'Info not available'],
+  ['disk6', 'External SSD', 'PCI-Express', 'Verified', '1.0 TB (1000204886016 Bytes)', 'Yes']
+]
+  .map(
+    ([id, name, protocol, smart, size, ssd]) =>
+      `   Device Identifier:         ${id}\n   Device Node:               /dev/${id}\n   Whole:                     Yes\n   Device / Media Name:       ${name}\n\n   Protocol:                  ${protocol}\n   SMART Status:              ${smart}\n\n   Disk Size:                 ${size} (exactly 1 512-Byte-Units)\n\n   Solid State:               ${ssd}\n`
+  )
+  .join('\n');
+
+test('diskLayout, keyboard, mouse: USB devices with and without hub (macOS 27)', async () => {
+  const exec = require('../dist/common/exec.js');
+  const toPlist = (v) =>
+    Array.isArray(v) ? `<array>${v.map(toPlist).join('')}</array>` : typeof v === 'object' ? `<dict>${Object.entries(v).map(([k, val]) => `<key>${k}</key>${toPlist(val)}`).join('')}</dict>` : typeof v === 'number' ? `<integer>${v}</integer>` : `<string>${v}</string>`;
+  const usb = (_name, vendor, vendorId, productId) => ({ _name, USBDeviceKeyProductID: productId, USBDeviceKeySerialNumber: 'S1', USBDeviceKeyVendorID: vendorId, ...(vendor && { USBDeviceKeyVendorName: vendor }) });
+  const data = [
+    { _dataType: 'SPNVMeDataType', _items: [{ _name: 'Apple SSD Controller', _items: [{ _name: 'APPLE SSD AP4096Z', bsd_name: 'disk0', size_in_bytes: 4002222325760, smart_status: 'Verified' }] }] },
+    {
+      _dataType: 'SPUSBHostDataType',
+      _items: [
+        { _name: 'USB 4.0 Bus' },
+        { _name: 'USB 3.1 Bus', _items: [usb('Mass Storage Device', 'JetFlash', '0x8564', '0x1000'), usb('Chicony USB Keyboard', '', '0x04f2', '0x0402')] },
+        { _name: 'USB 3.1 Bus', _items: [{ ...usb('USB2.0 Hub', 'VIA Labs, Inc.', '0x2109', '0x2813'), _items: [{ ...usb('USB 2.0 Hub', '', '0x1a40', '0x0101'), _items: [usb('USB Optical Mouse', 'Logitech', '0x046d', '0xc077')] }] }] }
+      ]
+    }
+  ];
+  const profiler = `<?xml version="1.0"?><plist version="1.0">${toPlist(data)}</plist>`;
+  const orig = { exec: exec.exec, execSave: exec.execSave };
+  exec.exec = async (cmd) => ({ stdout: cmd.includes('system_profiler') ? profiler : '' });
+  exec.execSave = async (cmd) => ({ stdout: cmd.includes('diskutil list physical') ? DISKUTIL : '' });
+  try {
+    const disks = await require('../dist/darwin/disk-layout.js').diskLayout();
+    assert.deepStrictEqual(disks.map((d) => [d.device, d.type, d.name, d.vendor, d.size, d.interfaceType]), [
+      ['disk0', 'NVMe', 'APPLE SSD AP4096Z', 'Apple', 4002222325760, 'PCIe'],
+      ['disk4', 'USB', 'SanDisk 3.2Gen1', 'SanDisk', 30765219840, 'USB'],
+      ['disk5', 'USB', 'SanDisk 3.2Gen1', 'SanDisk', 30765219840, 'USB'],
+      ['disk6', 'SSD', 'External SSD', '', 1000204886016, 'PCI-Express']
+    ]);
+    assert.deepStrictEqual(await require('../dist/darwin/keyboard.js').keyboard(), [{ name: 'Chicony USB Keyboard', vendor: 'Chicony', vendorId: '04f2', model: '0x0402', serial: 'S1', connection: 'usb' }]);
+    assert.deepStrictEqual(await require('../dist/darwin/mouse.js').mouse(), [{ name: 'USB Optical Mouse', type: 'Mouse', vendor: 'Logitech', vendorId: '046d', model: '0xc077', serial: 'S1', connection: 'usb' }]);
+  } finally {
+    Object.assign(exec, orig);
+  }
 });
 
 test('osInfo platform is "windows" on win32', () => {

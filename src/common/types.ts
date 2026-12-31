@@ -1235,6 +1235,7 @@ export type CameraData = {
   name: string;
   model: string;
   vendor: string;
+  vendorId: string;
   serial: string;
   connection: string;
 };
@@ -1243,6 +1244,7 @@ export type KeyboardData = {
   name: string;
   model: string;
   vendor: string;
+  vendorId: string;
   serial: string;
   connection: string;
 };
@@ -1252,6 +1254,7 @@ export type MouseData = {
   type: string;
   model: string;
   vendor: string;
+  vendorId: string;
   serial: string;
   connection: string;
 };

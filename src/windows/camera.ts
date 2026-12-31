@@ -1,6 +1,6 @@
 import { nextTick } from '../common';
 import type { CameraData } from '../common/types';
-import { hidId, hidSerial, ps, psArray } from '../common/windows';
+import { hidId, hidSerial, hidVendor, ps, psArray } from '../common/windows';
 
 const parseConnection = (deviceId: string): string => {
   const id = deviceId.toUpperCase();
@@ -21,8 +21,7 @@ const parseCamera = (devices: any[]): CameraData[] =>
     const deviceId = data.DeviceID || '';
     return {
       name: (data.Name || '').trim(),
-      // Manufacturer is the driver vendor (mostly Microsoft)
-      vendor: hidId(deviceId, 'VID') || (data.Manufacturer || '').trim(),
+      ...hidVendor(deviceId, data.Manufacturer),
       model: hidId(deviceId, 'PID'),
       serial: hidSerial(deviceId),
       connection: parseConnection(deviceId)

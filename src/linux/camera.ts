@@ -1,5 +1,6 @@
 import { readdir, readFile, realpath } from 'node:fs/promises';
 import { nextTick } from '../common';
+import { usbVendor } from '../common/mappings';
 import { isSafePathSegment } from '../common/security';
 import type { CameraData } from '../common/types';
 
@@ -53,7 +54,8 @@ export const camera = async (): Promise<CameraData[]> => {
       const idVendor = await readAttr(`${dev}/idVendor`);
       result.push({
         name,
-        vendor: (await readAttr(`${dev}/manufacturer`)) || idVendor || '',
+        vendor: (await readAttr(`${dev}/manufacturer`)) || usbVendor(idVendor),
+        vendorId: idVendor,
         model: (await readAttr(`${dev}/product`)) || (await readAttr(`${dev}/idProduct`)) || '',
         serial: await readAttr(`${dev}/serial`),
         connection: idVendor ? 'usb' : iface.includes('/pci') ? 'pci' : ''
