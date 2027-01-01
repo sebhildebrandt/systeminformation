@@ -19,7 +19,7 @@ export const darwinXcodeExists = async () => {
 
 const isProtoKey = (key: string) => key === '__proto__' || key === 'constructor' || key === 'prototype';
 
-// macOS 27 moved the USB device tree from SPUSBDataType to SPUSBHostDataType,
+// macOS 26 moved the USB device tree from SPUSBDataType to SPUSBHostDataType,
 // so USB sections are requested (and read) under both names.
 // system_profiler security mode, e.g. spairport_security_mode_wpa2_personal - the transition mode is
 // spelled pairport_security_mode_wpa3_transition by macOS, so only the part after the prefix counts
@@ -77,15 +77,16 @@ export const darwinUsbTree = (data: any): any[] => {
   return spItems(data, USB_DATA_TYPES).flatMap((bus) => flatten(bus?._items));
 };
 
-// SPUSBHostDataType (macOS 27) also uses other field names
+// SPUSBHostDataType (macOS 26 and newer) also uses other field names
 export const darwinUsbDevice = (usb: any) => {
   const vendorId = darwinVendorId(usb.vendor_id || usb.USBDeviceKeyVendorID);
+  const serial = usb.serial_num || usb.USBDeviceKeySerialNumber || '';
   return {
     name: (usb._name || '').trim(),
     vendor: (usb.manufacturer || usb.USBDeviceKeyVendorName || '').trim() || usbVendor(vendorId),
     vendorId,
     model: usb.product_id || usb.USBDeviceKeyProductID || '',
-    serial: usb.serial_num || usb.USBDeviceKeySerialNumber || '',
+    serial: serial === 'Not Provided' ? '' : serial,
     connection: 'usb'
   };
 };
@@ -122,6 +123,7 @@ const plistParse = (xmlStr: string, items: boolean) => {
   if (pos < 0) {
     return null;
   }
+  xmlStr = xmlStr.replace(/<(string|data|dict)\/>/g, '<$1></$1>');
   const len = xmlStr.length;
   while (xmlStr[pos] !== '>' && pos < len) {
     pos++;
@@ -201,7 +203,8 @@ const plistParse = (xmlStr: string, items: boolean) => {
       if (inTagEnd) {
         inTagEnd = false;
         if (metaData[depth].tagEnd && tags.indexOf(metaData[depth].tagEnd.substr(1)) >= 0) {
-          if (metaData[depth].tagEnd === '/dict' || metaData[depth].tagEnd === '/array') {
+          // tagStart is still set for empty containers - handled like plain values
+          if (!metaData[depth].tagStart && (metaData[depth].tagEnd === '/dict' || metaData[depth].tagEnd === '/array')) {
             if (depth > 1 && metaData[depth - 2].tagStart === 'array') {
               metaData[depth - 2].data.push(metaData[depth - 1].data);
             }
@@ -223,11 +226,8 @@ const plistParse = (xmlStr: string, items: boolean) => {
               if (metaData[depth].tagEnd === '/integer' && metaData[depth].tagContent) {
                 metaData[depth].data = parseInt(metaData[depth].tagContent, 10) || 0;
               }
-              if (metaData[depth].tagEnd === '/string' && metaData[depth].tagContent) {
+              if (['/string', '/date', '/data'].includes(metaData[depth].tagEnd)) {
                 metaData[depth].data = decodeXmlEntities(metaData[depth].tagContent);
-              }
-              if (metaData[depth].tagEnd === '/date' && metaData[depth].tagContent) {
-                metaData[depth].data = metaData[depth].tagContent || '';
               }
               if (metaData[depth].tagEnd === '/boolean') {
                 metaData[depth].data = metaData[depth].tagContent || false;

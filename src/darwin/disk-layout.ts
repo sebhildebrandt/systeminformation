@@ -1,19 +1,36 @@
 import { getValue, nextTick } from '../common';
 import { MAX_BUFFER_SIZE } from '../common/const';
-import { darwinUsbTree, plistParser, spItems } from '../common/darwin';
+import { plistParser, spItems } from '../common/darwin';
 import { exec, execSave } from '../common/exec';
 import { applySmartData } from '../common/filesys';
 import { diskVendorFromModel } from '../common/mappings';
 import type { DiskLayoutData } from '../common/types';
 
-// system_profiler reports 'Verified', 'Failing', 'Not Supported'
-export const smartStatus = (value?: string) => {
-  const status = (value || '').trim().toLowerCase();
-  return status === 'verified' ? 'OK' : status || 'unknown';
-};
+// system_profiler and diskutil report 'Verified', 'Failing', 'Not Supported'
+const SMART_STATUS: { [status: string]: string } = { verified: 'Ok', failing: 'Predicted Failure', 'not supported': 'not supported' };
+export const smartStatus = (value?: string) => SMART_STATUS[(value || '').trim().toLowerCase()] || 'unknown';
 
 // physical disks only: no APFS containers, no disk images
 const PHYSICAL_DISKS = `for d in $(diskutil list physical | awk '/^\\/dev\\/disk/ {print $1}'); do diskutil info $d; done`;
+
+// serial number of the USB device each disk belongs to
+const USB_DISKS = `ioreg -r -c IOUSBHostDevice -l -w0 | grep -E '<class IOUSBHostDevice,|"(kUSBSerialNumberString|BSD Name)" ='`;
+
+export const parseUsbDiskSerials = (stdout: string) => {
+  const serials: { [device: string]: string } = {};
+  let serial = '';
+  for (const line of stdout.split('\n')) {
+    const [, key, value] = /"(kUSBSerialNumberString|BSD Name)" = "(.*)"$/.exec(line) || [];
+    if (line.includes('<class IOUSBHostDevice,')) {
+      serial = '';
+    } else if (key === 'BSD Name') {
+      serials[value] = serial;
+    } else if (key) {
+      serial = value.trim();
+    }
+  }
+  return serials;
+};
 
 export const parsePhysicalDisks = (stdout: string) =>
   stdout
@@ -34,22 +51,12 @@ export const parsePhysicalDisks = (stdout: string) =>
 export const diskLayout = async (): Promise<DiskLayoutData[]> => {
   await nextTick();
   const result: DiskLayoutData[] = [];
-  let stdout = '';
-  let cmd = '';
-  let cmdFullSmart = '';
-  // bsd_name comes from system_profiler output - only kernel-style names may reach the shell
-  const addSmartCmds = (bsdName: any) => {
-    if (typeof bsdName !== 'string' || !/^disk\d+(s\d+)*$/.test(bsdName)) {
-      return;
-    }
-    cmd += `printf "\n${bsdName}|"; diskutil info /dev/${bsdName} | grep SMART;`;
-    cmdFullSmart += `${cmdFullSmart ? 'printf ",";' : ''}smartctl -a -j ${bsdName};`;
-  };
 
   try {
-    const [profiler, physical] = await Promise.all([
-      exec(`system_profiler SPSerialATADataType SPNVMeDataType SPUSBDataType SPUSBHostDataType -xml`, { maxBuffer: MAX_BUFFER_SIZE }),
-      execSave(PHYSICAL_DISKS, { maxBuffer: MAX_BUFFER_SIZE })
+    const [profiler, physical, usbDisks] = await Promise.all([
+      exec(`system_profiler SPSerialATADataType SPNVMeDataType -xml`, { maxBuffer: MAX_BUFFER_SIZE }),
+      execSave(PHYSICAL_DISKS, { maxBuffer: MAX_BUFFER_SIZE }),
+      execSave(USB_DISKS, { maxBuffer: MAX_BUFFER_SIZE })
     ]);
     const data = plistParser(profiler.stdout.toString(), false);
     const diskSATA = spItems(data, 'SPSerialATADataType');
@@ -58,13 +65,14 @@ export const diskLayout = async (): Promise<DiskLayoutData[]> => {
     if (diskSATA?.length) {
       diskSATA.forEach((controller: any) => {
         if (controller?._items?.length) {
-          // const mediumType = util.getValue(lines, 'Medium Type', ':', true).trim();
-          // mediumType.startsWith('Solid') ? 'SSD' : 'HD',
-          const deviceType = controller._names && controller._names.tolower().indexOf('ssd') >= 0 ? 'SSD' : 'HD'; // based on controller type
           controller._items.forEach((disk: any) => {
+            // optical drives have no size
+            if (!disk.size_in_bytes) {
+              return;
+            }
             result.push({
               device: disk.bsd_name,
-              type: deviceType,
+              type: String(disk.spsata_medium_type).startsWith('Solid') ? 'SSD' : 'HD',
               name: disk._name || '',
               vendor: diskVendorFromModel(disk.device_model || disk.manufacturer || disk._name),
               size: disk.size_in_bytes,
@@ -77,13 +85,11 @@ export const diskLayout = async (): Promise<DiskLayoutData[]> => {
               sectorsPerTrack: null,
               firmwareRevision: disk.device_revision || '',
               serialNum: disk.device_serial || '',
-              interfaceType: `PCIe ${disk.spnvme_linkwidth || ''}`.trim(), // util.getValue(lines, 'InterfaceType', ':', true).trim(),
+              interfaceType: disk.spsata_physical_interconnect || 'SATA',
               smartStatus: smartStatus(disk.smart_status),
               temperature: null,
-              wearPercent: null,
-              bsdName: disk.bsd_name
+              wearPercent: null
             });
-            addSmartCmds(disk.bsd_name);
           });
         }
       });
@@ -111,48 +117,18 @@ export const diskLayout = async (): Promise<DiskLayoutData[]> => {
               interfaceType: `PCIe ${disk.spnvme_linkwidth || ''}`.trim(),
               smartStatus: smartStatus(disk.smart_status),
               temperature: null,
-              wearPercent: null,
-              bsdName: disk.bsd_name
+              wearPercent: null
             });
-            addSmartCmds(disk.bsd_name);
           });
         }
       });
     }
-    // USB Drives (up to macOS 26, SPUSBHostDataType has no media)
-    darwinUsbTree(data).forEach((disk: any) => {
-      const media = disk.Media?.[0];
-      if (!media?.size_in_bytes || !media.bsd_name) {
-        return;
-      }
-      result.push({
-        device: media.bsd_name,
-        type: 'USB',
-        name: disk._name || '',
-        vendor: diskVendorFromModel(disk.manufacturer || disk.vendor_id || disk._name) || disk.manufacturer || '',
-        size: media.size_in_bytes,
-        bytesPerSector: null,
-        totalCylinders: null,
-        totalHeads: null,
-        totalSectors: null,
-        totalTracks: null,
-        tracksPerCylinder: null,
-        sectorsPerTrack: null,
-        firmwareRevision: disk.device_revision || '',
-        serialNum: disk.serial_num || '',
-        interfaceType: 'USB',
-        smartStatus: smartStatus(disk.smart_status),
-        temperature: null,
-        wearPercent: null,
-        bsdName: media.bsd_name
-      });
-      addSmartCmds(media.bsd_name);
-    });
-
-    // physical disks not already covered above
-    const known = new Set(result.map((disk) => disk.device));
+    // SMART status of all physical disks, plus those not covered above (USB, Thunderbolt, ...)
+    const usbSerials = parseUsbDiskSerials(usbDisks.stdout);
     parsePhysicalDisks(physical.stdout).forEach((disk) => {
-      if (known.has(disk.device)) {
+      const known = result.find((item) => item.device === disk.device);
+      if (known) {
+        known.smartStatus = disk.smartStatus ? smartStatus(disk.smartStatus) : known.smartStatus;
         return;
       }
       result.push({
@@ -169,64 +145,28 @@ export const diskLayout = async (): Promise<DiskLayoutData[]> => {
         tracksPerCylinder: null,
         sectorsPerTrack: null,
         firmwareRevision: '',
-        serialNum: '',
+        serialNum: usbSerials[disk.device] || '',
         interfaceType: disk.protocol,
         smartStatus: smartStatus(disk.smartStatus),
         temperature: null,
-        wearPercent: null,
-        bsdName: disk.device
+        wearPercent: null
       });
-      addSmartCmds(disk.device);
     });
 
-    // check S.M.A.R.T. status
+    // full S.M.A.R.T. data - only kernel-style names may reach the shell
+    const cmd = result
+      .filter((disk) => /^disk\d+$/.test(disk.device))
+      .map((disk) => `smartctl -a -j ${disk.device};`)
+      .join('printf ",";');
     try {
-      ({ stdout } = await execSave(cmdFullSmart, { maxBuffer: MAX_BUFFER_SIZE }));
-      const data = JSON.parse(`[${stdout}]`);
-      data.forEach((disk: any) => {
-        const argv = disk.smartctl?.argv || [];
-        const bsdName = argv[argv.length - 1];
-
-        for (let i = 0; i < result.length; i++) {
-          if (result[i].bsdName === bsdName) {
-            applySmartData(result[i], disk);
-          }
+      const { stdout } = await execSave(cmd, { maxBuffer: MAX_BUFFER_SIZE });
+      JSON.parse(`[${stdout}]`).forEach((smart: any) => {
+        const disk = result.find((item) => item.device === smart.smartctl?.argv?.slice(-1)[0]);
+        if (disk) {
+          applySmartData(disk, smart);
         }
       });
-      // smartctl -H below only for disks the JSON gave no status for (no output, USB bridges)
-      if (result.every((disk) => disk.smartStatus !== 'unknown')) {
-        cmd = '';
-      }
     } catch {}
-    if (cmd) {
-      cmd = `${cmd}printf "\n"`;
-      try {
-        ({ stdout } = await exec(cmd, { maxBuffer: MAX_BUFFER_SIZE }));
-        const lines = stdout.split('\n');
-        lines.forEach((line) => {
-          if (line) {
-            const parts = line.split('|');
-            if (parts.length === 2) {
-              const bsdName = parts[0];
-              parts[1] = parts[1].trim();
-              const parts2 = parts[1].split(':');
-              if (parts2.length === 2) {
-                parts2[1] = parts2[1].trim();
-                const status = parts2[1].toLowerCase();
-                for (let i = 0; i < result.length; i++) {
-                  if (result[i].bsdName === bsdName) {
-                    result[i].smartStatus = status === 'not supported' ? status : status === 'verified' ? 'Ok' : status === 'failing' ? 'Predicted Failure' : 'unknown';
-                  }
-                }
-              }
-            }
-          }
-        });
-      } catch {}
-    }
-    for (let i = 0; i < result.length; i++) {
-      delete result[i].bsdName;
-    }
     return result;
   } catch {
     return [];

@@ -1197,9 +1197,45 @@ test('serialPorts type: null if unknown (windows)', () => {
   assert.deepStrictEqual(ports.map((p) => p.type), ['usb', null]);
 });
 
-test('smartStatus: system_profiler values (macOS)', () => {
+test('plistParser: empty values, data, date', () => {
+  const { plistParser } = require('../dist/common/darwin.js');
+  const parse = (value) => plistParser(`<plist version="1.0">\n<array>\n<dict>\n<key>a</key>\n<string>x</string>\n<key>b</key>\n${value}\n<key>c</key>\n<string>z</string>\n</dict>\n</array>\n</plist>`, false);
+  const cases = [
+    ['<string></string>', ''],
+    ['<string/>', ''],
+    ['<dict/>', {}],
+    ['<dict></dict>', {}],
+    ['<array/>', []],
+    ['<array>\n</array>', []],
+    ['<data>QUJD</data>', 'QUJD'],
+    ['<date>2026-12-31T08:00:00Z</date>', '2026-12-31T08:00:00Z'],
+    ['<array><string>x</string><string></string><dict></dict><string>y</string></array>', ['x', '', {}, 'y']],
+    ['<dict><key>q</key><dict></dict><key>r</key><integer>1</integer></dict>', { q: {}, r: 1 }]
+  ];
+  for (const [value, expected] of cases) {
+    assert.deepStrictEqual(parse(value), [{ a: 'x', b: expected, c: 'z' }], value);
+  }
+});
+
+test('usb: nested values, blanks, removable (macOS)', () => {
+  const { parseUsb } = require('../dist/darwin/usb.js');
+  const node = (indent, name, props) => `${indent}+-o ${name}  <class IOUSBHostDevice, id 0x1, registered>\n${indent}  | {\n${props.map((prop) => `${indent}  |   ${prop}\n`).join('')}${indent}  | }\n${indent}  | \n`;
+  const devices = parseUsb(
+    '+-o Root  <class IORegistryEntry, id 0x100000100, retain 45>\n  | {\n  |   "IOKitBuildVersion" = "Darwin"\n  | }\n' +
+      node('  ', 'Root Hub@14000000', ['"USB Product Name" = "Root Hub"', '"Built-In" = Yes', '"non-removable" = "yes"', '"USB Address" = 1']) +
+      node('  | ', ' SanDisk 3.2Gen1@02220000', ['"USB Address" = 3', '"non-removable" = "no"', '"kUSBSerialNumberString" = "a=b"', '"kUSBProductString" = " SanDisk 3.2Gen1"', '"kUSBVendorString" = " USB"']) +
+      node('  | ', 'USB 2.0 BILLBOARD@02112000', ['"kUSBProductString" = "USB 2.0 BILLBOARD     "', '"Modes" = ("DisplayPort")', '"Entitlement" = {"Name"="com.apple.usb","AllowUnlocked"=Yes}', '"Signature" = <>', '"USB Address" = 7'])
+  );
+  assert.deepStrictEqual(devices.map((d) => [d.id, d.name, d.vendor, d.type, d.removable, d.serialNumber]), [
+    [1, 'Root Hub', null, 'Hub', false, null],
+    [3, 'SanDisk 3.2Gen1', 'USB', 'Storage', true, 'a=b'],
+    [7, 'USB 2.0 BILLBOARD', null, '', true, null]
+  ]);
+});
+
+test('smartStatus: system_profiler and diskutil values (macOS)', () => {
   const { smartStatus } = require('../dist/darwin/disk-layout.js');
-  assert.deepStrictEqual(['Verified', 'Not Supported', undefined].map(smartStatus), ['OK', 'not supported', 'unknown']);
+  assert.deepStrictEqual(['Verified', 'Failing', 'Not Supported', undefined].map(smartStatus), ['Ok', 'Predicted Failure', 'not supported', 'unknown']);
 });
 
 const DISKUTIL = [
@@ -1214,18 +1250,42 @@ const DISKUTIL = [
   )
   .join('\n');
 
-test('diskLayout, keyboard, mouse: USB devices with and without hub (macOS 27)', async () => {
+// ioreg -r -c IOUSBHostDevice: hub with two equal sticks, the second one without serial number
+const IOREG_USB_DISKS = `+-o USB3.0 Hub@02200000  <class IOUSBHostDevice, id 0x1, registered>
+  | | +-o  SanDisk 3.2Gen1@02220000  <class IOUSBHostDevice, id 0x2, registered>
+  | |   |   "kUSBSerialNumberString" = "SERIAL1"
+  | |   |   |   "kUSBSerialNumberString" = "SERIAL1"
+  | |   |                 |   "BSD Name" = "disk4"
+  | |   |                     |   "BSD Name" = "disk4s1"
+  |   +-o  SanDisk 3.2Gen1@02240000  <class IOUSBHostDevice, id 0x3, registered>
+  |     |                 |   "BSD Name" = "disk5"
+`;
+
+test('diskLayout, keyboard, mouse: USB devices with and without hub (macOS 26 and newer)', async () => {
   const exec = require('../dist/common/exec.js');
   const toPlist = (v) =>
     Array.isArray(v) ? `<array>${v.map(toPlist).join('')}</array>` : typeof v === 'object' ? `<dict>${Object.entries(v).map(([k, val]) => `<key>${k}</key>${toPlist(val)}`).join('')}</dict>` : typeof v === 'number' ? `<integer>${v}</integer>` : `<string>${v}</string>`;
   const usb = (_name, vendor, vendorId, productId) => ({ _name, USBDeviceKeyProductID: productId, USBDeviceKeySerialNumber: 'S1', USBDeviceKeyVendorID: vendorId, ...(vendor && { USBDeviceKeyVendorName: vendor }) });
   const data = [
+    {
+      _dataType: 'SPSerialATADataType',
+      _items: [
+        {
+          _name: 'Intel 10 Series Chipset',
+          _items: [
+            { _name: 'HL-DT-ST DVDRW GS23N' },
+            { _name: 'WDC WD10', bsd_name: 'disk7', size_in_bytes: 1000204886016, spsata_medium_type: 'Rotational', smart_status: 'Failing' },
+            { _name: 'Samsung SSD 860', bsd_name: 'disk8', size_in_bytes: 500107862016, spsata_medium_type: 'Solid State', spsata_physical_interconnect: 'SATA', smart_status: 'Verified' }
+          ]
+        }
+      ]
+    },
     { _dataType: 'SPNVMeDataType', _items: [{ _name: 'Apple SSD Controller', _items: [{ _name: 'APPLE SSD AP4096Z', bsd_name: 'disk0', size_in_bytes: 4002222325760, smart_status: 'Verified' }] }] },
     {
       _dataType: 'SPUSBHostDataType',
       _items: [
         { _name: 'USB 4.0 Bus' },
-        { _name: 'USB 3.1 Bus', _items: [usb('Mass Storage Device', 'JetFlash', '0x8564', '0x1000'), usb('Chicony USB Keyboard', '', '0x04f2', '0x0402')] },
+        { _name: 'USB 3.1 Bus', _items: [usb('Mass Storage Device', 'JetFlash', '0x8564', '0x1000'), { ...usb('Chicony USB Keyboard', '', '0x04f2', '0x0402'), USBDeviceKeySerialNumber: 'Not Provided' }] },
         { _name: 'USB 3.1 Bus', _items: [{ ...usb('USB2.0 Hub', 'VIA Labs, Inc.', '0x2109', '0x2813'), _items: [{ ...usb('USB 2.0 Hub', '', '0x1a40', '0x0101'), _items: [usb('USB Optical Mouse', 'Logitech', '0x046d', '0xc077')] }] }] }
       ]
     }
@@ -1233,16 +1293,18 @@ test('diskLayout, keyboard, mouse: USB devices with and without hub (macOS 27)',
   const profiler = `<?xml version="1.0"?><plist version="1.0">${toPlist(data)}</plist>`;
   const orig = { exec: exec.exec, execSave: exec.execSave };
   exec.exec = async (cmd) => ({ stdout: cmd.includes('system_profiler') ? profiler : '' });
-  exec.execSave = async (cmd) => ({ stdout: cmd.includes('diskutil list physical') ? DISKUTIL : '' });
+  exec.execSave = async (cmd) => ({ stdout: cmd.includes('diskutil list physical') ? DISKUTIL : cmd.startsWith('ioreg') ? IOREG_USB_DISKS : cmd.includes('smartctl') ? ',,,,,' : '' });
   try {
     const disks = await require('../dist/darwin/disk-layout.js').diskLayout();
-    assert.deepStrictEqual(disks.map((d) => [d.device, d.type, d.name, d.vendor, d.size, d.interfaceType]), [
-      ['disk0', 'NVMe', 'APPLE SSD AP4096Z', 'Apple', 4002222325760, 'PCIe'],
-      ['disk4', 'USB', 'SanDisk 3.2Gen1', 'SanDisk', 30765219840, 'USB'],
-      ['disk5', 'USB', 'SanDisk 3.2Gen1', 'SanDisk', 30765219840, 'USB'],
-      ['disk6', 'SSD', 'External SSD', '', 1000204886016, 'PCI-Express']
+    assert.deepStrictEqual(disks.map((d) => [d.device, d.type, d.name, d.vendor, d.size, d.interfaceType, d.smartStatus, d.serialNum]), [
+      ['disk7', 'HD', 'WDC WD10', 'Western Digital', 1000204886016, 'SATA', 'Predicted Failure', ''],
+      ['disk8', 'SSD', 'Samsung SSD 860', 'Samsung', 500107862016, 'SATA', 'Ok', ''],
+      ['disk0', 'NVMe', 'APPLE SSD AP4096Z', 'Apple', 4002222325760, 'PCIe', 'Ok', ''],
+      ['disk4', 'USB', 'SanDisk 3.2Gen1', 'SanDisk', 30765219840, 'USB', 'not supported', 'SERIAL1'],
+      ['disk5', 'USB', 'SanDisk 3.2Gen1', 'SanDisk', 30765219840, 'USB', 'not supported', ''],
+      ['disk6', 'SSD', 'External SSD', '', 1000204886016, 'PCI-Express', 'Ok', '']
     ]);
-    assert.deepStrictEqual(await require('../dist/darwin/keyboard.js').keyboard(), [{ name: 'Chicony USB Keyboard', vendor: 'Chicony', vendorId: '04f2', model: '0x0402', serial: 'S1', connection: 'usb' }]);
+    assert.deepStrictEqual(await require('../dist/darwin/keyboard.js').keyboard(), [{ name: 'Chicony USB Keyboard', vendor: 'Chicony', vendorId: '04f2', model: '0x0402', serial: '', connection: 'usb' }]);
     assert.deepStrictEqual(await require('../dist/darwin/mouse.js').mouse(), [{ name: 'USB Optical Mouse', type: 'Mouse', vendor: 'Logitech', vendorId: '046d', model: '0xc077', serial: 'S1', connection: 'usb' }]);
   } finally {
     Object.assign(exec, orig);

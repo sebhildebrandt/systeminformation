@@ -33,7 +33,19 @@
 
 [Node.js][nodejs-url] comes with some basic OS information, but I always wanted a little more - so I wrote this library. Started as a small project just for myself, it now has > 27,000 lines of code, > 800 versions published, up to 100 mio downloads per month, > 1 billion downloads overall. Top 10 NPM ranking for backend packages. This is amazing - thank you to all who contributed to this project!
 
-It is tested on several Linux distributions (Debian, Raspbian, Ubuntu, Omarchy), macOS (Mavericks to Golden Gate), Windows 7 to 11, FreeBSD, OpenBSD, NetBSD and SunOS. Not all functions are supported on all operating systems, see the [function reference](#function-reference-and-os-support). Comments, suggestions and reports are always welcome!
+It is tested on several Linux distributions (Debian, Raspbian, Ubuntu, Omarchy), macOS (Mavericks to Golden Gate), Windows 7 to 11, FreeBSD, OpenBSD, NetBSD and SunOS. Not all functions are supported on all operating systems, see the [function reference](#function-reference-and-os-support).
+
+## Table of Contents
+
+- [New Version 6](#new-version-6)
+  - [Breaking changes](#breaking-changes)
+  - [Migration guide][migration-url] (website)
+- [Quick Start](#quick-start)
+  - [Installation](#installation)
+  - [Usage](#usage)
+- [Function Reference](#reference)
+- [Known Issues](#known-issues) ([more on the website][known-issues-url])
+- [License](#license-)
 
 ## New Version 6
 
@@ -1144,6 +1156,8 @@ si.cpu()
 
 ## Known Issues
 
+See also the [known issues page][known-issues-url] on the website.
+
 #### macOS - Temperature Sensor
 
 To be able to measure temperature on macOS I created two little additional packages. Due to some difficulties
@@ -1324,6 +1338,7 @@ All other trademarks are the property of their respective owners.
 [license-img]: https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square
 [npmjs-license]: https://img.shields.io/npm/l/systeminformation.svg?style=flat-square
 [migration-url]: https://systeminformation.io/migration.html
+[known-issues-url]: https://systeminformation.io/issues.html
 [breaking-url]: https://systeminformation.io/changes.html#breaking-changes
 [changes-url]: https://systeminformation.io/changes.html
 [changelog-url]: https://github.com/sebhildebrandt/systeminformation/blob/master/CHANGELOG.md

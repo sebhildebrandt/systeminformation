@@ -56,6 +56,11 @@
             </thead>
             <tbody>
               <tr>
+                <th scope="row">6.8.1</th>
+                <td>2027-01-01</td>
+                <td><code>usb()</code> fixed missing devices, blanks in <code>name</code> and <code>vendor</code> (macOS), <code>diskLayout()</code> fixed <code>type</code> and <code>interfaceType</code> of SATA disks (macOS), added <code>serialNum</code> for USB disks (macOS 26 and newer), <code>smartStatus</code> is now always <code>Ok</code> instead of <code>OK</code> and <code>Predicted Failure</code> instead of <code>failing</code>, fixed <code>vendor</code> and <code>name</code> of USB disks (macOS), fixed empty values in system data (macOS)</td>
+              </tr>
+              <tr>
                 <th scope="row">6.8.0</th>
                 <td>2026-12-31</td>
                 <td><code>keyboard()</code>, <code>mouse()</code>, <code>camera()</code> added <code>vendorId</code> (all platforms), <code>vendor</code> is now the vendor name instead of the vendor ID or driver manufacturer, empty if unknown (linux, windows), <code>keyboard()</code> fixed wireless Logitech mice listed as keyboard (linux), removed devices that are no keyboards (windows), <code>system()</code> fixed <code>Default string</code> values (windows), <code>memLayout()</code> unknown <code>formFactor</code> is now empty, unknown voltages are <code>null</code> (windows), <code>platformSecurity()</code> faster without admin rights (windows), <code>keyboard()</code>, <code>mouse()</code> fixed IDs and <code>connection</code> of Bluetooth devices (windows), <code>memLayout()</code> fixed <code>ecc</code> with root (linux), unknown values are now empty (linux), unknown <code>clockSpeed</code> is <code>null</code> (windows), <code>system()</code>, <code>baseboard()</code> fixed <code>Not Specified</code> values (linux), <code>networkInterfaces()</code> fixed <code>dnsServers</code> with DNS delegates of systemd-resolved (linux), <code>diskLayout()</code> fixed empty result with a directly connected USB device (macOS 27), fixed missing USB disks and size, only physical disks (macOS), <code>keyboard()</code>, <code>mouse()</code>, <code>camera()</code> fixed USB devices behind a hub, <code>vendor</code> and <code>model</code> of USB devices (macOS)</td>

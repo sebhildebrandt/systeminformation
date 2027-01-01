@@ -10,15 +10,8 @@ const niceThunderboltName = (name: string): string => {
   return name;
 };
 
-const parseThunderboltDevices = (data: any): ThunderboltData[] => {
-  const result: ThunderboltData[] = [];
-  data.forEach((element: any) => {
-    console.log(element);
-  });
-  return result;
-};
 const parseThunderbolt = (data: any): ThunderboltData[] => {
-  let result: ThunderboltData[] = [];
+  const result: ThunderboltData[] = [];
   // Thunderbolt BUS
   data.forEach((element: any) => {
     if (element._name) {
@@ -33,9 +26,6 @@ const parseThunderbolt = (data: any): ThunderboltData[] => {
         type: 'hub',
         speed
       });
-      if (element._items) {
-        result = result.concat(parseThunderboltDevices(element._items));
-      }
     }
   });
 

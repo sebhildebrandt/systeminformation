@@ -224,6 +224,9 @@ export const usbDarwinType = (name: string) => {
       return 'Mouse';
     case name.indexOf('microp') >= 0:
       return microphone;
+    // USB-C helper device, no storage
+    case name.indexOf('billboard') >= 0:
+      return '';
     case name.indexOf('removable') >= 0:
       return 'Storage';
     default:

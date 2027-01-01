@@ -62,6 +62,11 @@
                     </thead>
                     <tbody>
                       <tr>
+                        <th scope="row">5.33.48</th>
+                        <td>2027-01-01</td>
+                        <td><span class="code">usb()</span> fixed missing devices, blanks in <span class="code">name</span> and <span class="code">vendor</span>, <span class="code">removable</span> is now always a boolean (macOS), <span class="code">diskLayout()</span> added <span class="code">serialNum</span> for USB disks (macOS 26 and newer), <span class="code">smartStatus</span> is now always <span class="code">Ok</span> instead of <span class="code">OK</span> and <span class="code">Predicted Failure</span> instead of <span class="code">failing</span>, fixed <span class="code">serialNum</span> of USB disks behind a hub (macOS), fixed empty values in system data (macOS)</td>
+                      </tr>
+                      <tr>
                         <th scope="row">5.33.47</th>
                         <td>2026-12-31</td>
                         <td><span class="code">system()</span> fixed <span class="code">Default string</span> values (windows), <span class="code">memLayout()</span> unknown <span class="code">formFactor</span> is now empty (windows), fixed <span class="code">ecc</span> with root, unknown values are now empty (linux), <span class="code">system()</span>, <span class="code">baseboard()</span> fixed <span class="code">Not Specified</span> values (linux), <span class="code">diskLayout()</span> fixed missing USB disks and size, <span class="code">smartStatus</span> if a USB disk is connected, only physical disks (macOS)</td>
