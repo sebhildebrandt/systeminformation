@@ -65,23 +65,66 @@ const tests = {
     assert.deepStrictEqual(layout.map((m) => m.formFactor), ['', 'SODIMM']);
   },
 
+  'plistParser: empty values, data, date': () => {
+    const util = load('util.js', 'darwin', []);
+    const parse = (value) =>
+      util.plistParser(`<plist version="1.0">\n<array>\n<dict>\n<key>a</key>\n<string>x</string>\n<key>b</key>\n${value}\n<key>c</key>\n<string>z</string>\n</dict>\n</array>\n</plist>`);
+    [
+      ['<string></string>', ''],
+      ['<string/>', ''],
+      ['<dict/>', {}],
+      ['<dict></dict>', {}],
+      ['<array/>', []],
+      ['<array>\n</array>', []],
+      ['<data>QUJD</data>', 'QUJD'],
+      ['<date>2026-12-31T08:00:00Z</date>', '2026-12-31T08:00:00Z'],
+      ['<dict><key>q</key><dict></dict><key>r</key><integer>1</integer></dict>', { q: {}, r: 1 }]
+    ].forEach((item) => assert.deepStrictEqual(parse(item[0]), [{ a: 'x', b: item[1], c: 'z' }], item[0]));
+  },
+
+  'usb: nested values, blanks, removable (macOS)': async () => {
+    const node = (name, props) => `  | +-o ${name}  <class IOUSBHostDevice, id 0x1, registered>\n  | | {\n${props.map((prop) => `  | |   ${prop}\n`).join('')}  | | }\n  | | \n`;
+    const usb = load('usb.js', 'darwin', [
+      [
+        'ioreg',
+        '+-o Root  <class IORegistryEntry, id 0x100000100, retain 45>\n' +
+          node('Root Hub@14000000', ['"USB Product Name" = "Root Hub"', '"Built-In" = Yes', '"non-removable" = "yes"', '"USB Address" = 1']) +
+          node(' SanDisk 3.2Gen1@02220000', ['"USB Address" = 3', '"non-removable" = "no"', '"kUSBSerialNumberString" = "a=b"', '"kUSBProductString" = " SanDisk 3.2Gen1"', '"kUSBVendorString" = " USB"']) +
+          node('USB 2.0 BILLBOARD@02112000', ['"kUSBProductString" = "USB 2.0 BILLBOARD     "', '"Entitlement" = {"Name"="com.apple.usb","AllowUnlocked"=Yes}', '"Signature" = <>', '"USB Address" = 7'])
+      ]
+    ]);
+    assert.deepStrictEqual((await usb.usb()).map((d) => [d.id, d.name, d.vendor, d.type, d.removable, d.serialNumber]), [
+      [1, 'Root Hub', null, 'Hub', false, null],
+      [3, 'SanDisk 3.2Gen1', 'USB', 'Storage', true, 'a=b'],
+      [7, 'USB 2.0 BILLBOARD', null, '', true, null]
+    ]);
+  },
+
   'diskLayout: all physical disks (macOS)': async () => {
     const disk = (id, name, protocol, smart, size) =>
       `   Device Identifier:         ${id}\n   Device / Media Name:       ${name}\n\n   Protocol:                  ${protocol}\n   SMART Status:              ${smart}\n\n   Disk Size:                 30.8 GB (${size} Bytes) (exactly 1 512-Byte-Units)\n`;
     const nvme =
       'NVMExpress:\n\n    Apple SSD Controller:\n\n        APPLE SSD AP4096Z:\n\n          Capacity: 4 TB (4.002.222.325.760 bytes)\n          Model: APPLE SSD AP4096Z\n          BSD Name: disk0\n          S.M.A.R.T. status: Verified\n\n';
-    const filesystem = load('filesystem.js', 'darwin', [
-      [
-        'system_profiler',
-        `${nvme}USB:\n\n    USB 3.1 Bus:\n\nPhysical Disks:\n${disk('disk0', 'APPLE SSD AP4096Z', 'Apple Fabric', 'Verified', 4002222325760)}\n${disk('disk4', 'SanDisk 3.2Gen1', 'USB', 'Not Supported', 30765219840)}\n${disk('disk5', 'SanDisk 3.2Gen1', 'USB', 'Not Supported', 30765219840)}`
-      ],
-      ['| grep SMART', '\ndisk0|   SMART Status:              Verified\n\ndisk4|   SMART Status:              Not Supported\n\ndisk5|   SMART Status:              Not Supported\n']
+    // hub with two equal sticks, the second one without serial number
+    const usb =
+      'USB Disks:\n+-o USB3.0 Hub@02200000  <class IOUSBHostDevice, id 0x1, registered>\n  | | +-o  SanDisk 3.2Gen1@02220000  <class IOUSBHostDevice, id 0x2, registered>\n  | |   |   "kUSBSerialNumberString" = "SERIAL1"\n  | |   |   "BSD Name" = "disk4"\n  | |   |   "BSD Name" = "disk4s1"\n  |   +-o  SanDisk 3.2Gen1@02240000  <class IOUSBHostDevice, id 0x3, registered>\n  |     |   "BSD Name" = "disk5"\n';
+    const diskLayout = (smart, smartctl) =>
+      load('filesystem.js', 'darwin', [
+        [
+          'system_profiler',
+          `${nvme}${usb}Physical Disks:\n${disk('disk0', 'APPLE SSD AP4096Z', 'Apple Fabric', smart, 4002222325760)}\n${disk('disk4', 'SanDisk 3.2Gen1', 'USB', 'Not Supported', 30765219840)}\n${disk('disk5', 'SanDisk 3.2Gen1', 'USB', 'Not Supported', 30765219840)}`
+        ],
+        ['smartctl', smartctl]
+      ]).diskLayout();
+    assert.deepStrictEqual((await diskLayout('Verified', ',,')).map((d) => [d.device, d.type, d.name, d.size, d.smartStatus, d.serialNum]), [
+      ['disk0', 'NVMe', 'APPLE SSD AP4096Z', 4002222325760, 'Ok', ''],
+      ['disk4', 'USB', 'SanDisk 3.2Gen1', 30765219840, 'not supported', 'SERIAL1'],
+      ['disk5', 'USB', 'SanDisk 3.2Gen1', 30765219840, 'not supported', '']
     ]);
-    assert.deepStrictEqual((await filesystem.diskLayout()).map((d) => [d.device, d.type, d.name, d.size, d.smartStatus]), [
-      ['disk0', 'NVMe', 'APPLE SSD AP4096Z', 4002222325760, 'Ok'],
-      ['disk4', 'USB', 'SanDisk 3.2Gen1', 30765219840, 'not supported'],
-      ['disk5', 'USB', 'SanDisk 3.2Gen1', 30765219840, 'not supported']
-    ]);
+    assert.strictEqual((await diskLayout('Failing', ''))[0].smartStatus, 'Predicted Failure');
+    const smartctl = (id, status) => JSON.stringify(Object.assign({ smartctl: { argv: ['smartctl', '-a', '-j', id] } }, status));
+    const disks = await diskLayout('Verified', [smartctl('disk0', { smart_status: { passed: false }, temperature: { current: 38 } }), smartctl('disk4'), smartctl('disk5')].join());
+    assert.deepStrictEqual(disks.map((d) => [d.smartStatus, d.temperature]), [['Predicted Failure', 38], ['not supported', null], ['not supported', null]]);
   },
 
   'users: uid instead of name in who (uutils)': async () => {

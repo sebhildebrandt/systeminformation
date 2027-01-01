@@ -91,6 +91,7 @@ For major (breaking) changes - **version 4, 3 and 2** - see end of page.
 
 | Version | Date       | Comment                                                                                             |
 | ------- | ---------- | --------------------------------------------------------------------------------------------------- |
+| 5.33.48 | 2027-01-01 | `usb()` fixed missing devices, blanks in `name` and `vendor`, `removable` is now always a boolean (macOS), `diskLayout()` added `serialNum` for USB disks (macOS 26 and newer), `smartStatus` is now always `Ok` instead of `OK` and `Predicted Failure` instead of `failing`, fixed `serialNum` of USB disks behind a hub (macOS), fixed empty values in system data (macOS) |
 | 5.33.47 | 2026-12-31 | `system()` fixed `Default string` values (windows), `memLayout()` unknown `formFactor` is now empty (windows), fixed `ecc` with root, unknown values are now empty (linux), `system()`, `baseboard()` fixed `Not Specified` values (linux), `diskLayout()` fixed missing USB disks and size, `smartStatus` if a USB disk is connected, only physical disks (macOS) |
 | 5.33.46 | 2026-12-30 | `bios()` fixed `releaseDate` (linux, BSD), `users()` fixed user name and `command` with uutils `who` (linux), `cpu()` fixed `brand` with generation prefix, `speed` is now the base frequency if available (linux), `wifiNetworks()` fixed `wpaFlags` and `rsnFlags` on non-English systems (linux) |
 | 5.33.45 | 2026-12-30 | `memLayout()` fixed `size`, `baseboard()` fixed `memMax`, `bios()` fixed `revision` with dmidecode 3.7 or newer (linux, BSD), `cpu()`, `cpuCache()` fixed cache sizes with dmidecode 3.7 or newer (BSD), `memLayout()` fixed `size` of modules with 1 TB or more (linux, BSD) |
@@ -172,7 +173,7 @@ For major (breaking) changes - **version 4, 3 and 2** - see end of page.
 | 5.28.10 | 2026-01-03 | `graphics()` fix logging nvidia-smi error (windows)                                                 |
 | 5.28.9  | 2026-01-02 | `fsSize()` fix df parsing missing mount points (linux)                                              |
 | 5.28.8  | 2026-01-01 | `bluetooth()` `battery()` improved enumeration (windows)                                            |
-| 5.28.7  | 2026-12-31 | `networkInterfaces()` fix wireless speed (linux)                                                    |
+| 5.28.7  | 2025-12-31 | `networkInterfaces()` fix wireless speed (linux)                                                    |
 | 5.28.6  | 2025-12-31 | `npx systeminformation` improved output                                                             |
 | 5.28.5  | 2025-12-30 | `cpuCurrentSpeed()` fix cpu loop issue                                                              |
 | 5.28.4  | 2025-12-29 | `powerShell()` Windows 7 fix compatibility issues (windows)                                         |
