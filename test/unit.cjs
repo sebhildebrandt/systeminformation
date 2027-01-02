@@ -1075,7 +1075,7 @@ test('gpu: powerDraw from power1_average if there is no power1_input (linux)', a
     ].forEach(([card, bus, files]) => {
       const hwmon = path.join(root, 'dev', bus, 'hwmon', 'hwmon0');
       fs.mkdirSync(hwmon, { recursive: true });
-      fs.mkdirSync(path.join(root, card));``
+      fs.mkdirSync(path.join(root, card));
       fs.symlinkSync(path.join(root, 'dev', bus), path.join(root, card, 'device'));
       Object.entries(files).forEach(([file, value]) => fs.writeFileSync(path.join(hwmon, file), `${value}\n`));
     });
