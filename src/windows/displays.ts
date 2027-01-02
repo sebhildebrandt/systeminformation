@@ -324,7 +324,16 @@ export const displays = async () => {
         }
       });
 
-    result = parseLinesWindowsDisplaysPowershell(ssections, monitors, dsections, connections, isections, currentModes, parseEnumDisplayDevices(data[7]), await windowsPciBusAddresses());
+    result = parseLinesWindowsDisplaysPowershell(
+      ssections,
+      monitors,
+      dsections,
+      connections,
+      isections,
+      currentModes,
+      parseEnumDisplayDevices(data[7]),
+      await windowsPciBusAddresses(data[0].toString())
+    );
 
     if (result.length === 1) {
       if (_resolutionX) {

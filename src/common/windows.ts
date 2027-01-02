@@ -440,10 +440,31 @@ const PS_PNP_DISPLAY_LOCATIONS =
   'Get-PnpDevice -Class Display -PresentOnly -ErrorAction SilentlyContinue | ForEach-Object { ' +
   '$l = ($_ | Get-PnpDeviceProperty -KeyName DEVPKEY_Device_LocationInfo -ErrorAction SilentlyContinue).Data; "$($_.InstanceId)|$l" }';
 
-// shared: gpu() and displays() both need it, and it is the same query for both
-export const windowsPciBusAddresses = async () => {
+let _pciBusKey = '';
+let _pciBusAddresses = new Map<string, string>();
+
+// Get-PnpDevice is expensive: only queried again when the PCI adapters in the win32_VideoController output change
+export const windowsPciBusAddresses = async (videoControllerOutput: string) => {
+  // failed query, not "no adapter"
+  if (!videoControllerOutput.trim()) {
+    return _pciBusAddresses;
+  }
+  const ids = [...videoControllerOutput.matchAll(/^PNPDeviceID\s*:\s*(PCI\\.*)$/gim)].map((match) => match[1].trim().toLowerCase()).sort();
+  const key = ids.join('|');
+  if (!key) {
+    return new Map<string, string>();
+  }
+  if (key === _pciBusKey) {
+    return _pciBusAddresses;
+  }
   try {
-    return parseWindowsPnpLocations(await shareInflight('pnpDisplayLocations', () => ps.exec(PS_PNP_DISPLAY_LOCATIONS)));
+    const locations = parseWindowsPnpLocations(await shareInflight(`pnpDisplayLocations|${key}`, () => ps.exec(PS_PNP_DISPLAY_LOCATIONS)));
+    // incomplete (timeout, adapter still starting): try again with the next call
+    if (ids.every((id) => locations.has(id))) {
+      _pciBusKey = key;
+      _pciBusAddresses = locations;
+    }
+    return locations;
   } catch {
     return new Map<string, string>();
   }

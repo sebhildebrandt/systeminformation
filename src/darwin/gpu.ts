@@ -1,4 +1,5 @@
-import { nextTick } from '../common';
+import { arch } from 'node:os';
+import { cloneObj, nextTick } from '../common';
 import { plistParser } from '../common/darwin';
 import { exec, shareInflight } from '../common/exec';
 import { graphicsMetalVersion, graphicsModelToVendor, graphicsVendorToId } from '../common/mappings';
@@ -29,13 +30,23 @@ const parseControllersDarwin = (graphicsArr: any[]): GpuData[] => {
   return controllers;
 };
 
+// Apple Silicon: built-in GPU only, the data never changes
+let _controllers: GpuData[] = [];
+
 export const gpu = async () => {
   await nextTick();
   let result: GpuData[] = [];
 
   try {
-    const { stdout } = await shareInflight('SPDisplaysDataType', () => exec('system_profiler -xml -detailLevel full SPDisplaysDataType'));
-    result = parseControllersDarwin(plistParser(stdout));
+    if (_controllers.length) {
+      result = cloneObj(_controllers);
+    } else {
+      const { stdout } = await shareInflight('SPDisplaysDataType', () => exec('system_profiler -xml -detailLevel full SPDisplaysDataType'));
+      result = parseControllersDarwin(plistParser(stdout));
+      if (arch() === 'arm64') {
+        _controllers = cloneObj(result);
+      }
+    }
     try {
       // GPU temperature (Apple Silicon) - optional macos-smc dependency
       const smc = require('macos-smc');

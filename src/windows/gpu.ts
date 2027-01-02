@@ -118,7 +118,7 @@ export const gpu = async () => {
       .toString()
       .replace(/\r/g, '')
       .split(/\n\s*\n/);
-    result = parseLinesWindowsControllers(csections, vsections, await windowsPciBusAddresses());
+    result = parseLinesWindowsControllers(csections, vsections, await windowsPciBusAddresses(data[0].toString()));
     result = result.map((controller) => {
       if (controller.vendor.toLowerCase() === 'nvidia') {
         // bus address first: two identical cards share the subDeviceId

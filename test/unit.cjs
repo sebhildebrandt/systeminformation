@@ -1504,6 +1504,67 @@ test('gpu: vram without registry value (windows)', () => {
   assert.strictEqual(controller.vram, 256);
 });
 
+test('gpu, displays: PCI locations only queried when the adapters change (windows)', () => {
+  const r = onPlatform('win32', { outputs: [['win32_VideoController', ''], ['Get-PnpDevice', '']] }, async ({ load, calls }) => {
+    const { gpu } = load('windows/gpu.js');
+    const { displays } = load('windows/displays.js');
+    const a = 'PCI\\VEN_10DE&DEV_2204&SUBSYS_38801462&REV_A1\\4&1&0&0008';
+    const b = 'PCI\\VEN_1002&DEV_7550&SUBSYS_24111002&REV_C0\\6&2&0&0019';
+    const set = (ids, located = ids) => {
+      outputs[0][1] = `\r\n\r\n${ids.map((id) => `Name : GPU\r\nPNPDeviceID : ${id}\r\nAdapterCompatibility : X\r\n\r\n`).join('')}`;
+      outputs[1][1] = located.map((id) => `${id}|PCI bus ${id === a ? 1 : 3}, device 0, function 0\r\n`).join('');
+    };
+    const step = async (fn = gpu) => {
+      calls.length = 0;
+      const addresses = (await fn()).map((item) => item.busAddress);
+      return [calls.filter((cmd) => cmd.includes('Get-PnpDevice ')).length, ...addresses];
+    };
+    const steps = [];
+    set(['ROOT\\BASICDISPLAY\\0000']);
+    steps.push(await step());
+    set([a], []);
+    steps.push(await step());
+    set([a]);
+    steps.push((await step(displays))[0], await step());
+    set([a, b], [a]);
+    steps.push(await step());
+    set([a, b]);
+    steps.push(await step(), await step());
+    set([a]);
+    steps.push(await step(), await step());
+    // failed win32_VideoController query: known addresses stay available for displays()
+    steps.push([...(await load('common/windows.js').windowsPciBusAddresses('')).values()]);
+    return steps;
+  });
+  assert.deepStrictEqual(r, [[0, ''], [1, ''], 1, [0, '01:00.0'], [1, '01:00.0', ''], [1, '01:00.0', '03:00.0'], [0, '01:00.0', '03:00.0'], [1, '01:00.0'], [0, '01:00.0'], ['01:00.0']]);
+});
+
+test('gpu: system_profiler only queried once on Apple Silicon (macOS)', () => {
+  const r = onPlatform('darwin', { outputs: [['SPDisplaysDataType', '']] }, async ({ load, os, calls }) => {
+    const { gpu } = load('darwin/gpu.js');
+    const plist = '<plist version="1.0"><array><dict><key>_items</key><array><dict><key>sppci_model</key><string>Apple M1</string><key>sppci_bus</key><string>spdisplays_builtin</string></dict></array></dict></array></plist>';
+    const step = async () => {
+      calls.length = 0;
+      const models = (await gpu()).map((item) => {
+        const { model } = item;
+        item.model = 'changed by caller';
+        return model;
+      });
+      return [calls.length, ...models];
+    };
+    os.arch = () => 'x64';
+    outputs[0][1] = plist;
+    const steps = [await step(), await step()];
+    os.arch = () => 'arm64';
+    outputs[0][1] = '';
+    steps.push(await step());
+    outputs[0][1] = plist;
+    steps.push(await step(), await step(), await step());
+    return steps;
+  });
+  assert.deepStrictEqual(r, [[1, 'Apple M1'], [1, 'Apple M1'], [1], [1, 'Apple M1'], [0, 'Apple M1'], [0, 'Apple M1']]);
+});
+
 test('networkInterfaces: speed of wireless interfaces (linux)', () => {
   const r = onPlatform('linux', { files: { '/sys/class/net/wlan0/phy80211': '' }, outputs: [['iw dev wlan0 link', 'Connected\n\ttx bitrate: 866.7 MBit/s VHT-MCS 9\n']] }, async ({ load, os }) => {
     os.networkInterfaces = () => ({ wlan0: [{ address: '10.0.0.2', netmask: '255.255.255.0', family: 'IPv4', mac: 'aa:bb:cc:dd:ee:ff', internal: false }] });
