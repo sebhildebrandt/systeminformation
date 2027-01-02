@@ -108,8 +108,9 @@ export const drmDevices = async (drmPath = '/sys/class/drm'): Promise<DrmMetrics
         hwmon.map((node) => `${node}/temp1_input`),
         1000
       ),
+      // some AMD GPUs only report an average
       powerDraw: await readSysfsNumber(
-        hwmon.map((node) => `${node}/power1_input`),
+        hwmon.map((node) => `${node}/power1_input`).concat(hwmon.map((node) => `${node}/power1_average`)),
         1000000
       ),
       powerLimit: await readSysfsNumber(

@@ -1060,6 +1060,32 @@ test('gpu: model without trailing space (linux)', async () => {
   assert.deepStrictEqual([controller.vendor, controller.model], ['Intel Corporation', 'Raptor Lake-P [Iris Xe Graphics]']);
 });
 
+test('gpu: powerDraw from power1_average if there is no power1_input (linux)', async () => {
+  // fake sysfs needs ':' in directory names and symlinks
+  if (process.platform === 'win32') return 'skipped (windows)';
+  const { drmDevices } = require('../dist/linux/gpu.js');
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const root = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'si-power-'));
+  try {
+    [
+      ['card0', '0000:03:00.0', { power1_average: '45000000' }],
+      ['card1', '0000:0e:00.0', { power1_input: '60000000', power1_average: '50000000' }],
+      ['card2', '0000:04:00.0', {}]
+    ].forEach(([card, bus, files]) => {
+      const hwmon = path.join(root, 'dev', bus, 'hwmon', 'hwmon0');
+      fs.mkdirSync(hwmon, { recursive: true });
+      fs.mkdirSync(path.join(root, card));
+      fs.symlinkSync(path.join(root, 'dev', bus), path.join(root, card, 'device'));
+      Object.entries(files).forEach(([file, value]) => fs.writeFileSync(path.join(hwmon, file), `${value}\n`));
+    });
+    const power = Object.fromEntries((await drmDevices(root)).map((d) => [d.busAddress, d.powerDraw]));
+    assert.deepStrictEqual(power, { '03:00.0': 45, '0e:00.0': 60, '04:00.0': null });
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test('fans: no pwm for on / off ACPI fans', async () => {
   const os = require('node:os');
   const fs = require('node:fs');
