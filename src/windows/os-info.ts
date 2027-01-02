@@ -32,7 +32,7 @@ let _hotFix: { time: number; result: Promise<string> } | null = null;
 const lastHotFix = () => {
   if (!_hotFix || Date.now() - _hotFix.time > HOTFIX_TTL_MS) {
     const result = ps.exec(
-      "Get-HotFix | Where-Object { $_.Description -match 'Update' } | Sort-Object InstalledOn -Descending | Select-Object -First 1 -ExpandProperty InstalledOn | ForEach-Object { $_.ToString('yyyy-MM-ddTHH:mm:ss') }"
+      "Get-HotFix | Where-Object { $_.Description -match 'Update' } | Sort-Object InstalledOn -Descending | Select-Object -First 1 -ExpandProperty InstalledOn | ForEach-Object { $_.ToString('yyyy-MM-ddTHH:mm:ss', [Globalization.CultureInfo]::InvariantCulture) }"
     );
     result.catch(() => {
       _hotFix = null;

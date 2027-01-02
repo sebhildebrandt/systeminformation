@@ -7,7 +7,7 @@ const parseWinBatteryPart = (lines: string[], designedCapacity: number, fullChar
   const status = toInt(getValue(lines, 'BatteryStatus', ':').trim());
   const percent = Number.parseInt(getValue(lines, 'EstimatedChargeRemaining', ':'), 10) || 0;
   const maxCapacity = fullChargeCapacity || Number.parseInt(getValue(lines, 'DesignCapacity', ':'), 10) || 0;
-  const isCharging = (status >= 6 && status <= 9) || status === 11 || (status !== 3 && status !== 1 && percent < 100);
+  const isCharging = (status >= 6 && status <= 9) || status === 11 || (![1, 3, 4, 5].includes(status) && percent < 100);
 
   return {
     status: status > 0 ? status : -1, // return -1 (no battery) if status !> 0

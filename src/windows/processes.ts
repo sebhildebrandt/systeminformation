@@ -80,7 +80,7 @@ export const processes = async (): Promise<ProcessesData> => {
       const [processList, states] = await Promise.all([
         ps.exec(
           `Get-CimInstance Win32_Process | select-Object ProcessId,ParentProcessId,Caption,CommandLine,ExecutablePath,UserModeTime,KernelModeTime,WorkingSetSize,Priority,PageFileUsage,ThreadCount,ReadTransferCount,WriteTransferCount,
-        @{n="CreationDate";e={$_.CreationDate.ToString("yyyy-MM-dd HH:mm:ss")}} | ConvertTo-Json -compress`
+        @{n="CreationDate";e={$_.CreationDate.ToString("yyyy-MM-dd HH:mm:ss", [Globalization.CultureInfo]::InvariantCulture)}} | ConvertTo-Json -compress`
         ),
         getWindowsProcessStates()
       ]);

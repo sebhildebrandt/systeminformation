@@ -261,7 +261,7 @@ export const getRpiGpu = async (cpuinfo?: string[]) => {
   if (rpi.type === '4B' || rpi.type === 'CM4' || rpi.type === 'CM4S' || rpi.type === '400') {
     return 'VideoCore VI';
   }
-  if (rpi.type === '5' || rpi.type === '500') {
+  if (rpi.type === '5' || rpi.type === '500' || rpi.type.startsWith('CM5')) {
     return 'VideoCore VII';
   }
   return 'VideoCore IV';

@@ -20,12 +20,22 @@ export const services = async (serviceNames: string): Promise<ServiceData[]> => 
   await nextTick();
   const result: ServiceData[] = [];
   if (!isPrototypePolluted()) {
-    const srvs = sanitizeServiceString(serviceNames);
+    let srvs = sanitizeServiceString(serviceNames);
     const dataSrv: any[] = [];
+    // names like MSSQL$SQLEXPRESS never reach PowerShell: query all services and compare here
+    const names = String(serviceNames || '')
+      .toLowerCase()
+      .split(',')
+      .map((name) => name.trim().replace(/^["']|["']$/g, ''))
+      .filter(Boolean);
+    const unsafe = srvs[0] !== '*' && names.some((name) => name !== psServiceName(name));
+    if (unsafe) {
+      srvs = names;
+    }
 
     try {
       let wincommand = 'Get-CimInstance Win32_Service';
-      if (srvs[0] !== '*') {
+      if (srvs[0] !== '*' && !unsafe) {
         wincommand += ' -Filter "';
         srvs.forEach((srv: string) => {
           // whitelist: srv is inserted into a PowerShell string

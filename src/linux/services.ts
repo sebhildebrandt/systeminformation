@@ -109,17 +109,11 @@ const calcServicesCpuLinux = async (result: ServiceData[]) => {
     const resultProcess = calcProcStatLinux(element, all, cpuBaseline);
 
     if (resultProcess.pid) {
-      let listPos = -1;
-      for (let i = 0; i < result.length; i++) {
-        for (let j = 0; j < result[i].pids.length; j++) {
-          if (result[i].pids[j] === resultProcess.pid) {
-            listPos = i;
-          }
+      result.forEach((item) => {
+        if (item.pids.includes(resultProcess.pid)) {
+          item.cpu += resultProcess.cpuu + resultProcess.cpus;
         }
-      }
-      if (listPos >= 0) {
-        result[listPos].cpu += resultProcess.cpuu + resultProcess.cpus;
-      }
+      });
 
       // save new values
       list_new[resultProcess.pid] = {
@@ -137,7 +131,7 @@ const calcServicesCpuLinux = async (result: ServiceData[]) => {
   _services_cpu.list = mergeCpuBaseline(_services_cpu.list, list_new);
 };
 
-type SystemdUnit = { name: string; running: boolean; startmode: string; lastChanged: Date | null; mainPid: number };
+type SystemdUnit = { name: string; aliases: string[]; running: boolean; startmode: string; lastChanged: Date | null; mainPid: number };
 
 // 'Thu 2026-08-28 10:12:13 CEST' - systemd prints the host timezone, which node parses as local time as well
 const systemdTimestamp = (value: string): Date | null => {
@@ -160,6 +154,7 @@ const systemdUnits = async (): Promise<SystemdUnit[]> => {
       'show',
       '--no-pager',
       '--property=Id',
+      '--property=Names',
       '--property=LoadState',
       '--property=ActiveState',
       '--property=UnitFileState',
@@ -182,6 +177,11 @@ const systemdUnits = async (): Promise<SystemdUnit[]> => {
       const exit = systemdTimestamp(getValue(lines, 'ActiveExitTimestamp', '=', false, true));
       units.push({
         name: id.replace(/\.service$/, ''),
+        // e.g. sshd.service for ssh.service
+        aliases: getValue(lines, 'Names', '=', false, true)
+          .split(' ')
+          .filter((name) => name && name !== id)
+          .map((name) => name.replace(/\.service$/, '')),
         running,
         startmode: getValue(lines, 'UnitFileState', '=', false, true),
         // last state change: started when running, stopped otherwise (#886)
@@ -226,11 +226,9 @@ const psProcessesLinux = async () => {
 
 const servicesFromSystemd = async (srvs: string[], units: SystemdUnit[]): Promise<ServiceData[]> => {
   const all = srvs.length === 1 && srvs[0] === '*';
-  const matches = (unit: SystemdUnit) => {
-    const name = unit.name.toLowerCase();
-    return srvs.indexOf(name) >= 0 || srvs.indexOf(`${name}.service`) >= 0;
-  };
-  const selected = all ? units : units.filter(matches);
+  const requested = (name: string) => srvs.includes(name.toLowerCase()) || srvs.includes(`${name.toLowerCase()}.service`);
+  // one entry per requested name, aliases are reported as requested
+  const selected = all ? units : units.flatMap((unit) => [unit.name, ...unit.aliases].filter(requested).map((name) => ({ ...unit, name })));
 
   const procs = await psProcessesLinux();
   const byPid: { [index: number]: { cpu: number; mem: number } } = {};

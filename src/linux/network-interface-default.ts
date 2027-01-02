@@ -24,18 +24,16 @@ export const getFirstExternalNetworkInterface = (interfaces: any) => {
   return ifacename || ifacenameFirst || '';
 };
 
+// first default route, multipath routes name the device in indented nexthop lines
+export const parseDefaultRoute = (stdout: string) => (stdout.match(/^(?:none )?default\b.*(?:\n\s+.*)*/m)?.[0].match(/\bdev (\S+)/) || [])[1] || '';
+
 export const networkInterfaceDefault = async () => {
   await nextTick();
   const interfaces = osNetworkInterfaces();
   let ifacename = getFirstExternalNetworkInterface(interfaces);
   try {
-    const { stdout } = await exec('ip route 2> /dev/null | grep default', execOptsLinux);
-    const parts = stdout.split('\n')[0].split(/\s+/);
-    if (parts[0] === 'none' && parts[5]) {
-      ifacename = parts[5];
-    } else if (parts[4]) {
-      ifacename = parts[4];
-    }
+    const { stdout } = await exec('ip route 2> /dev/null', execOptsLinux);
+    ifacename = parseDefaultRoute(stdout) || ifacename;
 
     if (ifacename.indexOf(':') > -1) {
       ifacename = ifacename.split(':')[1].trim();

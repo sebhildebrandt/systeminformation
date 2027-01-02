@@ -2,7 +2,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import { cloneObj, nextTick } from '../common';
 import { execOptsLinux } from '../common/const';
 import { initCpuTemperature } from '../common/defaults';
-import { exec } from '../common/exec';
+import { exec, execSave } from '../common/exec';
 import { fileExists, readSysfs } from '../common/files';
 import { isSafePathSegment } from '../common/security';
 
@@ -65,7 +65,7 @@ export const cpuTemperature = async () => {
       }
       if (value && (label === undefined || label?.toLowerCase().startsWith('core'))) {
         result.cores.push(Math.round(Number.parseInt(value, 10) / 100) / 10);
-      } else if ((value && label && result.main === null && (label.toLowerCase().includes('package') || label.toLowerCase().includes('physical'))) || label.toLowerCase() === 'tccd1') {
+      } else if (value && label && result.main === null && (label.toLowerCase().includes('package') || label.toLowerCase().includes('physical') || label.toLowerCase() === 'tccd1')) {
         result.main = Math.round(Number.parseInt(value, 10) / 100) / 10;
       }
     });
@@ -93,7 +93,7 @@ export const cpuTemperature = async () => {
     }
 
     // test with sensors
-    ({ stdout } = await exec('sensors', execOptsLinux));
+    ({ stdout } = await execSave('sensors', execOptsLinux));
     lines = stdout.split('\n');
     let tdieTemp: number | null = null;
     let cpuThermalTemp: number | null = null;

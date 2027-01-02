@@ -8,7 +8,7 @@ import { fileExists, readFileLines, readFileMax } from '../common/files';
 import { getLogoFile } from '../common/mappings';
 import { isSafePathSegment } from '../common/security';
 import type { OsData } from '../common/types';
-import { uuid } from './uuid';
+import { machineId } from './uuid';
 
 const getInstallDate = async (): Promise<Date | null> => {
   // preferred: root filesystem birth time (ext4/xfs/btrfs on statx-capable kernels)
@@ -146,7 +146,7 @@ const parseOsInfo = async (stdout: string, defaults: OsData) => {
     codepage: getCodepage(),
     build: (release.BUILD_ID || '').replace(/"/g, '').trim(),
     uefi: await linuxIsUefi(),
-    serial: (await uuid()).os,
+    serial: await machineId(),
     installDate: await getInstallDate(),
     lastUpdate: await getLastUpdate(),
     displayServer: await getDisplayServer(),

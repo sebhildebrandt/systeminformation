@@ -1,7 +1,8 @@
-import { EOL, networkInterfaces as osNetworkInterfaces } from 'node:os';
+import { networkInterfaces as osNetworkInterfaces } from 'node:os';
 import { nextTick } from '../common';
 import { execOptsWin } from '../common/const';
 import { exec } from '../common/exec';
+import { parseDefaultRoutes } from '../common/windows';
 
 export const getFirstExternalNetworkInterface = (interfaces: any) => {
   let ifacename = '';
@@ -30,18 +31,8 @@ export const networkInterfaceDefault = async () => {
   let ifacename = getFirstExternalNetworkInterface(interfaces);
   try {
     // https://www.inetdaemon.com/tutorials/internet/ip/routing/default_route.shtml
-    let defaultIp = '';
     const { stdout } = await exec('netstat -r', execOptsWin);
-    const lines = stdout.split(EOL);
-    lines.forEach((line) => {
-      line = line.replace(/\s+/g, ' ').trim();
-      if (line.indexOf('0.0.0.0 0.0.0.0') > -1 && !/[a-zA-Z]/.test(line)) {
-        const parts = line.split(' ');
-        if (parts.length >= 5) {
-          defaultIp = parts[parts.length - 2];
-        }
-      }
-    });
+    const defaultIp = parseDefaultRoutes(stdout)[0]?.ip;
     if (defaultIp) {
       for (const dev in interfaces) {
         (interfaces[dev] || []).forEach((details) => {

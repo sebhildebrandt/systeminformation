@@ -37,7 +37,8 @@ export const networkConnections = async (): Promise<NetworkConnectionData[]> => 
     return parseBsdNetstat(stdout);
   }
   const lines = stdout.split('\n');
-  if (!stderr && (lines.length > 1 || lines[0] !== '')) {
+  // netstat warns on stderr without root - the output is still valid
+  if (stdout.trim()) {
     lines.forEach((line: string) => {
       const lineParts = line.replace(/ +/g, ' ').split(' ');
       if (lineParts.length >= 7) {
@@ -76,7 +77,7 @@ export const networkConnections = async (): Promise<NetworkConnectionData[]> => 
     });
     return result;
   } else {
-    cmd = 'ss -tunap | grep "ESTAB\\|SYN-SENT\\|SYN-RECV\\|FIN-WAIT1\\|FIN-WAIT2\\|TIME-WAIT\\|CLOSE\\|CLOSE-WAIT\\|LAST-ACK\\|LISTEN\\|CLOSING"';
+    cmd = 'ss -tunap | grep "ESTAB\\|SYN-SENT\\|SYN-RECV\\|FIN-WAIT-1\\|FIN-WAIT-2\\|TIME-WAIT\\|CLOSE\\|CLOSE-WAIT\\|LAST-ACK\\|LISTEN\\|CLOSING"';
     ({ stdout, stderr } = await execSave(cmd, { maxBuffer: MAX_BUFFER_SIZE }));
 
     if (!stderr) {
@@ -100,22 +101,11 @@ export const networkConnections = async (): Promise<NetworkConnectionData[]> => 
             peeraddress.pop();
             peerip = peeraddress.join(':');
           }
-          let connstate = lineParts[1];
-          if (connstate === 'ESTAB') {
-            connstate = 'ESTABLISHED';
-          }
-          if (connstate === 'TIME-WAIT') {
-            connstate = 'TIME_WAIT';
-          }
-          let pid = null;
-          let process = '';
-          if (lineParts.length >= 7 && lineParts[6].indexOf('users:') > -1) {
-            const proc = lineParts[6].replace('users:(("', '').replace(/"/g, '').split(',');
-            if (proc.length > 2) {
-              process = proc[0].split(' ')[0].split(':')[0];
-              pid = toInt(proc[1].replace('pid=', '')) || null;
-            }
-          }
+          // same names as netstat
+          const connstate = lineParts[1] === 'ESTAB' ? 'ESTABLISHED' : lineParts[1].replace(/-/g, '_').replace('FIN_WAIT_', 'FIN_WAIT');
+          const proc = line.match(/users:\(\("(.*?)",pid=(\d+)/);
+          const process = proc ? proc[1].split(':')[0] : '';
+          const pid = proc ? toInt(proc[2]) || null : null;
           if (connstate) {
             result.push({
               protocol: lineParts[0],

@@ -7,7 +7,7 @@ import { diskVendorFromModel } from '../common/mappings';
 import { isSafePathSegment, sanitizeShellString } from '../common/security';
 import type { DiskLayoutData } from '../common/types';
 
-const virtualBlockDevice = /^(ram|zram|loop|dm-|nbd|fd)\d*$/;
+const virtualBlockDevice = /^((ram|zram|loop|dm-|nbd|fd|zd)\d*|mmcblk\d+boot\d+)$/;
 
 export const diskLayout = async (): Promise<DiskLayoutData[]> => {
   await nextTick();

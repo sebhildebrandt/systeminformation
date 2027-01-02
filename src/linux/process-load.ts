@@ -19,6 +19,12 @@ const _process_cpu = {
   result: {}
 };
 
+// linux: kworker/0:1 -> kworker, other platforms print the path
+const processName = (comm: string) => (LINUX ? comm.split('/')[0] : comm.substring(comm.lastIndexOf('/') + 1)).replace(/ <defunct>$/, '');
+
+// linux truncates names to 15 characters
+const commIncludes = (text: string, name: string) => text.toLowerCase().includes((LINUX ? name.substring(0, 15) : name).toLowerCase());
+
 export const processLoad = async (processNames: string): Promise<ProcessLoadData[]> => {
   await nextTick();
   const result: ProcessLoadData[] = [];
@@ -40,7 +46,7 @@ export const processLoad = async (processNames: string): Promise<ProcessLoadData
           } // remove this??
           let found = false;
           processes.forEach((item: string) => {
-            found = found || line.toLowerCase().indexOf(item.toLowerCase()) >= 0;
+            found = found || commIncludes(line, item);
           });
           return found;
         });
@@ -53,7 +59,7 @@ export const processLoad = async (processNames: string): Promise<ProcessLoadData
           const data = line.trim().replace(/ +/g, ' ').split(' ');
           if (data.length > 4) {
             procStats.push({
-              name: data[4].substring(data[4].lastIndexOf('/') + 1),
+              name: processName(data.slice(4).join(' ')),
               pid: parseInt(data[0], 10) || 0,
               ppid: parseInt(data[1], 10) || 0,
               cpu: parseFloat(data[2].replace(',', '.')),
@@ -69,19 +75,17 @@ export const processLoad = async (processNames: string): Promise<ProcessLoadData
           let name = item.name;
           for (let j = 0; j < result.length; j++) {
             // '*' groups by exact name, otherwise 'node' would also collect 'nodemon'
-            const proc = result[j].proc.toLowerCase();
-            if (all ? item.name.toLowerCase() === proc : item.name.toLowerCase().indexOf(proc) >= 0) {
+            const proc = result[j].proc;
+            if (all ? item.name.toLowerCase() === proc.toLowerCase() : commIncludes(item.name, proc)) {
               listPos = j;
             }
           }
           processes.forEach((proc: string) => {
-            if (item.name.toLowerCase().indexOf(proc.toLowerCase()) >= 0 && !inList) {
+            if (commIncludes(item.name, proc) && !inList) {
               inList = true;
               name = proc;
             }
           });
-          // console.log(item);
-          // console.log(listPos);
           if (all || inList) {
             if (listPos < 0) {
               result.push({
@@ -105,7 +109,7 @@ export const processLoad = async (processNames: string): Promise<ProcessLoadData
         if (processes.length !== 1 || processes[0] !== '*') {
           // add missing processes
           const processesMissing = processes.filter((name: string) => {
-            return procStats.filter((item) => item.name.toLowerCase().indexOf(name) >= 0).length === 0;
+            return !procStats.some((item) => commIncludes(item.name, name));
           });
           processesMissing.forEach((procName: string) => {
             result.push({

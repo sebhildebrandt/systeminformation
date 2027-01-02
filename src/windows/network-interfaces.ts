@@ -4,7 +4,7 @@ import { execOptsWin } from '../common/const';
 import { initNetworkInterface } from '../common/defaults';
 import { exec, execFile, shareInflight } from '../common/exec';
 import { cloneObj } from '../common/index';
-import { cleanDnsServers, filterDefaultInterface, testVirtualNic } from '../common/network';
+import { cleanDnsServers, filterDefaultInterface, isLinkLocal, testVirtualNic } from '../common/network';
 import { sanitizeString } from '../common/security';
 import type { NetworkInterfaceData } from '../common/types';
 import { ps, psArray } from '../common/windows';
@@ -243,7 +243,6 @@ const getWindowsIEEE8021x = async (connectionType: string, iface: string, interf
         i8021x.protocol = parts[parts.length - 1];
       }
     } catch (error: any) {
-      // console.log('Error getting wireless information:', error);
       if (error.code === 1 && (error.stdout || '').includes('AutoConfig')) {
         i8021x.state = 'Disabled';
         i8021x.protocol = 'Not defined';
@@ -267,6 +266,8 @@ export const networkInterfaces = async (filter = '', rescan = true): Promise<Net
 
 const scanInterfaces = async (interfaces: any): Promise<NetworkInterfaceData[]> => {
   const result: NetworkInterfaceData[] = [];
+  // adapters unknown to node are added below - the cache check compares with the plain node list
+  const nodeInterfaces = cloneObj(interfaces);
 
   try {
     const defaultInterface = await networkInterfaceDefault();
@@ -305,11 +306,13 @@ const scanInterfaces = async (interfaces: any): Promise<NetworkInterfaceData[]> 
       let ifaceName = dev;
       (interfaces[dev] || []).forEach((details: any) => {
         if (details.family === 'IPv4' || details.family === 4) {
-          ip4 = details.address;
-          ip4subnet = details.netmask;
+          if (!ip4 || (isLinkLocal(ip4) && !isLinkLocal(details.address))) {
+            ip4 = details.address;
+            ip4subnet = details.netmask;
+          }
         }
         if (details.family === 'IPv6' || details.family === 6) {
-          if (!ip6 || ip6.match(/^fe80::/i)) {
+          if (!ip6 || (isLinkLocal(ip6) && !isLinkLocal(details.address))) {
             ip6 = details.address;
             ip6subnet = details.netmask;
           }
@@ -383,7 +386,7 @@ const scanInterfaces = async (interfaces: any): Promise<NetworkInterfaceData[]> 
       });
     }
   } catch {}
-  _interfaces = cloneObj(interfaces);
+  _interfaces = nodeInterfaces;
   _networkInterfaces = result;
   return result;
 };

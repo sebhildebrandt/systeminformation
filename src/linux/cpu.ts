@@ -7,7 +7,7 @@ import { initCpuCacheResult, initCpuResult } from '../common/defaults';
 import { exec } from '../common/exec';
 import { readSysfs } from '../common/files';
 import { cpuBrandManufacturer, cpuManufacturer, getAMDSpeed } from '../common/mappings';
-import { kFactor } from '../common/parse';
+import { lscpuPhysicalCores, parseCacheSize } from '../common/parse';
 import { isRaspberry } from './../common/raspberry';
 import { decodePiCpuinfo } from '../common/raspberry';
 import { getCpuCurrentSpeed } from '../cpu-current-speed';
@@ -65,19 +65,19 @@ export const cpu = async () => {
   const cache = initCpuCacheResult;
   const l1d = getValue(lines, 'l1d cache');
   if (l1d) {
-    cache.l1d = toInt(l1d) * (l1d.indexOf('M') !== -1 ? 1024 * 1024 : kFactor(l1d));
+    cache.l1d = parseCacheSize(l1d);
   }
   const l1i = getValue(lines, 'l1i cache');
   if (l1i) {
-    cache.l1i = toInt(l1i) * (l1i.indexOf('M') !== -1 ? 1024 * 1024 : kFactor(l1i));
+    cache.l1i = parseCacheSize(l1i);
   }
   const l2 = getValue(lines, 'l2 cache');
   if (l2) {
-    cache.l2 = toInt(l2) * (l2.indexOf('M') !== -1 ? 1024 * 1024 : kFactor(l2));
+    cache.l2 = parseCacheSize(l2);
   }
   const l3 = getValue(lines, 'l3 cache');
   if (l3) {
-    cache.l3 = toInt(l3) * (l3.indexOf('M') !== -1 ? 1024 * 1024 : kFactor(l3));
+    cache.l3 = parseCacheSize(l3);
   }
 
   const threadsPerCore = getValue(lines, 'thread(s) per core') || '1';
@@ -85,10 +85,9 @@ export const cpu = async () => {
   let processors = toInt(getValue(lines, 'socket(s)')) || 1;
   const threadsPerCoreInt = toInt(threadsPerCore);
   const processorsInt = toInt(processors);
-  const coresPerSocket = toInt(getValue(lines, 'core(s) per socket')); // number of cores (e.g. 16 on i12900)
-  const physicalCores = coresPerSocket ? coresPerSocket * processorsInt : cores / threadsPerCoreInt;
-  const performanceCores = threadsPerCoreInt > 1 ? cores - physicalCores : cores;
-  const efficiencyCores = threadsPerCoreInt > 1 ? cores - threadsPerCoreInt * performanceCores : 0;
+  const physicalCores = lscpuPhysicalCores(lines) || cores / threadsPerCoreInt; // number of cores (e.g. 16 on i12900)
+  const performanceCores = threadsPerCoreInt > 1 ? Math.round((cores - physicalCores) / (threadsPerCoreInt - 1)) : cores;
+  const efficiencyCores = threadsPerCoreInt > 1 ? physicalCores - performanceCores : 0;
 
   processors = processorsInt;
   const governor = getValue(lines, 'governor') || '';

@@ -167,17 +167,18 @@ export const wifiConnections = async () => {
   await nextTick();
   const result: WifiConnectionData[] = [];
   const interfaces = await interfaceListLinux();
-  const networkList = await getWifiNetworkListNmi();
+  const networkList = await getWifiNetworkListNmi(true);
   for (const interfaceDetail of interfaces) {
     const networkInterface = sanitizeShellString(interfaceDetail.networkInterface, true);
     const nmiDetails = await nmiDeviceLinux(networkInterface);
     const wpaDetails = await wpaConnectionLinux(networkInterface);
     const nmiConnection = await nmiConnectionLinux(nmiDetails.uuid || '');
     const ssid = nmiConnection.ssid || nmiDetails.ssid || wpaDetails.ssid;
-    const network = networkList.filter((nw) => nw.ssid === ssid);
-    const channel = network?.length && network[0].channel ? network[0].channel : wpaDetails.channel || null;
-    const bssid = network?.length && network[0].bssid ? network[0].bssid : wpaDetails.bssid || null;
-    const signalLevel = network?.length && network[0].signalLevel ? network[0].signalLevel : null;
+    const sameSsid = networkList.filter((nw) => nw.ssid === ssid);
+    const network = sameSsid.find((nw) => nw.bssid && nw.bssid === wpaDetails.bssid) || sameSsid[0];
+    const channel = network?.channel || wpaDetails.channel || null;
+    const bssid = network?.bssid || wpaDetails.bssid || null;
+    const signalLevel = network?.signalLevel || null;
     if (ssid && bssid) {
       const rates = await linkRatesLinux(networkInterface);
       result.push({
@@ -186,9 +187,9 @@ export const wifiConnections = async () => {
         networkInterface: interfaceDetail.networkInterface,
         model: nmiDetails.product || null,
         ssid,
-        bssid: network?.length && network[0].bssid ? network[0].bssid : wpaDetails.bssid || null,
+        bssid,
         channel,
-        frequency: channel ? wifiFrequencyFromChannel(channel) : null,
+        frequency: network?.frequency || wpaDetails.freq || (channel ? wifiFrequencyFromChannel(channel) : null),
         type: nmiConnection.type ? nmiConnection.type : '802.11',
         security: nmiConnection.security ? nmiConnection.security : wpaDetails.security || null,
         signalLevel,

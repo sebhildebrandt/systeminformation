@@ -43,12 +43,14 @@ function parseWinUsers(userParts: string[], userQuery: any[]) {
     const username = getValue(lines, 'user', ':', true);
     const sessionid = getValue(lines, 'sessionid', ':', true);
 
-    if (username) {
-      const quser = userQuery.filter((item) => fuzzyMatch(item.user, username));
+    // one user can run several explorer processes in a session
+    if (username && !users.some((item: any) => item.user === username && item.domain === domain && item.sessionid === sessionid)) {
+      const quser = userQuery.find((item) => item.id === sessionid) || userQuery.find((item) => fuzzyMatch(item.user, username));
       users.push({
         domain,
         user: username,
-        tty: quser?.[0]?.tty ? quser[0].tty : sessionid
+        sessionid,
+        tty: quser?.tty || sessionid
       });
     }
   });
@@ -100,8 +102,11 @@ const parseWinUsersQuery = (lines: string[]) => {
       if (lines[i].trim()) {
         const user = lines[i].substring(headerDelimiter[0] + 1, headerDelimiter[1]).trim() || '';
         const tty = lines[i].substring(headerDelimiter[1] + 1, headerDelimiter[2] - 2).trim() || '';
+        // the session id is the only separate number, the session name can be empty
+        const id = (lines[i].substring(headerDelimiter[1]).match(/\s(\d+)\s/) || [])[1] || '';
         result.push({
           user: user,
+          id,
           tty: tty
         });
       }
@@ -115,10 +120,11 @@ export const users = async () => {
   const result: UserData[] = [];
   try {
     let cmd = "$ErrorActionPreference = 'SilentlyContinue'; ";
-    cmd += 'Get-CimInstance Win32_LogonSession | select LogonId,@{n="StartTime";e={$_.StartTime.ToString("yyyy-MM-dd HH:mm:ss")}} | fl' + "; echo '#-#-#-#';";
+    cmd +=
+      'Get-CimInstance Win32_LogonSession | select LogonId,@{n="StartTime";e={$_.StartTime.ToString("yyyy-MM-dd HH:mm:ss", [Globalization.CultureInfo]::InvariantCulture)}} | fl' + "; echo '#-#-#-#';";
     cmd += 'Get-CimInstance Win32_LoggedOnUser | select antecedent,dependent | fl ' + "; echo '#-#-#-#';";
     cmd +=
-      "$process = @(Get-CimInstance Win32_Process -Filter \"name = 'explorer.exe'\"); if ($process.Count -gt 0) { Invoke-CimMethod -InputObject $process[0] -MethodName GetOwner | select user, domain | fl; get-process -name explorer | select-object sessionid | fl }; echo '#-#-#-#';";
+      "Get-CimInstance Win32_Process -Filter \"name = 'explorer.exe'\" | ForEach-Object { $owner = Invoke-CimMethod -InputObject $_ -MethodName GetOwner; New-Object PSObject -Property @{ user = $owner.User; domain = $owner.Domain; sessionid = $_.SessionId } } | fl; echo '#-#-#-#';";
     cmd += 'query user';
 
     const stdout = await ps.exec(cmd);

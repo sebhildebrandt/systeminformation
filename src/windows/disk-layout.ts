@@ -37,7 +37,7 @@ export const diskLayout = async (): Promise<DiskLayoutData[]> => {
       ps.exec(
         'Get-CimInstance Win32_DiskDrive | select Caption,Size,Status,PNPDeviceId,DeviceId,BytesPerSector,TotalCylinders,TotalHeads,TotalSectors,TotalTracks,TracksPerCylinder,SectorsPerTrack,FirmwareRevision,SerialNumber,InterfaceType | ConvertTo-Json'
       ),
-      ps.exec('Get-PhysicalDisk | select BusType,MediaType,FriendlyName,Model,SerialNumber,Size | ConvertTo-Json')
+      ps.exec('Get-PhysicalDisk | select DeviceId,BusType,MediaType,FriendlyName,Model,SerialNumber,Size | ConvertTo-Json')
     ]);
     psArray(diskDrives).forEach((device: any) => {
       const size = toInt(device.Size);
@@ -71,7 +71,7 @@ export const diskLayout = async (): Promise<DiskLayoutData[]> => {
       const serialNum = String(device.SerialNumber || '').trim();
       const name = String(device.FriendlyName || '')
         .trim()
-        .replace('Msft ', 'Microsoft');
+        .replace('Msft ', 'Microsoft ');
       const size = toInt(device.Size);
       const model = String(device.Model || '')
         .trim()
@@ -91,8 +91,12 @@ export const diskLayout = async (): Promise<DiskLayoutData[]> => {
         mediaType = 'Virtual';
       }
       if (size) {
-        let i = findObjectByKey(result, 'serialNum', serialNum);
-        if (i === -1 || serialNum === '') {
+        // serial numbers are not unique (USB adapters)
+        let i = findObjectByKey(result, 'device', `\\\\.\\PHYSICALDRIVE${device.DeviceId}`);
+        if (i === -1 && serialNum !== '') {
+          i = findObjectByKey(result, 'serialNum', serialNum);
+        }
+        if (i === -1) {
           i = findObjectByKey(result, 'name', name);
         }
         if (i !== -1) {

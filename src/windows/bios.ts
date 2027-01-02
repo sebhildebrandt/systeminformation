@@ -8,7 +8,7 @@ export const bios = async () => {
   const result = cloneObj(initBios);
   try {
     const stdout = await psStatic(
-      'Get-CimInstance Win32_bios | select Description,Version,Manufacturer,@{n="ReleaseDate";e={$_.ReleaseDate.ToString("yyyy-MM-dd")}},BuildNumber,SerialNumber,SMBIOSBIOSVersion | fl'
+      'Get-CimInstance Win32_bios | select Description,Version,Manufacturer,@{n="ReleaseDate";e={$_.ReleaseDate.ToString("yyyy-MM-dd", [Globalization.CultureInfo]::InvariantCulture)}},BuildNumber,SerialNumber,SMBIOSBIOSVersion | fl'
     );
     if (stdout) {
       const lines = stdout.toString().split('\r\n');

@@ -1331,6 +1331,490 @@ test('get(): filter value containing ":"', async () => {
   assert.ok(r.networkInterfaces.every((n) => n.mac === nic.mac));
 });
 
+// runs fn in a child process with faked platform, files and command outputs, returns its JSON result
+const onPlatform = (platform, { files = {}, outputs = [] }, fn) => {
+  const dist = require('node:path').join(__dirname, '..', 'dist').replace(/\\/g, '/');
+  const script = `
+    Object.defineProperty(process, 'platform', { value: '${platform}' });
+    const fsp = require('node:fs/promises');
+    const os = require('node:os');
+    const files = ${JSON.stringify(files)};
+    const outputs = ${JSON.stringify(outputs)};
+    const calls = [];
+    const missing = () => { throw new Error('ENOENT'); };
+    const delay = () => new Promise((resolve) => setTimeout(resolve, 5));
+    fsp.readFile = async (file, opts) => { await delay(); return file in files ? (opts ? files[file] : Buffer.from(files[file])) : missing(); };
+    fsp.access = fsp.stat = async (file) => (file in files ? { dev: Object.keys(files).indexOf(file) } : missing());
+    fsp.statfs = async (path) => (path in files ? { bsize: 4096, blocks: 100, bfree: 50, bavail: 50, files: 10, ffree: 5 } : missing());
+    fsp.readdir = async (dir) => { const names = Object.keys(files).filter((f) => f.startsWith(dir + '/')).map((f) => f.slice(dir.length + 1).split('/')[0]); return names.length ? [...new Set(names)] : missing(); };
+    const exec = require('${dist}/common/exec.js');
+    const run = (cmd) => { calls.push(cmd); return outputs.find(([match]) => cmd.includes(match)); };
+    exec.exec = async (cmd) => { const out = run(cmd); return out ? { stdout: out[1], stderr: out[2] || '' } : missing(); };
+    exec.execSave = async (cmd) => { const out = run(cmd); return { stdout: out ? out[1] : '', stderr: out ? out[2] || '' : 'not found' }; };
+    exec.execSecure = async (cmd, args) => (run([cmd, ...args].join(' ')) || [])[1] || '';
+    const load = (file) => require('${dist}/' + file);
+    if (process.platform === 'win32') { load('common/windows.js').ps.exec = async (cmd) => (run(cmd) || [])[1] || ''; }
+    (${fn})({ load, files, os, calls }).then((r) => { console.log(JSON.stringify(r)); process.exit(0); });`;
+  return JSON.parse(require('node:child_process').execFileSync(process.execPath, ['-e', script], { encoding: 'utf8' }));
+};
+
+test('cpuCurrentLoad: parallel first calls, iowait and guest (linux)', () => {
+  const r = onPlatform('linux', {}, async ({ load, files, os }) => {
+    let times;
+    // user, idle, iowait, guest in ms
+    const set = (user, idle, iowait, guest) => {
+      times = { user, nice: 0, sys: 0, idle, irq: 0 };
+      files['/proc/stat'] = `cpu  0\n${[0, 1].map((i) => `cpu${i} ${user / 10} 0 0 ${idle / 10} ${iowait / 10} 0 0 0 ${guest / 10} 0`).join('\n')}\nintr 1\n`;
+    };
+    os.cpus = () => [0, 1].map(() => ({ times: { ...times } }));
+    const { cpuCurrentLoad } = load('cpu-current-load.js');
+    const wait = () => new Promise((resolve) => setTimeout(resolve, 210));
+    const pick = ({ currentLoad, cpus: [cpu] }) => [currentLoad, cpu.load, cpu.loadIdle, cpu.loadIowait, cpu.loadGuest].map(Math.round);
+    set(1000, 1000, 0, 0);
+    const first = await Promise.all([cpuCurrentLoad(), cpuCurrentLoad()]);
+    await wait();
+    set(1100, 1100, 800, 0);
+    const iowait = pick(await cpuCurrentLoad());
+    await wait();
+    set(1600, 1600, 800, 500);
+    return { first: first.map((item) => item.cpus.length), iowait, guest: pick(await cpuCurrentLoad()) };
+  });
+  assert.deepStrictEqual(r, { first: [2, 2], iowait: [10, 10, 10, 80, 0], guest: [50, 50, 50, 0, 50] });
+});
+
+test('networkConnections: netstat warning without root (linux)', async () => {
+  const netstat = 'tcp        0      0 10.0.0.2:22      10.0.0.9:5000      ESTABLISHED -\n';
+  const r = onPlatform('linux', { outputs: [['netstat', netstat, 'Not all processes could be identified']] }, async ({ load }) => load('linux/network-connections.js').networkConnections());
+  assert.deepStrictEqual(r.map((c) => [c.localPort, c.peerPort, c.state]), [['22', '5000', 'ESTABLISHED']]);
+});
+
+test('services: alias of a systemd unit (linux)', () => {
+  const unit = 'Id=ssh.service\nNames=ssh.service sshd.service\nLoadState=loaded\nActiveState=active\nUnitFileState=enabled\nMainPID=800\n';
+  const r = onPlatform('linux', { outputs: [['systemctl show', unit], ['ps ', '%CPU %MEM PID PPID\n 0.0  0.1 800 1\n']] }, async ({ load }) => {
+    const { services } = load('linux/services.js');
+    return [await services('sshd'), await services('ssh,sshd,nope'), await services('*')].map((list) => list.map((s) => [s.name, s.running, s.pids]));
+  });
+  assert.deepStrictEqual(r, [[['sshd', true, [800]]], [['ssh', true, [800]], ['sshd', true, [800]], ['nope', false, []]], [['ssh', true, [800]]]]);
+});
+
+test('processLoad: names with spaces, kernel threads, long names', () => {
+  const ps = '  PID  PPID %CPU %MEM COMMAND\n';
+  const run = (platform, lines, names) =>
+    onPlatform(platform, { outputs: [['ps ', ps + lines]] }, `async ({ load }) => {
+      const { processLoad } = load('linux/process-load.js');
+      return [await processLoad(${JSON.stringify(names)}), await processLoad('*')].map((list) => list.map((p) => [p.proc, p.pids]));
+    }`);
+  assert.deepStrictEqual(run('linux', ' 5 2 0.0 0.0 kworker/0:1-events\n 6 2 0.0 0.0 kworker/u8:2\n 7 1 0.0 0.1 postgres_export\n 8 1 0.0 0.1 Web Content\n 9 1 0.0 0.0 node <defunct>\n', 'kworker,postgres_exporter,web content,nope'), [
+    [['kworker', [5, 6]], ['postgres_exporter', [7]], ['web content', [8]], ['nope', []]],
+    [['kworker', [5, 6]], ['postgres_export', [7]], ['Web Content', [8]], ['node', [9]]]
+  ]);
+  assert.deepStrictEqual(run('darwin', ' 5 1 0.0 0.0 /Library/Application Support/Foo Bar.app/Contents/MacOS/Foo Bar\n', 'foo bar'), [[['foo bar', [5]]], [['Foo Bar', [5]]]]);
+});
+
+test('default route: without gateway, multipath, metric', () => {
+  const { parseDefaultRoute } = require('../dist/linux/network-interface-default.js');
+  const { parseDefaultRoutes } = require('../dist/common/windows.js');
+  const lan = '10.0.0.0/24 dev eth9 proto kernel scope link src 10.0.0.5\n';
+  for (const [route, iface] of [
+    ['default via 1.1.1.1 dev eth0 proto dhcp metric 100', 'eth0'],
+    ['default dev ppp0 scope link', 'ppp0'],
+    ['none default dev venet0 scope link', 'venet0'],
+    ['default via inet6 fe80::1 dev eth0 proto bgp', 'eth0'],
+    ['default proto static metric 100 \n\tnexthop via 1.1.1.1 dev eth1 weight 1 \n\tnexthop via 2.2.2.1 dev eth2 weight 1 ', 'eth1'],
+    ['blackhole 10.1.0.0/16', '']
+  ]) {
+    assert.strictEqual(parseDefaultRoute(`${route}\n${lan}`), iface, route);
+  }
+  const row = (gateway, ip, metric) => `          0.0.0.0          0.0.0.0   ${gateway}   ${ip}   ${metric}\r\n`;
+  const netstat = `${row('192.168.2.1', '192.168.2.20', 50)}${row('192.168.1.1', '192.168.1.10', 25)}Persistent Routes:\r\n${row('192.168.9.1', '', 'Default')}`;
+  assert.deepStrictEqual(parseDefaultRoutes(netstat)[0], { gateway: '192.168.1.1', ip: '192.168.1.10', metric: 25 });
+});
+
+test('fsSize: rw of container root and zfs, parallel calls (linux)', () => {
+  const mounts = 'overlay / overlay rw,relatime 0 0\n/dev/vda1 /etc/hosts ext4 rw,relatime 0 0\nrpool/data /data zfs rw,xattr 0 0\n/dev/vdb1 /ro ext4 ro,relatime,errors=remount-rw 0 0\n';
+  const files = { '/proc/mounts': mounts, '/': '', '/etc/hosts': '', '/data': '', '/ro': '' };
+  const expected = [['/', true], ['/etc/hosts', true], ['/data', true], ['/ro', false]];
+  const run = (data, outputs) =>
+    onPlatform('linux', { files: data, outputs }, async ({ load }) => {
+      const { fsSize } = load('linux/fs-size.js');
+      return (await Promise.all([fsSize([]), fsSize([])])).map((list) => list.map((fs) => [fs.mount, fs.rw]));
+    });
+  assert.deepStrictEqual(run(files, []), [expected, expected]);
+  // statfs() not usable: df
+  const df = `Filesystem Type 1024-blocks Used Available Capacity Mounted on\n${mounts.trim().split('\n').map((line) => `${line.split(' ')[0]} ${line.split(' ')[2]} 400 200 200 50% ${line.split(' ')[1]}`).join('\n')}\n`;
+  assert.deepStrictEqual(run({ '/proc/mounts': mounts }, [['df -', df]]), [expected, expected]);
+});
+
+test('cpuTemperature: Tctl before Tccd1, thermal zone without sensors (linux)', () => {
+  const hwmon = '/sys/class/hwmon/hwmon0/temp';
+  const run = (files) => onPlatform('linux', { files }, async ({ load }) => load('linux/cpu-temperature.js').cpuTemperature());
+  assert.strictEqual(run({ [`${hwmon}1_label`]: 'Tctl\n', [`${hwmon}1_input`]: '71500\n', [`${hwmon}3_label`]: 'Tccd1\n', [`${hwmon}3_input`]: '48250\n' }).main, 71.5);
+  const zone = '/sys/class/thermal/thermal_zone0';
+  assert.strictEqual(run({ [`${zone}/type`]: 'soc-thermal\n', [`${zone}/temp`]: '46230\n' }).main, 46.23);
+});
+
+test('osInfo: machine id without disk access (linux)', () => {
+  const r = onPlatform('linux', { files: { '/etc/machine-id': 'ABC\n', '/etc/os-release': 'NAME="Debian"\n' } }, async ({ load, calls }) => {
+    const { serial } = await load('linux/os-info.js').osInfo();
+    return { serial, disks: calls.filter((cmd) => /lsblk|smartctl/.test(cmd)) };
+  });
+  assert.deepStrictEqual(r, { serial: 'abc', disks: [] });
+});
+
+test('blockDevices: md label and uuid without root', async () => {
+  const device = { name: 'md0', type: 'raid1', label: 'data', uuid: 'fs-uuid', fsType: 'ext4' };
+  const orig = exec.execSecure;
+  exec.execSecure = async () => '';
+  try {
+    const [md] = await filesys.raidMatchLinux([device]);
+    assert.deepStrictEqual([md.label, md.uuid], ['data', 'fs-uuid']);
+  } finally {
+    exec.execSecure = orig;
+  }
+});
+
+test('battery: designed capacity from energy values, low battery is discharging', () => {
+  const uevent = 'POWER_SUPPLY_STATUS=Discharging\nPOWER_SUPPLY_VOLTAGE_NOW=12000000\nPOWER_SUPPLY_ENERGY_FULL_DESIGN=50000000\nPOWER_SUPPLY_ENERGY_FULL=43210000\n';
+  const [linux] = onPlatform('linux', { files: { '/sys/class/power_supply/BAT0/uevent': uevent } }, async ({ load }) => load('linux/battery.js').battery());
+  assert.deepStrictEqual([linux.designedCapacity, linux.maxCapacity], [50000, 43210]);
+  const win = (status) => onPlatform('win32', { outputs: [['Win32_Battery', `\r\n\r\nBatteryStatus : ${status}\r\nEstimatedChargeRemaining : 40\r\nDeviceID : X\r\n\r\n`]] }, async ({ load }) => load('windows/battery.js').battery())[0];
+  assert.deepStrictEqual([1, 2, 4, 5, 6, 8].map((status) => win(status).isCharging), [false, true, false, false, true, true]);
+});
+
+test('networkInterfaces: cache with a disconnected adapter (windows)', () => {
+  const nic = (name, connection, mac) => `Name : ${name}\r\nNetConnectionID : ${connection}\r\nNetEnabled : True\r\nNetConnectionStatus : 2\r\nMACAddress : ${mac}\r\n\r\n`;
+  const nics = `\r\n\r\n${nic('Intel', 'Ethernet', 'AA:AA:AA:AA:AA:AA')}${nic('Bluetooth Device', 'Bluetooth', 'CC:CC:CC:CC:CC:CC')}#-#-#-#\r\n`;
+  const r = onPlatform('win32', { outputs: [['Win32_NetworkAdapter ', nics]] }, async ({ load, os, calls }) => {
+    os.networkInterfaces = () => ({ Ethernet: [{ address: '192.168.1.10', netmask: '255.255.255.0', family: 'IPv4', mac: 'aa:aa:aa:aa:aa:aa', internal: false }] });
+    const { networkInterfaces } = load('windows/network-interfaces.js');
+    const first = await networkInterfaces('', true);
+    calls.length = 0;
+    return { first: first.length, cached: (await networkInterfaces('', false)).length, calls: calls.length };
+  });
+  assert.deepStrictEqual(r, { first: 2, cached: 2, calls: 0 });
+});
+
+test('gpu: vram without registry value (windows)', () => {
+  const id = 'PCI\\VEN_15AD&DEV_0405&SUBSYS_040515AD&REV_00';
+  const outputs = [
+    ['win32_VideoController', `\r\n\r\nAdapterRAM : 268435456\r\nName : VMware SVGA 3D\r\nPNPDeviceID : ${id}\\3\r\n\r\n`],
+    ['gp "HKLM', `\r\n\r\nMatchingDeviceId : ${id}\r\nHardwareInformation.qwMemorySize : \r\n\r\n`]
+  ];
+  const [controller] = onPlatform('win32', { outputs }, async ({ load }) => load('windows/gpu.js').gpu());
+  assert.strictEqual(controller.vram, 256);
+});
+
+test('networkInterfaces: speed of wireless interfaces (linux)', () => {
+  const r = onPlatform('linux', { files: { '/sys/class/net/wlan0/phy80211': '' }, outputs: [['iw dev wlan0 link', 'Connected\n\ttx bitrate: 866.7 MBit/s VHT-MCS 9\n']] }, async ({ load, os }) => {
+    os.networkInterfaces = () => ({ wlan0: [{ address: '10.0.0.2', netmask: '255.255.255.0', family: 'IPv4', mac: 'aa:bb:cc:dd:ee:ff', internal: false }] });
+    return (await load('linux/network-interfaces.js').networkInterfaces('', true)).map((n) => n.speed);
+  });
+  assert.deepStrictEqual(r, [866.7]);
+});
+
+test('wifiInterfaces, wifiConnections: localized service name (macOS)', async () => {
+  const dict = (values) => `<dict>${Object.entries(values).map(([key, value]) => `<key>${key}</key>${value}`).join('')}</dict>`;
+  const str = (value) => `<string>${value}</string>`;
+  const service = (name, hardware, iface) => dict({ _name: str(name), hardware: str(hardware), interface: str(iface) });
+  const section = (type, items) => dict({ _SPCommandLineArguments: `<array>${str(type)}</array>`, _items: `<array>${items}</array>` });
+  const net = section('SPNetworkDataType', service('LAN', 'Ethernet', 'en5') + service('WLAN', 'AirPort', 'en0'));
+  const current = dict({ _name: str('Home'), spairport_network_channel: str('36 (5GHz, 80MHz)'), spairport_signal_noise: str('-50 dBm / -90 dBm') });
+  const airport = section('SPAirPortDataType', dict({ spairport_airport_interfaces: `<array>${dict({ spairport_current_network_information: current })}</array>` }));
+  const plist = (body) => `<?xml version="1.0"?>\n<plist version="1.0">\n<array>${body}</array>\n</plist>\n`;
+  const orig = exec.exec;
+  exec.exec = async (cmd) => ({ stdout: plist(cmd.includes('SPAirPort') ? net + airport : net), stderr: '' });
+  try {
+    assert.deepStrictEqual((await require('../dist/darwin/wifi-interfaces.js').wifiInterfaces()).map((w) => [w.id, w.iface]), [['WLAN', 'en0']]);
+    assert.deepStrictEqual((await require('../dist/darwin/wifi-connections.js').wifiConnections()).map((w) => [w.id, w.iface, w.channel]), [['WLAN', 'en0', 36]]);
+  } finally {
+    exec.exec = orig;
+  }
+});
+
+test('blockDevices: removable (macOS)', async () => {
+  const info = (id, removable) => `   Device Identifier:         ${id}\n   Device Node:               /dev/${id}\n   Whole:                     Yes\n   Device / Media Name:       X\n   Removable Media:           ${removable}\n`;
+  const r = onPlatform('darwin', { outputs: [['diskutil', `${info('disk0', 'Fixed')}**********\n\n${info('disk4', 'Removable')}**********\n\n`]] }, async ({ load }) => load('darwin/block-devices.js').blockDevices());
+  assert.deepStrictEqual(r.map((d) => [d.name, d.removable]), [['/dev/disk0', false], ['/dev/disk4', true]]);
+});
+
+test('wifiConnections: active access point, 6 GHz frequency (linux)', () => {
+  const ap = (active, bssid, chan, freq) => `ACTIVE:${active}\nSSID:Home\nBSSID:${bssid}\nMODE:Infra\nCHAN:${chan}\nFREQ:${freq} MHz\nSIGNAL:60\nSECURITY:WPA3\n`;
+  const outputs = [
+    ['wifi list', ap('no', 'AA:00:00:00:00:01', 36, 5180) + ap('yes', 'AA:00:00:00:00:02', 5, 5975)],
+    ['device show wlan0', 'GENERAL.DEVICE:wlan0\nGENERAL.CONNECTION:Home\n'],
+    ['iw dev', 'phy#0\n\tInterface wlan0\n\t\tifindex 3\n\t\taddr aa:bb:cc:dd:ee:ff\n']
+  ];
+  const r = onPlatform('linux', { outputs }, async ({ load }) => [await load('linux/wifi-connections.js').wifiConnections(), await load('linux/wifi-networks.js').wifiNetworks()]);
+  assert.deepStrictEqual(r.map((list) => list.map((w) => [w.bssid, w.channel, w.frequency])), [
+    [['aa:00:00:00:00:02', 5, 5975]],
+    [['aa:00:00:00:00:01', 36, 5180], ['aa:00:00:00:00:02', 5, 5975]]
+  ]);
+});
+
+test('wifiNetworks, wifiConnections: 6 GHz, one system_profiler run (macOS)', () => {
+  const dict = (values) => `<dict>${Object.entries(values).map(([key, value]) => `<key>${key}</key>${value}`).join('')}</dict>`;
+  const section = (type, item) => dict({ _SPCommandLineArguments: `<array><string>${type}</string></array>`, _items: `<array>${dict(item)}</array>` });
+  const wifi = (name, channel) => dict({ _name: `<string>${name}</string>`, spairport_network_channel: `<string>${channel}</string>`, spairport_signal_noise: '<string>-50 dBm / -90 dBm</string>' });
+  const iface = dict({ spairport_current_network_information: wifi('Home', '37 (6GHz, 160MHz)'), spairport_airport_other_local_wireless_networks: `<array>${wifi('A', '149 (6GHz, 80MHz)')}${wifi('B', '149 (5GHz, 80MHz)')}</array>` });
+  const net = section('SPNetworkDataType', { _name: '<string>Wi-Fi</string>', hardware: '<string>AirPort</string>', interface: '<string>en0</string>' });
+  const plist = `<?xml version="1.0"?>\n<plist version="1.0">\n<array>${net}${section('SPAirPortDataType', { spairport_airport_interfaces: `<array>${iface}</array>` })}</array>\n</plist>\n`;
+  const r = onPlatform('darwin', { outputs: [['system_profiler', plist]] }, async ({ load, calls }) => {
+    const [networks, connections] = await Promise.all([load('darwin/wifi-networks.js').wifiNetworks(), load('darwin/wifi-connections.js').wifiConnections()]);
+    return { networks: networks.map((w) => w.frequency), connections: connections.map((w) => w.frequency), calls: calls.length };
+  });
+  assert.deepStrictEqual(r, { networks: [6695, 5745], connections: [6135], calls: 1 });
+});
+
+test('wifiNetworks: SSID with ":", 6 GHz (windows)', () => {
+  const netsh = ['', 'SSID 1 : a:b', '    Network type : Infrastructure', '    Authentication : WPA3-Personal', '    Encryption : CCMP', '    BSSID 1 : aa:bb:cc:dd:ee:ff', '         Signal : 80%', '         Radio type : 802.11ax', '         Band : 6 GHz', '         Channel : 37', '         Basic rates : 6'];
+  const r = onPlatform('win32', { outputs: [['netsh', ['x', ...netsh].join('\r\n')]] }, async ({ load }) => load('windows/wifi-networks.js').wifiNetworks());
+  assert.deepStrictEqual(r.map((w) => [w.ssid, w.channel, w.frequency]), [['a:b', 37, 6135]]);
+});
+
+test('fsStats: no negative rates after unmount', () => {
+  Object.assign(filesys._fs_speed, { ms: Date.now() - 1000, bytes_read: 5000, bytes_write: 5000 });
+  const drop = filesys.calcFsSpeed(1000, 6000);
+  assert.deepStrictEqual([drop.rx, drop.rx_sec, drop.wx_sec, drop.tx_sec], [1000, null, null, null]);
+  filesys._fs_speed.ms = Date.now() - 1000;
+  assert.ok(filesys.calcFsSpeed(2000, 6000).rx_sec > 0);
+});
+
+test('users: login of today shortly after midnight', () => {
+  const r = onPlatform('darwin', {}, async ({ load }) => {
+    process.env.TZ = 'Asia/Tokyo';
+    const RealDate = Date;
+    global.Date = class extends RealDate {
+      constructor(...args) {
+        super(...(args.length ? args : ['2026-06-09T15:30:00Z']));
+      }
+    };
+    return ['Jun 10', 'Jun 11'].map(load('common/datetime.js').parseDateUnix);
+  });
+  assert.deepStrictEqual(r, ['2026-06-10', '2025-06-11']);
+});
+
+test('gpu: bus address with PCI domain (linux)', () => {
+  const outputs = [
+    ['dmidecode -t 9', '\tBus Address: 0000:01:00.0\n'],
+    ['lspci', '0000:01:00.0 VGA compatible controller: NVIDIA Corporation GA102 (rev a1)\n\tSubsystem: X\n'],
+    ['clinfo', '[NV/0] CL_DEVICE_TYPE CL_DEVICE_TYPE_GPU\n[NV/0] CL_DEVICE_VENDOR NVIDIA Corporation\n[NV/0] CL_DEVICE_NAME RTX 3080\n[NV/0] CL_DEVICE_PCI_BUS_ID_NV 1\n[NV/0] CL_DEVICE_PCI_SLOT_ID_NV 0\n[NV/0] CL_DEVICE_GLOBAL_MEM_SIZE 1073741824\n']
+  ];
+  const r = onPlatform('linux', { outputs }, async ({ load }) => load('linux/gpu.js').gpu());
+  assert.deepStrictEqual(r.map((g) => [g.busAddress, g.bus, g.vram]), [['01:00.0', 'PCIe', 1024]]);
+});
+
+test('gpu: power draw and limit of AMD and Intel GPUs (linux)', () => {
+  const hwmon = (card, values) => Object.entries(values).map(([name, value]) => [`/sys/class/drm/${card}/device/hwmon/hwmon${card.slice(4)}/${name}`, `${value}\n`]);
+  const files = Object.fromEntries([
+    ...hwmon('card0', { power1_average: 45000000, power1_cap: 220000000 }),
+    ...hwmon('card1', { power1_input: 60000000, power1_average: 50000000, power1_max: 190000000, power1_cap: 180000000 }),
+    ...hwmon('card2', { temp1_input: 40000 })
+  ]);
+  const r = onPlatform('linux', { files }, async ({ load }) => {
+    require('node:fs/promises').readlink = async (link) => `../../0000:0${link.match(/card(\d)/)[1]}:00.0`;
+    return load('linux/gpu.js').drmDevices();
+  });
+  assert.deepStrictEqual(r.map((d) => [d.busAddress, d.powerDraw, d.powerLimit]), [['00:00.0', 45, 220], ['01:00.0', 60, 190], ['02:00.0', null, null]]);
+});
+
+test('diskLayout: no zvols and eMMC boot partitions (linux)', () => {
+  const disk = (name) => ({ name, path: `/dev/${name}`, type: 'disk', size: 1000, model: null, mountpoint: null, label: null, fstype: null, parttype: null });
+  const lsblk = JSON.stringify({ blockdevices: ['vda', 'mmcblk0', 'mmcblk0boot0', 'zd16'].map(disk) });
+  const r = onPlatform('linux', { outputs: [['lsblk', lsblk]] }, async ({ load }) => load('linux/disk-layout.js').diskLayout());
+  assert.deepStrictEqual(r.map((d) => d.device), ['/dev/vda', '/dev/mmcblk0']);
+});
+
+test('cpu, cpuCache, cpuFlags: cache sizes, core counts (linux)', () => {
+  assert.deepStrictEqual(['32K', '1.5 MiB (3 instances)', '1 GiB', '32768', 'unknown size'].map(parse.parseCacheSize), [32768, 1572864, 1073741824, 32768, null]);
+  const run = (count, lscpu) =>
+    onPlatform('linux', { outputs: [['lscpu', lscpu], ['dmidecode', '']], files: { '/proc/cpuinfo': 'processor : 0\nflags : fpu vmx\n' } }, `async ({ load, os }) => {
+      os.cpus = () => Array(${count}).fill({ model: 'X', speed: 1000 });
+      const c = await load('linux/cpu.js').cpu();
+      return [c.physicalCores, c.performanceCores, c.efficiencyCores, c.cache.l2, (await load('linux/cpu-cache.js').cpuCache()).l2, c.flags];
+    }`);
+  const block = (threads, cores, sockets) => `Thread(s) per core: ${threads}\nCore(s) per socket: ${cores}\nSocket(s): ${sockets}\n`;
+  const l2 = 'L2 cache: 2.5 MiB (8 instances)\n';
+  // POWER9, big.LITTLE, hybrid x86, plain SMT
+  assert.deepStrictEqual(run(128, block(4, 16, 2) + l2), [32, 32, 0, 2621440, 2621440, 'fpu vmx']);
+  assert.deepStrictEqual(run(8, block(1, 4, 1) + block(1, 2, 2) + l2).slice(0, 3), [8, 8, 0]);
+  assert.deepStrictEqual(run(24, block(2, 16, 1) + l2).slice(0, 3), [16, 8, 8]);
+  assert.deepStrictEqual(run(16, block(2, 8, 1) + l2).slice(0, 3), [8, 8, 0]);
+});
+
+test('processes: ":" in arguments and process titles', () => {
+  const line = (pid, command) => `${pid} 1 0.0 0.1 20 1000 500 0 00:05 S ? root 00:00:00 ${command}\n`;
+  const ps = `PID PPID %CPU %MEM PRI VSZ RSS NI ELAPSED S TT USER TIME COMMAND\n${line(5, 'dbus-daemon --system --address=systemd:')}${line(6, 'redis-server *:6379')}${line(7, 'nginx: master process /usr/sbin/nginx')}`;
+  const r = onPlatform('darwin', { outputs: [['ps ', ps]] }, async ({ load }) => load('linux/processes.js').processes());
+  assert.deepStrictEqual(r.list.map((p) => [p.command, p.params]), [['dbus-daemon', '--system --address=systemd:'], ['redis-server', '*:6379'], ['nginx', '']]);
+});
+
+test('printer: default printer, model (linux)', () => {
+  const conf = '# CUPS v2.4.2\n<DefaultPrinter HP>\nPrinterId 1\nInfo HP Laser\n</DefaultPrinter>\n<Printer Brother>\nPrinterId 2\nInfo Brother\n</Printer>\n';
+  const r = onPlatform('linux', { outputs: [['conf', conf]] }, async ({ load }) => {
+    load('common/files.js').readFileMax = async () => (await load('common/exec.js').exec('conf')).stdout;
+    return load('linux/printer.js').printer();
+  });
+  assert.deepStrictEqual(r.map((p) => [p.name, p.model, p.default, p.engineVersion]), [['HP Laser', 'HP', true, '2.4.2'], ['Brother', 'Brother', false, '2.4.2']]);
+});
+
+test('services: special characters never reach PowerShell (windows)', () => {
+  const service = (name) => `Name      : ${name}\r\nCaption   : SQL\r\nStarted   : True\r\nStartMode : Auto\r\nProcessId : 7\r\n`;
+  const run = (names) =>
+    onPlatform('win32', { outputs: [['Win32_Service', `${service('MSSQL$SQLEXPRESS')}\r\n${service('Spooler')}`]] }, `async ({ load, calls }) => {
+      const list = await load('windows/services.js').services(${JSON.stringify(names)});
+      return [list.map((s) => [s.name, s.running]), calls[0]];
+    }`);
+  const [list, cmd] = run("MSSQL$SQLEXPRESS, x'$(calc)");
+  assert.deepStrictEqual(list, [['mssql$sqlexpress', true], ["x'$(calc)", false]]);
+  assert.strictEqual(cmd, 'Get-CimInstance Win32_Service | select Name,Caption,Started,StartMode,ProcessId | fl');
+  const [safe, safeCmd] = run('spooler');
+  assert.deepStrictEqual(safe, [['spooler', true]]);
+  assert.ok(safeCmd.includes("Name='spooler'"));
+  assert.deepStrictEqual(run('"spooler"')[0], [['spooler', true]]);
+});
+
+test('users: several sessions (windows)', () => {
+  const user = (name, id) => `user      : ${name}\r\ndomain    : PC\r\nsessionid : ${id}\r\n\r\n`;
+  const r = onPlatform('win32', { outputs: [['Win32_LogonSession', `#-#-#-##-#-#-#\r\n\r\n${user('anna', 1)}${user('anna', 1)}${user('ben', 2)}#-#-#-#`]] }, async ({ load }) => load('windows/users.js').users());
+  assert.deepStrictEqual(r.map((u) => [u.user, u.tty]), [['anna', '1'], ['ben', '2']]);
+  const query = ' USERNAME              SESSIONNAME        ID  STATE   IDLE TIME  LOGON TIME\r\n>anna                  console             1  Active      none   1/2/2027 8:00 AM\r\n anna                  rdp-tcp#3           2  Active          .   1/2/2027 9:00 AM\r\n anna                                      3  Disc            .   1/2/2027 9:00 AM\r\n';
+  const same = onPlatform('win32', { outputs: [['Win32_LogonSession', `#-#-#-##-#-#-#\r\n\r\n${user('anna', 1)}${user('anna', 2)}${user('anna', 3)}#-#-#-#\r\n${query}`]] }, async ({ load }) => load('windows/users.js').users());
+  assert.deepStrictEqual(same.map((u) => u.tty), ['console', 'rdp-tcp#3', '3']);
+});
+
+test('diskLayout: equal serial numbers, parallel calls (windows)', () => {
+  const drive = (i) => ({ Caption: `Disk ${i}`, Size: 1000, DeviceId: `\\\\.\\PHYSICALDRIVE${i}`, SerialNumber: 'S' });
+  const physical = [{ DeviceId: '1', BusType: 'USB', MediaType: 'SSD', FriendlyName: 'x', SerialNumber: 'S', Size: 1000 }, { DeviceId: '0', BusType: 'NVMe', MediaType: 'HDD', FriendlyName: 'y', SerialNumber: 'S', Size: 1000 }];
+  const outputs = [
+    ['Win32_DiskDrive', [drive(0), drive(1)]],
+    ['Get-PhysicalDisk', physical],
+    ['WHERE smartctl', 'C:\\smartctl.exe\r\n'],
+    ['smartctl --scan', '{"devices":[]}']
+  ];
+  const r = onPlatform('win32', { outputs }, async ({ load, calls }) => {
+    const exec = load('common/exec.js');
+    const orig = exec.exec;
+    exec.exec = async (cmd) => new Promise((resolve) => setTimeout(() => resolve(orig(cmd)), 20));
+    const { diskLayout } = load('windows/disk-layout.js');
+    const [disks] = await Promise.all([diskLayout(), diskLayout()]);
+    return [disks.map((d) => [d.device, d.interfaceType, d.type]), calls.filter((cmd) => cmd.includes('--scan')).length];
+  });
+  assert.deepStrictEqual(r, [[['\\\\.\\PHYSICALDRIVE0', 'NVMe', 'HD'], ['\\\\.\\PHYSICALDRIVE1', 'USB', 'SSD']], 2]);
+});
+
+test('dates independent of the Windows calendar', () => {
+  const fs = require('node:fs');
+  const dir = require('node:path').join(__dirname, '..', 'dist', 'windows');
+  const calls = fs.readdirSync(dir).filter((f) => f.endsWith('.js')).flatMap((f) => fs.readFileSync(`${dir}/${f}`, 'utf8').match(/ToString\(["']yyyy[^)]*\)/g) || []);
+  assert.strictEqual(calls.length, 4);
+  assert.ok(calls.every((call) => call.includes('InvariantCulture')));
+});
+
+test('networkInterfaces: global address before link local (linux)', () => {
+  const r = onPlatform('linux', {}, async ({ load, os }) => {
+    const address = (family, value) => ({ address: value, netmask: 'm', family, mac: 'aa:bb:cc:dd:ee:ff', internal: false });
+    os.networkInterfaces = () => ({
+      eth0: [address('IPv4', '169.254.1.1'), address('IPv4', '10.0.0.2'), address('IPv4', '10.0.0.3'), address('IPv6', 'fe80::1'), address('IPv6', '2001:db8::1')],
+      eth1: [address('IPv4', '169.254.1.2'), address('IPv6', 'fe80::2')]
+    });
+    return (await load('linux/network-interfaces.js').networkInterfaces('', true)).map((n) => [n.ip4, n.ip6]);
+  });
+  assert.deepStrictEqual(r, [['10.0.0.2', '2001:db8::1'], ['169.254.1.2', 'fe80::2']]);
+});
+
+test('networkInterfaces: first global address (windows)', () => {
+  const r = onPlatform('win32', {}, async ({ load, os }) => {
+    const address = (family, value) => ({ address: value, netmask: 'm', family, mac: 'aa:bb:cc:dd:ee:ff', internal: false });
+    os.networkInterfaces = () => ({ LAN: [address('IPv6', 'fe80::1'), address('IPv6', '2001:db8::1'), address('IPv4', '169.254.1.1'), address('IPv4', '10.0.0.2'), address('IPv4', '169.254.1.2')] });
+    return (await load('windows/network-interfaces.js').networkInterfaces('', true)).map((n) => [n.ip4, n.ip6]);
+  });
+  assert.deepStrictEqual(r, [['10.0.0.2', '2001:db8::1']]);
+});
+
+test('osInfo, uuid: sysctl output of OpenBSD and NetBSD', () => {
+  const run = (sep) =>
+    onPlatform('openbsd', { outputs: [['sysctl', ['kern.ostype', 'kern.osrelease', 'kern.hostuuid'].map((key, i) => `${key}${sep}${['OpenBSD', '7.6', 'AB-CD'][i]}`).join('\n')]] }, async ({ load }) => {
+      const os = await load('bsd/os-info.js').osInfo();
+      return [os.distro, os.release, os.serial, (await load('bsd/uuid.js').uuid()).os];
+    });
+  [': ', '=', ' = '].forEach((sep) => assert.deepStrictEqual(run(sep), ['OpenBSD', '7.6', 'AB-CD', 'ab-cd'], sep));
+});
+
+test('inetCheckSite: http on port 443', async () => {
+  const { checkWebsite } = require('../dist/common/internet.js');
+  assert.ok(!/not supported/.test((await checkWebsite('http://127.0.0.1:443/', 500)).message));
+});
+
+test('networkConnections: ss states and process names (linux)', () => {
+  const row = (state, users) => `tcp   ${state} 0      0      10.0.0.2:22      10.0.0.9:5000 ${users}\n`;
+  const ss = row('FIN-WAIT-1', '') + row('CLOSE-WAIT', 'users:(("tmux: server",pid=12,fd=3))') + row('ESTAB', 'users:(("Web Content",pid=13,fd=3),("x",pid=14,fd=3))');
+  const r = onPlatform('linux', { outputs: [['ss -tunap', ss]] }, async ({ load, calls }) => [await load('linux/network-connections.js').networkConnections(), calls.find((cmd) => cmd.includes('ss -tunap'))]);
+  assert.deepStrictEqual(r[0].map((c) => [c.state, c.process, c.pid]), [['FIN_WAIT1', '', null], ['CLOSE_WAIT', 'tmux', 12], ['ESTABLISHED', 'Web Content', 13]]);
+  assert.ok(r[1].includes('FIN-WAIT-1') && r[1].includes('FIN-WAIT-2'));
+});
+
+test('time: zone name with TZ set', () => {
+  const run = (tz) =>
+    onPlatform('linux', { outputs: [['date', 'EST\n-0500\nlrwxrwxrwx 1 root root 33 Jan 1 2026 /etc/localtime -> /usr/share/zoneinfo/Europe/Vienna\n']] }, `async ({ load }) => {
+      process.env.TZ = ${JSON.stringify(tz)};
+      return (await load('linux/time.js').nixTime()).timezoneName;
+    }`);
+  assert.deepStrictEqual(['America/New_York', ':America/New_York', '', ':/etc/localtime'].map(run).filter((_, i) => i !== 1), ['America/New_York', 'Europe/Vienna', 'Europe/Vienna']);
+  // not known to Intl
+  assert.strictEqual(typeof run('UTC0'), 'string');
+});
+
+test('battery: finishing charge, unknown remaining time (macOS)', () => {
+  const run = (state) =>
+    onPlatform('darwin', { outputs: [['ioreg', `"AppleRawMaxCapacity" = 5000\n"AppleRawCurrentCapacity" = 4900\n"TimeRemaining" = 65535\n -InternalBattery-0 (id=1)\t99%; ${state}; 0:10 remaining present: true\n`]] }, async ({ load }) => load('darwin/battery.js').battery()).map((b) => [b.isCharging, b.acConnected, b.timeRemaining]);
+  assert.deepStrictEqual(['finishing charge', 'discharging'].map(run), [[[true, true, null]], [[false, false, null]]]);
+});
+
+test('blockDevices: disk1 is not the parent of disk10 (macOS)', () => {
+  const info = (id, whole) => `   Device Identifier:         ${id}\n   Device Node:               /dev/${id}\n   Whole:                     ${whole}\n   Device / Media Name:       ${id}\n${whole === 'No' ? '   Partition Type:            Apple_APFS\n' : ''}`;
+  const ids = [['disk10', 'Yes'], ['disk1', 'Yes'], ['disk10s1', 'No'], ['disk1s1', 'No']];
+  const r = onPlatform('darwin', { outputs: [['diskutil', `${ids.map(([id, whole]) => info(id, whole)).join('**********\n\n')}**********\n\n`]] }, async ({ load }) => load('darwin/block-devices.js').blockDevices());
+  assert.deepStrictEqual(Object.fromEntries(r.map((d) => [d.name, d.device])), { '/dev/disk10': '/dev/disk10', '/dev/disk1': '/dev/disk1', '/dev/disk10s1': '/dev/disk10', '/dev/disk1s1': '/dev/disk1' });
+});
+
+test('networkConnections: CLOSED and SYN_RCVD (macOS)', () => {
+  const header = 'Active Internet connections (including servers)\nProto Recv-Q Send-Q  Local Address          Foreign Address        (state)      rhiwat  shiwat    pid   epid\n';
+  const row = (state) => `tcp4       0      0  10.0.0.2.22     10.0.0.9.5000   ${state}   131072  131072   77   0\n`;
+  const r = onPlatform('darwin', { outputs: [['netstat', header + ['CLOSED', 'SYN_RCVD', 'ESTABLISHED'].map(row).join('')], ['ps ', '77 sshd\n']] }, async ({ load }) => load('darwin/network-connections.js').networkConnections());
+  assert.deepStrictEqual(r.map((c) => [c.state, c.pid]), [['CLOSED', 77], ['SYN_RECV', 77], ['ESTABLISHED', 77]]);
+});
+
+test('inetLatency: russian ping output (windows)', () => {
+  const run = (line) => onPlatform('win32', { outputs: [['ping', `\r\nx\r\n    ${line}\r\n`]] }, async ({ load }) => load('windows/inet-latency.js').inetLatency('8.8.8.8'));
+  assert.deepStrictEqual(['Минимальное = 11мсек, Максимальное = 13 мсек, Среднее = 12 мсек', 'Minimum = 11ms, Maximum = 13ms, Average = 12ms'].map(run), [12, 12]);
+});
+
+test('npm: linked packages', () => {
+  const r = onPlatform('linux', { outputs: [['npm list', '/usr/lib\n├── @a/b@2.0.0 -> ./../@a/b\n├── mytool@1.2.0 -> ./../../src/mytool\n└── npm@11.0.0\n']] }, async ({ load }) => load('npm.js').npm());
+  assert.deepStrictEqual(r.map((p) => [p.name, p.version]), [['@a/b', '2.0.0'], ['mytool', '1.2.0'], ['npm', '11.0.0']]);
+});
+
+test('get(): boolean filter, brackets in the filter, parameter', async () => {
+  const all = await si.networkInterfaces();
+  const r = await si.get({ networkInterfaces: 'iface, internal | internal:true' });
+  assert.strictEqual(r.networkInterfaces.length, all.filter((n) => n.internal).length);
+  assert.deepStrictEqual(await si.get({ networkInterfaces: 'iface | iface:x (USB)' }), { networkInterfaces: [] });
+  const load = await si.get({ processLoad: '(node) proc | proc:node' });
+  assert.deepStrictEqual(load, { processLoad: [{ proc: 'node' }] });
+});
+
+test('vboxInfo: saved and paused machines', () => {
+  const vm = (state) => `Name:            vm\nUUID:            1\nState:           ${state}\n`;
+  const r = onPlatform('linux', { outputs: [['list vms', ['powered off', 'saved', 'paused', 'running'].map((s) => vm(`${s} (since 2026-01-02T03:04:05.000000000)`)).join('\n')]] }, async ({ load }) => load('vbox-info.js').vboxInfo());
+  assert.deepStrictEqual(r.map((v) => [v.running, v.stopped, v.stoppedSince > 0]), [...Array(3).fill([false, '2026-01-02T03:04:05.000000000', true]), [true, '', false]]);
+});
+
+test('virtual interface: Hyper-V MAC, GPU of Compute Module 5', async () => {
+  assert.strictEqual(require('../dist/common/network.js').testVirtualNic('x', 'x', '00:15:5d:01:02:03'), true);
+  const gpu = onPlatform('linux', { files: { '/proc/cpuinfo': 'Hardware : BCM2712\nRevision : c04180\nSerial : 1\n' } }, async ({ load }) => load('common/raspberry.js').getRpiGpu());
+  assert.strictEqual(gpu, 'VideoCore VII');
+});
+
 (async () => {
   let failed = 0;
   for (const { name, fn } of tests) {

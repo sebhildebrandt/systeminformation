@@ -5,11 +5,13 @@ import { DMI_PATH, readSysfs } from '../common/files';
 import type { UuidData } from '../common/types';
 import { diskLayout } from './disk-layout';
 
+export const machineId = async () => ((await readSysfs('/var/lib/dbus/machine-id')) || (await readSysfs('/etc/machine-id'))).toLowerCase();
+
 export const uuid = async () => {
   await nextTick();
   const defaults: UuidData = initUUID;
   try {
-    const os = ((await readSysfs('/var/lib/dbus/machine-id')) || (await readSysfs('/etc/machine-id'))).toLowerCase();
+    const os = await machineId();
     let hardware = (await readSysfs('/sys/class/dmi/id/product_uuid')).toLowerCase();
     const systemuuid = (await readSysfs(`${DMI_PATH}/product_uuid`)).toLowerCase();
     if (!hardware) {

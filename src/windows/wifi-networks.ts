@@ -37,11 +37,11 @@ export const wifiNetworks = async () => {
           const wpaStr = (ssidLines[3].split(':').pop() || '').trim();
 
           result.push({
-            ssid: (ssidLines[0].split(':').pop() || '').trim(),
+            ssid: ssidLines[0].split(':').slice(1).join(':').trim(),
             bssid,
             mode: '',
             channel: channel || null,
-            frequency: wifiFrequencyFromChannel(channel),
+            frequency: wifiFrequencyFromChannel(channel, /: 6 GHz/.test(bssidPart)),
             signalLevel: wifiDBFromQuality(quality),
             quality: quality ? parseInt(quality, 10) : null,
             security: securityStr ? [securityStr] : [],

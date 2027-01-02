@@ -6,6 +6,8 @@ import type { NetworkInterfaceData, NetworkStatsData } from './types';
 
 export type DnsConfig = { global: string[]; links: { [iface: string]: string[] } };
 
+export const isLinkLocal = (ip: string) => /^(169\.254\.|fe80:)/i.test(ip);
+
 // plain addresses only: 1.1.1.1:53#name, [fe80::1]:53%eth0 -> 1.1.1.1, fe80::1
 export const cleanDnsServers = (values: string[]) => [
   ...new Set(
@@ -63,7 +65,11 @@ export const wifiQualityFromDB = (db: number | string) => {
   return Math.min(result, 100);
 };
 
-export const wifiFrequencyFromChannel = (channel: number) => {
+// 6 GHz reuses the channel numbers of 2.4 and 5 GHz
+export const wifiFrequencyFromChannel = (channel: number, is6GHz = false) => {
+  if (is6GHz && channel) {
+    return 5950 + 5 * channel;
+  }
   return Object.keys(wifiFrequencies).includes(String(channel)) ? wifiFrequencies[channel] : null;
 };
 
@@ -109,7 +115,7 @@ export const testVirtualNic = (iface: string, ifaceName: string, mac: string) =>
     '00:0F:4B',
     '00:13:07',
     '00:13:BE',
-    '00:15:5d',
+    '00:15:5D',
     '00:16:3E',
     '00:1C:42',
     '00:21:F6',

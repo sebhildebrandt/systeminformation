@@ -3,7 +3,7 @@ import { getValue, nextTick, toInt } from '../common';
 import { DARWIN, MAX_BUFFER_SIZE } from '../common/const';
 import { exec, execFile, shareInflight } from '../common/exec';
 import { cloneObj } from '../common/index';
-import { cleanDnsServers, type DnsConfig, filterDefaultInterface, readResolvConf, testVirtualNic } from '../common/network';
+import { cleanDnsServers, type DnsConfig, filterDefaultInterface, isLinkLocal, readResolvConf, testVirtualNic } from '../common/network';
 import { isPrototypePolluted, mathMin, sanitizeShellString } from '../common/security';
 import type { NetworkInterfaceData } from '../common/types';
 import { networkInterfaceDefault } from './network-interface-default';
@@ -245,43 +245,23 @@ const scanInterfaces = async (interfaces: any): Promise<NetworkInterfaceData[]> 
   try {
     const [nics, defaultInterface, gateways, vendors, dns] = await Promise.all([getBsdNics(), networkInterfaceDefault(), getBsdGateways(), getBsdNicVendors(), getDnsServers()]);
     for (const nic of nics) {
-      let ip4link = '';
-      let ip4linksubnet = '';
-      let ip6link = '';
-      let ip6linksubnet = '';
       nic.ip4 = '';
       nic.ip6 = '';
 
       (interfaces[nic.iface] || []).forEach((details: any) => {
         if (details.family === 'IPv4' || details.family === 4) {
-          if (!nic.ip4 && !nic.ip4.match(/^169.254/i)) {
+          if (!nic.ip4 || (isLinkLocal(nic.ip4) && !isLinkLocal(details.address))) {
             nic.ip4 = details.address;
             nic.ip4subnet = details.netmask;
           }
-          if (nic.ip4.match(/^169.254/i)) {
-            ip4link = details.address;
-            ip4linksubnet = details.netmask;
-          }
         }
         if (details.family === 'IPv6' || details.family === 6) {
-          if (!nic.ip6 && !nic.ip6.match(/^fe80::/i)) {
+          if (!nic.ip6 || (isLinkLocal(nic.ip6) && !isLinkLocal(details.address))) {
             nic.ip6 = details.address;
             nic.ip6subnet = details.netmask;
           }
-          if (nic.ip6.match(/^fe80::/i)) {
-            ip6link = details.address;
-            ip6linksubnet = details.netmask;
-          }
         }
       });
-      if (!nic.ip4 && ip4link) {
-        nic.ip4 = ip4link;
-        nic.ip4subnet = ip4linksubnet;
-      }
-      if (!nic.ip6 && ip6link) {
-        nic.ip6 = ip6link;
-        nic.ip6subnet = ip6linksubnet;
-      }
 
       let ifaceSanitized = '';
       const s = isPrototypePolluted() ? '---' : sanitizeShellString(nic.iface);

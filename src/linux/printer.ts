@@ -15,17 +15,17 @@ const parseLinuxCupsHeader = (lines: string[]) => {
   return result;
 };
 
-const parseLinuxCupsPrinter = (lines: string[]): PrinterData => {
+const parseLinuxCupsPrinter = (lines: string[], isDefault: boolean): PrinterData => {
   const printerId = getValue(lines, 'PrinterId', ' ');
   return {
     id: printerId ? parseInt(printerId, 10) : null,
     name: getValue(lines, 'Info', ' '),
-    model: lines.length > 0 && lines[0] ? lines[0].split(' ')[0] : '',
+    model: lines.length > 0 && lines[0] ? lines[0].split(' ')[0].replace(/>$/, '') : '',
     uri: getValue(lines, 'DeviceURI', ' '),
     uuid: getValue(lines, 'UUID', ' '),
     status: getValue(lines, 'State', ' '),
     local: getValue(lines, 'Location', ' ').toLowerCase().startsWith('local'),
-    default: null,
+    default: isDefault,
     shared: getValue(lines, 'Shared', ' ').toLowerCase().startsWith('yes'),
     engine: null,
     engineVersion: null
@@ -51,11 +51,11 @@ const parseLinuxLpstatPrinter = (lines: string[], id: number): PrinterData => {
 export const printer = async () => {
   await nextTick();
   const result: PrinterData[] = [];
-  // printers.conf
-  const parts = (await readFileMax('/etc/cups/printers.conf')).split('<Printer ');
+  // printers.conf: header, then marker of the default printer and body per printer
+  const parts = (await readFileMax('/etc/cups/printers.conf')).split(/<(Default)?Printer /);
   const printerHeader = parseLinuxCupsHeader(parts[0].split('\n'));
-  for (let i = 1; i < parts.length; i++) {
-    const printers = parseLinuxCupsPrinter(parts[i].split('\n'));
+  for (let i = 1; i < parts.length; i += 2) {
+    const printers = parseLinuxCupsPrinter(parts[i + 1].split('\n'), Boolean(parts[i]));
     if (printers.name) {
       printers.engine = 'CUPS';
       printers.engineVersion = printerHeader.cupsVersion;

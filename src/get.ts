@@ -4,6 +4,8 @@ import * as functions from './index';
 // aggregate / control functions must not be callable through get()
 const blocked = ['get', 'observe', 'getStaticData', 'getDynamicData', 'getAllData', 'powerShellStart', 'powerShellRelease', 'diskSpeed', 'inetSpeed'];
 
+const leadingParams = /^\s*\(([^)]*)\)/;
+
 const pickKeys = (element: any, keyList: string[]) => {
   if (keyList.length === 1 && (keyList[0] === '*' || keyList[0] === 'all')) {
     return element;
@@ -22,11 +24,8 @@ const pickResult = (data: any, value: string) => {
   if (value === '*' || value === 'all') {
     return data;
   }
-  let keys = value;
+  let keys = value.replace(leadingParams, '');
   let filterParts: string[] = [];
-  if (keys.indexOf(')') >= 0) {
-    keys = (keys.split(')')[1] || '').trim();
-  }
   if (keys.indexOf('|') >= 0) {
     // split at the first ':' only - MAC / IPv6 addresses, times or 'eth0:1' contain ':' themselves
     const filter = (keys.split('|')[1] || '').trim();
@@ -51,8 +50,8 @@ const pickResult = (data: any, value: string) => {
             if (val === parseFloat(filterValue)) {
               partialArray.push(partialRes);
             }
-          } else if (typeof val === 'string') {
-            if (val.toLowerCase() === filterValue.toLowerCase()) {
+          } else if (typeof val === 'string' || typeof val === 'boolean') {
+            if (String(val).toLowerCase() === filterValue.toLowerCase()) {
               partialArray.push(partialRes);
             }
           }
@@ -75,7 +74,7 @@ export const get = async (valueObject: { [key: string]: string }): Promise<{ [ke
   const data = await Promise.all(
     keys.map((func) => {
       const value = valueObject[func];
-      const params = value.substring(value.lastIndexOf('(') + 1, value.lastIndexOf(')'));
+      const params = value.match(leadingParams)?.[1];
       // a failing function yields an empty result for its key only
       try {
         return Promise.resolve(params ? lib[func](params) : lib[func]()).catch(() => null);

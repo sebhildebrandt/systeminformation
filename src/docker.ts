@@ -371,7 +371,6 @@ export const dockerContainerStats = async (containerIds: string | string[] = '*'
   await nextTick();
   const containerArray = await getContainerIds(containerIds);
   const result: DockerContainerStatsData[] = [];
-  // console.log(containerArray);
   const workload = [];
   for (const containerId of containerArray) {
     workload.push(dockerContainerStatsSingle(containerId.trim()));

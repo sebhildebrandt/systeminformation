@@ -146,6 +146,10 @@ const parseLine = async (line: string): Promise<ProcessesProcessData | null> => 
     } else {
       if (p4 > 0 && (p3 === -1 || p3 > 3)) {
         command = fullcommand.split(' ')[0];
+        // "name: text" is a process title, any other ':' belongs to the arguments
+        if (!command.endsWith(':')) {
+          params = fullcommand.substring(command.length).trim();
+        }
         command = command.replace(/:/g, '');
       } else {
         // try to figure out where parameter starts

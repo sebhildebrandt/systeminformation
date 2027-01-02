@@ -141,7 +141,7 @@ export const parseDateUnix = (dtStr: string) => {
   let dt = new Date().toISOString().slice(0, 10);
   try {
     dt = `${new Date().getFullYear()}-${(`0${'JANFEBMARAPRMAYJUNJULAUGSEPOCTNOVDEC'.indexOf(dtMon.toUpperCase()) / 3 + 1}`).slice(-2)}-${(`0${dtDay}`).slice(-2)}`;
-    if (new Date(dt) > new Date()) {
+    if (new Date(`${dt}T00:00:00`) > new Date()) {
       dt = `${new Date().getFullYear() - 1}-${(`0${'JANFEBMARAPRMAYJUNJULAUGSEPOCTNOVDEC'.indexOf(dtMon.toUpperCase()) / 3 + 1}`).slice(-2)}-${(`0${dtDay}`).slice(-2)}`;
     }
   } catch {}

@@ -5,11 +5,15 @@ import { wifiDBFromQuality, wifiQualityFromDB } from '../common/network';
 import { sanitizeShellString } from '../common/security';
 import type { WifiNetworkData } from '../common/types';
 
-export const getWifiNetworkListNmi = async () => {
+export const getWifiNetworkListNmi = async (activeFirst = false) => {
   const result: WifiNetworkData[] = [];
   try {
     const { stdout } = await exec('LC_ALL=C.UTF-8 nmcli -t -m multiline --fields active,ssid,bssid,mode,chan,freq,signal,security,wpa-flags,rsn-flags device wifi list 2>/dev/null', execOptsLinux);
-    const parts = stdout.toString().split('ACTIVE:').splice(1);
+    let parts = stdout.toString().split('ACTIVE:').splice(1);
+    if (activeFirst) {
+      const isActive = (part: string) => part.startsWith('yes');
+      parts = [...parts.filter(isActive), ...parts.filter((part) => !isActive(part))];
+    }
     parts.forEach((part: string) => {
       part = `ACTIVE:${part}`;
       const lines = part.split('\n');

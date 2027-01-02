@@ -26,7 +26,12 @@ export const vboxInfo = async (): Promise<VboxInfoData[]> => {
           }
         }
       } catch {}
-      const stoppedSinceString = !running ? state.replace('powered off (since', '').replace(')', '').trim() : '';
+      const stoppedSinceString = !running
+        ? state
+            .replace(/^.*\(since/, '')
+            .replace(')', '')
+            .trim()
+        : '';
       let stoppedSince = 0;
       try {
         if (!running) {

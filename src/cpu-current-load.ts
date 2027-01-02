@@ -112,6 +112,8 @@ export const cpuCurrentLoad = async (): Promise<CurrentLoadData> => {
   const loads = loadavg().map((x) => x / oscpu().length);
   let avgLoad = parseFloat(Math.max(...loads).toFixed(2));
   const pressure = LINUX ? await readPressure('cpu') : null;
+  // read before the state is touched - a concurrent call would use a half filled state
+  const procStat = LINUX ? (await readFileLines('/proc/stat')).filter((line) => /^cpu\d/.test(line)) : [];
   let result: CurrentLoadData = {
     avgLoad: 0,
     pressure,
@@ -160,27 +162,16 @@ export const cpuCurrentLoad = async (): Promise<CurrentLoadData> => {
     _corecount = cpus?.length ? cpus.length : 0;
 
     // linux: try to get other cpu stats
-    if (LINUX) {
-      try {
-        const lines = (await readFileLines('/proc/stat')).filter((line) => line.startsWith('cpu'));
-        if (lines.length > 1) {
-          lines.shift();
-          if (lines.length === cpus.length) {
-            for (let i = 0; i < lines.length; i++) {
-              const parts = lines[i].split(' ');
-              if (parts.length >= 10) {
-                // /proc/stat counts in USER_HZ (fixed at 100 for the proc ABI), os.cpus() in ms
-                const iowait = parseFloat(parts[5]) || 0;
-                const steal = parseFloat(parts[8]) || 0;
-                const guest = parseFloat(parts[9]) || 0;
-                cpus[i].times.iowait = iowait * JIFFY_MS;
-                cpus[i].times.steal = steal * JIFFY_MS;
-                cpus[i].times.guest = guest * JIFFY_MS;
-              }
-            }
-          }
+    if (procStat.length === cpus.length) {
+      for (let i = 0; i < procStat.length; i++) {
+        const parts = procStat[i].split(' ');
+        if (parts.length >= 10) {
+          // /proc/stat counts in USER_HZ (fixed at 100 for the proc ABI), os.cpus() in ms
+          cpus[i].times.iowait = (parseFloat(parts[5]) || 0) * JIFFY_MS;
+          cpus[i].times.steal = (parseFloat(parts[8]) || 0) * JIFFY_MS;
+          cpus[i].times.guest = (parseFloat(parts[9]) || 0) * JIFFY_MS;
         }
-      } catch {}
+      }
     }
 
     for (let i = 0; i < _corecount; i++) {
@@ -204,8 +195,9 @@ export const cpuCurrentLoad = async (): Promise<CurrentLoadData> => {
       const tmpSteal = _cpus?.[i]?.steal ? _cpus[i].steal : 0;
       const tmpGuest = _cpus?.[i]?.guest ? _cpus[i].guest : 0;
       _cpus[i] = cpu;
-      _cpus[i].totalTick = _cpus[i].user + _cpus[i].sys + _cpus[i].nice + _cpus[i].irq + _cpus[i].steal + _cpus[i].guest + _cpus[i].idle;
-      _cpus[i].totalLoad = _cpus[i].user + _cpus[i].sys + _cpus[i].nice + _cpus[i].irq + _cpus[i].steal + _cpus[i].guest;
+      // guest is already part of user; iowait counts as time but is not load - the cpu is waiting, not busy
+      _cpus[i].totalLoad = _cpus[i].user + _cpus[i].sys + _cpus[i].nice + _cpus[i].irq + _cpus[i].steal;
+      _cpus[i].totalTick = _cpus[i].totalLoad + _cpus[i].idle + (_cpus[i].iowait || 0);
       _cpus[i].currentTick = _cpus[i].totalTick - tmpTick;
       _cpus[i].load = _cpus[i].totalLoad - tmpLoad;
       _cpus[i].loadUser = _cpus[i].user - tmpUser;
@@ -237,9 +229,8 @@ export const cpuCurrentLoad = async (): Promise<CurrentLoadData> => {
       cores[i].rawLoadSteal = _cpus[i].loadSteal;
       cores[i].rawLoadGuest = _cpus[i].loadGuest;
     }
-    // iowait belongs into the denominator but is not load - the cpu is waiting, not busy
-    const totalTick = totalUser + totalSystem + totalNice + totalIrq + totalSteal + totalGuest + totalIdle + totalIowait;
-    const totalLoad = totalUser + totalSystem + totalNice + totalIrq + totalSteal + totalGuest;
+    const totalLoad = totalUser + totalSystem + totalNice + totalIrq + totalSteal;
+    const totalTick = totalLoad + totalIdle + totalIowait;
     const currentTick = totalTick - _current_cpu.tick || 1;
     if (WINDOWS) {
       const busyCores = ((totalLoad - _current_cpu.load) / currentTick) * _corecount;

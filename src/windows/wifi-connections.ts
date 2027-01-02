@@ -49,7 +49,7 @@ export const wifiConnections = async () => {
           ssid,
           bssid,
           channel: channel,
-          frequency: channel ? wifiFrequencyFromChannel(channel) : null,
+          frequency: channel ? wifiFrequencyFromChannel(channel, /: 6 GHz/.test(part)) : null,
           type,
           security,
           signalLevel,

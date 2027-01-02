@@ -114,6 +114,14 @@ export const plistParser = (xmlStr: string, items = true) => {
   }
 };
 
+// takes several seconds - wifiNetworks() and wifiConnections() share one run
+export const airportProfile = async () => {
+  const { stdout } = await shareInflight('airportProfile', () => exec('system_profiler SPNetworkDataType SPAirPortDataType -xml 2>/dev/null'));
+  const sections: any = plistParser(stdout.toString(), false);
+  const items = (type: string) => (sections[0]._SPCommandLineArguments.includes(type) ? sections[0] : sections[1])._items;
+  return { services: items('SPNetworkDataType'), interfaces: items('SPAirPortDataType')[0].spairport_airport_interfaces };
+};
+
 const plistParse = (xmlStr: string, items: boolean) => {
   const tags = ['array', 'dict', 'key', 'string', 'integer', 'date', 'real', 'data', 'boolean', 'arrayEmpty'];
   const startStr = '<plist version';

@@ -12,11 +12,13 @@ export const nixTime = async () => {
     if (timezone.startsWith('+') || timezone.startsWith('-')) {
       timezone = 'GMT';
     }
+    // date follows TZ, /etc/localtime does not
+    const useTZ = /^:?[^:/]/.test(process.env.TZ || '');
     return {
       current: Date.now(),
       uptime: uptime(),
       timezone: lines[1] ? timezone + lines[1] : timezone,
-      timezoneName: lines[2] && lines[2].indexOf('/zoneinfo/') > 0 ? lines[2].split('/zoneinfo/')[1] || '' : ''
+      timezoneName: useTZ ? Intl.DateTimeFormat().resolvedOptions().timeZone || '' : lines[2] && lines[2].indexOf('/zoneinfo/') > 0 ? lines[2].split('/zoneinfo/')[1] || '' : ''
     };
   } catch {
     return null;

@@ -108,12 +108,13 @@ export const drmDevices = async (drmPath = '/sys/class/drm'): Promise<DrmMetrics
         hwmon.map((node) => `${node}/temp1_input`),
         1000
       ),
+      // amdgpu: some cards only report an average, the limit is named power1_cap
       powerDraw: await readSysfsNumber(
-        hwmon.map((node) => `${node}/power1_input`),
+        ['power1_input', 'power1_average'].flatMap((name) => hwmon.map((node) => `${node}/${name}`)),
         1000000
       ),
       powerLimit: await readSysfsNumber(
-        hwmon.map((node) => `${node}/power1_max`),
+        ['power1_max', 'power1_cap'].flatMap((name) => hwmon.map((node) => `${node}/${name}`)),
         1000000
       ),
       clockCore: clockCore !== null ? clockCore : parseAmdClock(await readSysfs(`${devicePath}/pp_dpm_sclk`))
@@ -283,7 +284,8 @@ const parseLinesLinuxControllers = async (lines: string[]) => {
     }
     if ('' !== line.trim()) {
       if (' ' !== line[0] && '\t' !== line[0]) {
-        // first line of new entry
+        // first line of new entry, lspci prints the domain if there is more than one
+        line = line.replace(/^0000:/, '');
         const isExternal = pciIDs.indexOf(line.split(' ')[0]) >= 0;
         let vgapos = line.toLowerCase().indexOf(' vga ');
         const _3dcontrollerpos = line.toLowerCase().indexOf('3d controller');
@@ -310,10 +312,6 @@ const parseLinesLinuxControllers = async (lines: string[]) => {
             };
           }
 
-          const pciIDCandidate = line.split(' ')[0];
-          if (/[\da-fA-F]{2}:[\da-fA-F]{2}\.[\da-fA-F]/.test(pciIDCandidate)) {
-            currentController.busAddress = pciIDCandidate;
-          }
           isGraphicsController = true;
           const endpos = line.search(/\[[0-9a-f]{4}:[0-9a-f]{4}]|$/);
           const parts = line.substring(vgapos, endpos).split(':');

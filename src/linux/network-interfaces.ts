@@ -7,7 +7,7 @@ import { initNetworkInterface } from '../common/defaults';
 import { exec, execFile, execSecure, shareInflight } from '../common/exec';
 import { fileExists, readFileLines, readSysfs, readSysfsMany } from '../common/files';
 import { cloneObj } from '../common/index';
-import { cleanDnsServers, type DnsConfig, filterDefaultInterface, readResolvConf, testVirtualNic } from '../common/network';
+import { cleanDnsServers, type DnsConfig, filterDefaultInterface, isLinkLocal, readResolvConf, testVirtualNic } from '../common/network';
 import { isSafePathSegment, sanitizeString } from '../common/security';
 import type { NetworkInterfaceData, PciData } from '../common/types';
 import { networkInterfaceDefault } from './network-interface-default';
@@ -360,42 +360,21 @@ const scanInterfaces = async (interfaces: any): Promise<NetworkInterfaceData[]> 
       let ieee8021xState = '';
       let type = '';
 
-      let ip4link = '';
-      let ip4linksubnet = '';
-      let ip6link = '';
-      let ip6linksubnet = '';
-
       const ifaceName = dev;
       for (const details of interfaces[dev] || ([] as any)) {
         if (details.family === 'IPv4' || details.family === 4) {
-          if (!ip4 && !ip4.match(/^169.254/i)) {
+          if (!ip4 || (isLinkLocal(ip4) && !isLinkLocal(details.address))) {
             ip4 = details.address;
             ip4subnet = details.netmask;
           }
-          if (ip4.match(/^169.254/i)) {
-            ip4link = details.address;
-            ip4linksubnet = details.netmask;
-          }
         }
         if (details.family === 'IPv6' || details.family === 6) {
-          if (!ip6 && !ip6.match(/^fe80::/i)) {
+          if (!ip6 || (isLinkLocal(ip6) && !isLinkLocal(details.address))) {
             ip6 = details.address;
             ip6subnet = details.netmask;
           }
-          if (ip6.match(/^fe80::/i)) {
-            ip6link = details.address;
-            ip6linksubnet = details.netmask;
-          }
         }
         mac = details.mac;
-      }
-      if (!ip4 && ip4link) {
-        ip4 = ip4link;
-        ip4subnet = ip4linksubnet;
-      }
-      if (!ip6 && ip6link) {
-        ip6 = ip6link;
-        ip6subnet = ip6linksubnet;
       }
 
       const ifaceDevName = dev.split(':')[0].trim();
@@ -436,7 +415,7 @@ const scanInterfaces = async (interfaces: any): Promise<NetworkInterfaceData[]> 
       } catch {}
       duplex = getValue(lines, 'duplex');
       mtu = toInt(getValue(lines, 'mtu'));
-      let myspeed = toInt(getValue(lines, 'speed'));
+      let myspeed = parseInt(getValue(lines, 'speed'), 10);
       speed = Number.isNaN(myspeed) ? null : myspeed;
 
       const wirelessspeed = getValue(lines, 'tx bitrate');

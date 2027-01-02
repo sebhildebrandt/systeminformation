@@ -1,7 +1,7 @@
 import { readdir, readFile } from 'node:fs/promises';
-import { DARWIN, execOptsLinux, execOptsWin, FREEBSD, LINUX, NETBSD, WINDOWS } from './const';
+import { execOptsLinux, execOptsWin, WINDOWS } from './const';
 import { initDiskIo, initFsBlockDevice, initFsStats } from './defaults';
-import { exec, execSecure } from './exec';
+import { exec, execSecure, shareInflight } from './exec';
 import { cloneObj, decodeHexEscapes, getValue, sortByKey, toInt, unique } from './index';
 import { isSafePathSegment } from './security';
 import type { DiskLayoutData, DisksIOData, DisksIODeviceData, FsBlockDevicesData, SmartData } from './types';
@@ -61,7 +61,9 @@ export const zfsDatasets = async () => {
   return { byMount, byName };
 };
 
-export const smartMonToolsInstalled = async () => {
+export const smartMonToolsInstalled = () => shareInflight('smartMonTools', findSmartMonTools);
+
+const findSmartMonTools = async () => {
   if (_smartMonToolsInstalled !== null) {
     return _smartMonToolsInstalled;
   }
@@ -78,13 +80,6 @@ export const smartMonToolsInstalled = async () => {
     } catch {
       _smartMonToolsInstalled = false;
     }
-  }
-  if (LINUX || DARWIN || FREEBSD || NETBSD) {
-    try {
-      const { stdout } = await exec('which smartctl 2>/dev/null');
-      const pathArray = stdout.split('\r\n');
-      _smartMonToolsInstalled = pathArray.length > 0;
-    } catch {}
   }
   return _smartMonToolsInstalled;
 };
@@ -112,9 +107,12 @@ export const calcFsSpeed = (rx: number, wx: number) => {
     result.wx = wx;
     result.tx = result.rx + result.wx;
     result.ms = Date.now() - _fs_speed.ms;
-    result.rx_sec = (result.rx - _fs_speed.bytes_read) / (result.ms / 1000);
-    result.wx_sec = (result.wx - _fs_speed.bytes_write) / (result.ms / 1000);
-    result.tx_sec = result.rx_sec + result.wx_sec;
+    // the totals drop when a disk is unmounted - no rate for that interval
+    if (rx >= _fs_speed.bytes_read && wx >= _fs_speed.bytes_write) {
+      result.rx_sec = (result.rx - _fs_speed.bytes_read) / (result.ms / 1000);
+      result.wx_sec = (result.wx - _fs_speed.bytes_write) / (result.ms / 1000);
+      result.tx_sec = result.rx_sec + result.wx_sec;
+    }
     _fs_speed.rx_sec = result.rx_sec;
     _fs_speed.wx_sec = result.wx_sec;
     _fs_speed.tx_sec = result.tx_sec;
@@ -392,6 +390,10 @@ export const raidMatchLinux = async (data: FsBlockDevicesData[]) => {
           continue;
         }
         const stdout = await execSecure('mdadm', ['--export', '--detail', `/dev/${element.name}`], { timeout: 5000 });
+        // mdadm needs root - keep the values of lsblk
+        if (!stdout) {
+          continue;
+        }
         const lines = stdout.split('\n');
         const mdData = decodeMdabmData(lines);
 

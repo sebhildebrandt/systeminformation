@@ -21,7 +21,7 @@ const parseBatteryObject = (data: string): BatteryData[] => {
       percent = parseFloat(parts2[1].trim().replace(/%/g, ''));
     }
   }
-  const isCharging = parts?.[1] ? parts[1].trim() === 'charging' : getValue(lines, 'ischarging', '=').toLowerCase() === 'yes';
+  const isCharging = parts?.[1] ? /^(charging|finishingcharge)$/.test(parts[1].trim()) : getValue(lines, 'ischarging', '=').toLowerCase() === 'yes';
   const acConnected = parts?.[1] ? parts[1].trim() !== 'discharging' : false;
 
   const voltage = parseInt(`0${getValue(lines, 'voltage', '=')}`, 10) / 1000.0;
@@ -47,7 +47,9 @@ const parseBatteryObject = (data: string): BatteryData[] => {
     type = 'Li-ion';
     percent = percent !== null ? percent : Math.round((100.0 * currentCapacity) / maxCapacity);
     if (!isCharging) {
-      timeRemaining = parseInt(`0${getValue(lines, 'TimeRemaining', '=')}`, 10);
+      const minutes = parseInt(`0${getValue(lines, 'TimeRemaining', '=')}`, 10);
+      // 65535: not calculated yet
+      timeRemaining = minutes === 65535 ? null : minutes;
     }
   }
 

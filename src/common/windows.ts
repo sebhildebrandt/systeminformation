@@ -2,6 +2,7 @@ import { spawn } from 'node:child_process';
 import { fileExists } from '../common/files';
 import { EXEC_CWD, WINDIR, WINDOWS } from './const';
 import { shareInflight } from './exec';
+import { toInt } from './index';
 import { bluetoothVendors, usbVendor } from './mappings';
 
 // ----------------------------------------------------------------------------
@@ -484,3 +485,12 @@ export const hidConnection = (deviceId: string): string => {
   }
   return '';
 };
+
+// IPv4 default routes of `netstat -r`, lowest metric (= used by Windows) first
+export const parseDefaultRoutes = (stdout: string) =>
+  stdout
+    .split('\n')
+    .map((line) => line.trim().split(/\s+/))
+    .filter((parts) => parts.length >= 5 && parts.join(' ').includes('0.0.0.0 0.0.0.0') && !/[a-zA-Z]/.test(parts.join('')))
+    .map((parts) => ({ gateway: parts[parts.length - 3], ip: parts[parts.length - 2], metric: toInt(parts[parts.length - 1]) }))
+    .sort((a, b) => a.metric - b.metric);

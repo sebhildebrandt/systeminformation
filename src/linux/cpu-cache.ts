@@ -2,6 +2,7 @@ import { cloneObj, nextTick } from '../common';
 import { execOptsLinux } from '../common/const';
 import { initCpuCacheResult } from '../common/defaults';
 import { exec } from '../common/exec';
+import { parseCacheSize } from '../common/parse';
 
 export const cpuCache = async () => {
   await nextTick();
@@ -12,16 +13,16 @@ export const cpuCache = async () => {
     lines.forEach((line: string) => {
       const parts = line.split(':');
       if (parts[0].toUpperCase().indexOf('L1D CACHE') !== -1) {
-        result.l1d = parseInt(parts[1].trim(), 10) * (parts[1].indexOf('M') !== -1 ? 1024 * 1024 : parts[1].indexOf('K') !== -1 ? 1024 : 1);
+        result.l1d = parseCacheSize(parts[1]);
       }
       if (parts[0].toUpperCase().indexOf('L1I CACHE') !== -1) {
-        result.l1i = parseInt(parts[1].trim(), 10) * (parts[1].indexOf('M') !== -1 ? 1024 * 1024 : parts[1].indexOf('K') !== -1 ? 1024 : 1);
+        result.l1i = parseCacheSize(parts[1]);
       }
       if (parts[0].toUpperCase().indexOf('L2 CACHE') !== -1) {
-        result.l2 = parseInt(parts[1].trim(), 10) * (parts[1].indexOf('M') !== -1 ? 1024 * 1024 : parts[1].indexOf('K') !== -1 ? 1024 : 1);
+        result.l2 = parseCacheSize(parts[1]);
       }
       if (parts[0].toUpperCase().indexOf('L3 CACHE') !== -1) {
-        result.l3 = parseInt(parts[1].trim(), 10) * (parts[1].indexOf('M') !== -1 ? 1024 * 1024 : parts[1].indexOf('K') !== -1 ? 1024 : 1);
+        result.l3 = parseCacheSize(parts[1]);
       }
     });
     return result;

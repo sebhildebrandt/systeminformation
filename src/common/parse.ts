@@ -105,6 +105,9 @@ export const calcProcStatLinux = (line: string, all: number, _cpu_old: ProcessCp
   };
 };
 
+// name: value (FreeBSD, macOS), name=value (OpenBSD), name = value (NetBSD)
+export const sysctlLines = (stdout: string): string[] => stdout.split('\n').map((line) => line.replace(/^([\w.]+)\s*=\s*/, '$1: '));
+
 export const cleanDefaults = (str: string): string => {
   const cmpStr = str.toLowerCase();
   if (cmpStr.indexOf('o.e.m.') === -1 && cmpStr.indexOf('default string') === -1 && cmpStr !== 'default' && cmpStr !== 'not specified') {
@@ -119,8 +122,17 @@ export const parseDmiSize = (value: string): number => {
   return match ? parseInt(match[1], 10) * 1024 ** ' kmgtp'.indexOf(match[2].toLowerCase()) : 0;
 };
 
-export const kFactor = (str: string): number => {
-  return str.indexOf('K') !== -1 ? 1024 : 1;
+// cache size as printed by lscpu in bytes: "32K", "1.5 MiB (3 instances)", "unknown size"
+export const parseCacheSize = (value: string): number | null => {
+  const match = value.match(/([\d.]+)\s*([KMG]?)/i);
+  return match ? Math.round(parseFloat(match[1]) * 1024 ** ' KMG'.indexOf(match[2].toUpperCase() || ' ')) : null;
+};
+
+// lscpu prints one block per core type (ARM big.LITTLE)
+export const lscpuPhysicalCores = (lines: string[]): number => {
+  const values = (name: string) => lines.filter((line) => line.trim().toLowerCase().startsWith(name)).map((line) => toInt(line.split(':')[1]));
+  const sockets = values('socket(s)');
+  return values('core(s) per socket').reduce((sum, cores, i) => sum + cores * (sockets[i] || 1), 0);
 };
 
 export const splitByNumber = (str: string) => {

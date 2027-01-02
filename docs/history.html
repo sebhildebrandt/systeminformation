@@ -56,6 +56,11 @@
             </thead>
             <tbody>
               <tr>
+                <th scope="row">6.8.2</th>
+                <td>2027-01-02</td>
+                <td><code>gpu()</code> fixed missing <code>powerDraw</code> and <code>powerLimit</code> for AMD GPUs (linux), bug fixes in many functions (wrong or missing values, edge cases, parallel calls, localized systems), code refactoring and optimizations, code cleanup (all platforms)</td>
+              </tr>
+              <tr>
                 <th scope="row">6.8.1</th>
                 <td>2027-01-01</td>
                 <td><code>usb()</code> fixed missing devices, blanks in <code>name</code> and <code>vendor</code> (macOS), <code>diskLayout()</code> fixed <code>type</code> and <code>interfaceType</code> of SATA disks (macOS), added <code>serialNum</code> for USB disks (macOS 26 and newer), <code>smartStatus</code> is now always <code>Ok</code> instead of <code>OK</code> and <code>Predicted Failure</code> instead of <code>failing</code>, fixed <code>vendor</code> and <code>name</code> of USB disks (macOS), fixed empty values in system data (macOS)</td>

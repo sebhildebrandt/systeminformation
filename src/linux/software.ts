@@ -116,7 +116,7 @@ export const software = async (): Promise<SoftwareData[]> => {
     // biome-ignore lint/suspicious/noTemplateCurlyInString: dpkg-query format string, not a template
     run("dpkg-query -W -f='${db:Status-Abbrev}\\t${Package}\\t${Version}\\t${Architecture}\\t${binary:Summary}\\n' 2>/dev/null"),
     run("rpm -qa --qf '%{NAME}\\t%{VERSION}-%{RELEASE}\\t%{ARCH}\\t%{INSTALLTIME}\\t%{SUMMARY}\\n' 2>/dev/null"),
-    run('pacman -Qi 2>/dev/null'),
+    run('LC_ALL=C pacman -Qi 2>/dev/null'),
     run('snap list 2>/dev/null'),
     run('flatpak list --columns=name,application,version,arch 2>/dev/null')
   ]);

@@ -3,6 +3,7 @@ import { getCodepage } from '../common/codepage';
 import { initOsInfo } from '../common/defaults';
 import { execSave } from '../common/exec';
 import { getLogoFile } from '../common/mappings';
+import { sysctlLines } from '../common/parse';
 
 // newest package manager activity = last time the system was updated
 const getLastUpdate = async (): Promise<Date | null> => {
@@ -24,7 +25,7 @@ export const osInfo = async () => {
   await nextTick();
   const defaults = await initOsInfo();
   const { stdout } = await execSave('sysctl kern.ostype kern.osrelease kern.osrevision kern.hostuuid machdep.bootmethod kern.geom.confxml');
-  const lines = stdout.toString().split('\n');
+  const lines = sysctlLines(stdout);
   const distro = getValue(lines, 'kern.ostype');
   const logofile = getLogoFile(distro);
   const release = getValue(lines, 'kern.osrelease').split('-')[0];

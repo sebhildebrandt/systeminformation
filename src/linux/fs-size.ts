@@ -85,7 +85,7 @@ const parseNixFsSize = (lines: string[]) => {
         // the raid profile - report the usable size, like `use` has always been computed (#883)
         const size = fsType === 'btrfs' ? used + available : toInt(match[withType ? 3 : 2]) * 1024;
         const use = parseFloat((100.0 * (used / (used + available))).toFixed(2));
-        const rw = osMounts && Object.keys(osMounts).length > 0 ? osMounts[fs] || false : null;
+        const rw = osMounts && Object.keys(osMounts).length > 0 ? osMounts[LINUX ? mount : fs] || false : null;
         if (!data.find((el) => el.fs === fs && el.type === fsType && el.mount === mount)) {
           data.push({
             fs,
@@ -107,6 +107,8 @@ const parseNixFsSize = (lines: string[]) => {
 
 // /proc/mounts escapes spaces, tabs and backslashes in octal
 const unescapeMount = (value: string) => value.replace(/\\(\d{3})/g, (_, octal) => String.fromCharCode(parseInt(octal, 8)));
+
+const isMountedRw = (parts: string[]) => parts[3].split(',').includes('rw');
 
 // statfs() exposes f_bsize, but f_blocks is counted in f_frsize units, which node does not
 // expose. Both are equal on local filesystems; FUSE and network mounts report an optimal
@@ -154,8 +156,6 @@ const linuxFsSize = async (drives: string[]): Promise<{ entries: FsSizeData[]; c
   if (!mounts.length) {
     return { entries: [], complete: false };
   }
-  // rw stays null ("unknown") when no mount could be classified at all
-  const osMountsKnown = Object.keys(osMounts).length > 0;
   for (const line of mounts) {
     const parts = line.split(' ');
     if (parts.length < 4) {
@@ -196,7 +196,7 @@ const linuxFsSize = async (drives: string[]): Promise<{ entries: FsSizeData[]; c
           available,
           use: parseFloat((100.0 * (used / (used + available))).toFixed(2)),
           mount,
-          rw: osMountsKnown ? osMounts[fs] || false : null,
+          rw: isMountedRw(parts),
           ...inodeUsage(stats.files, stats.ffree)
         },
         trusted: statfsSafeTypes.includes(type)
@@ -286,9 +286,6 @@ export const fsSize = async (drives: string[]) => {
   let lines: string[] = [];
   let linuxEntries: FsSizeData[] = [];
   let dfOpts: any = execOptsLinux;
-  macOsDisks = [];
-  macOsFsTypes = new Map();
-  osMounts = Object.create(null);
 
   if (DARWIN) {
     cmd = 'df -kP';
@@ -298,6 +295,9 @@ export const fsSize = async (drives: string[]) => {
         return !line.startsWith('/') && line.indexOf(':') > 0;
       });
       ({ stdout } = await exec('mount', execOptsLinux));
+      // reset and fill without await in between - concurrent calls share these maps
+      macOsFsTypes = new Map();
+      osMounts = Object.create(null);
       stdout.split('\n').forEach((line) => {
         // mount output: "<fs> on <mountpoint> (<type>, <options>)" — fs may contain spaces
         const fs = line.split(' on ')[0];
@@ -312,21 +312,13 @@ export const fsSize = async (drives: string[]) => {
     } catch {}
   }
   if (LINUX) {
-    for (const line of await readFileLines('/proc/mounts')) {
-      if (!line.startsWith('/')) {
-        continue;
-      }
-      const fs = unescapeMount(line.split(' ')[0]);
-      osMounts[fs] = osMounts[fs] || false;
-      if (line.indexOf('/snap/') === -1) {
-        osMounts[fs] = line.toLowerCase().indexOf('rw,') >= 0 || line.toLowerCase().indexOf(' rw ') >= 0;
-      }
-    }
     const { entries, complete } = await linuxFsSize(drives);
     if (complete) {
       return await applyZfsUsage(entries);
     }
     linuxEntries = entries;
+    const mounts = (await readFileLines('/proc/mounts')).map((line) => line.split(' ')).filter((parts) => parts.length >= 4);
+    osMounts = Object.fromEntries(mounts.map((parts) => [unescapeMount(parts[1]), isMountedRw(parts)]));
     // fallback for mounts statfs() cannot size reliably
     // exec: the timeout has to kill df itself, not only the shell
     cmd = 'export LC_ALL=C.UTF-8; exec df -kPTx squashfs';
@@ -337,6 +329,7 @@ export const fsSize = async (drives: string[]) => {
       cmd = FREEBSD ? 'df -kPT' : 'df -kP';
       ({ stdout } = await exec('mount', execOptsLinux));
       bsdMountTypes = Object.create(null);
+      osMounts = Object.create(null);
       stdout.split('\n').forEach((line) => {
         const fs = line.split(' on ')[0];
         osMounts[fs] = line.toLowerCase().indexOf('read-only') === -1;

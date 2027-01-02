@@ -17,7 +17,7 @@ export const cpuFlags = async () => {
     if (!result) {
       stdout = (await readFile('/proc/cpuinfo')).toString();
       const lines = stdout.toString().split('\n');
-      result = getValue(lines, 'features', ':', true).toLowerCase();
+      result = (getValue(lines, 'flags', ':', true) || getValue(lines, 'features', ':', true)).toLowerCase();
       return result;
     } else {
       return result;

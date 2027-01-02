@@ -8,7 +8,8 @@ export const npm = async (): Promise<NpmData[]> => {
   lines.forEach((element) => {
     const lineSplit = element.split(/[─-]{2} /); // unix `── `, windows `-- `
     if (lineSplit.length > 1) {
-      const packageSplit = lineSplit[1].trim().split('@');
+      // linked packages: name@1.0.0 -> ./path
+      const packageSplit = lineSplit[1].split(' -> ')[0].trim().split('@');
       const version = packageSplit.pop() || '';
       result.push({
         name: packageSplit.join('@'),

@@ -10,7 +10,7 @@ export const wifiInterfaces = async () => {
   try {
     const { stdout } = await exec('system_profiler SPNetworkDataType -xml');
     const networkData: any = plistParser(stdout);
-    wifiData = Array.isArray(networkData) ? networkData.filter((item: any) => item?._name === 'Wi-Fi') : [];
+    wifiData = Array.isArray(networkData) ? networkData.filter((item: any) => item?.hardware === 'AirPort') : [];
   } catch {}
 
   if (wifiData.length >= 1) {
@@ -18,7 +18,7 @@ export const wifiInterfaces = async () => {
     const mac = wifiData[0].Ethernet?.['MAC Address'] ? wifiData[0].Ethernet['MAC Address'] : '';
     const model = wifiData[0].hardware || '';
     result.push({
-      id: 'Wi-Fi',
+      id: wifiData[0]._name || 'Wi-Fi',
       iface: networkInterface,
       networkInterface,
       model,

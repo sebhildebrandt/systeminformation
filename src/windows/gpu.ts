@@ -13,7 +13,7 @@ const parseLinesWindowsControllers = (sections: any[], vections: any[], location
         const matchingDeviceId = getValue(lines, 'MatchingDeviceId').match(/PCI\\(VEN_[0-9A-F]{4})&(DEV_[0-9A-F]{4})(?:&(SUBSYS_[0-9A-F]{8}))?(?:&(REV_[0-9A-F]{2}))?/i);
         if (matchingDeviceId) {
           const quadWordmemorySize = toInt(getValue(lines, 'HardwareInformation.qwMemorySize'));
-          if (!Number.isNaN(quadWordmemorySize)) {
+          if (quadWordmemorySize) {
             let deviceId = `${matchingDeviceId[1].toUpperCase()}&${matchingDeviceId[2].toUpperCase()}`;
             if (matchingDeviceId[3]) {
               deviceId += `&${matchingDeviceId[3].toUpperCase()}`;

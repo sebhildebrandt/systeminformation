@@ -14,11 +14,9 @@ export const inetLatency = async (host?: string) => {
     if (stdout) {
       const lines = stdout.toString().split('\r\n').splice(1);
       lines.forEach((line: string) => {
-        if ((line.toLowerCase().match(/ms/g) || []).length === 3) {
-          const l = line.replace(/ +/g, ' ').split(' ');
-          if (l.length > 6) {
-            result = parseFloat(l[l.length - 1]);
-          }
+        // minimum, maximum, average - with a cyrillic unit on Russian systems
+        if ((line.toLowerCase().match(/ms|мс/g) || []).length === 3) {
+          result = parseFloat(line.split('=').pop() || '');
         }
       });
     }

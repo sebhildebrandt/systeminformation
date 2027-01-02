@@ -25,7 +25,7 @@ export const networkConnections = async (): Promise<NetworkConnectionData[]> => 
   const result: NetworkConnectionData[] = [];
 
   const cmd = 'netstat -natvln | head -n2; netstat -natvln | grep "tcp4\\|tcp6\\|udp4\\|udp6"';
-  const states = 'ESTABLISHED|SYN_SENT|SYN_RECV|FIN_WAIT1|FIN_WAIT_1|FIN_WAIT2|FIN_WAIT_2|TIME_WAIT|CLOSE|CLOSE_WAIT|LAST_ACK|LISTEN|CLOSING|UNKNOWN'.split('|');
+  const states = 'ESTABLISHED|SYN_SENT|SYN_RECV|SYN_RCVD|CLOSED|FIN_WAIT1|FIN_WAIT_1|FIN_WAIT2|FIN_WAIT_2|TIME_WAIT|CLOSE|CLOSE_WAIT|LAST_ACK|LISTEN|CLOSING|UNKNOWN'.split('|');
   let { stdout, stderr } = await execSave(cmd, { maxBuffer: MAX_BUFFER_SIZE });
   const netstat = stdout;
   const neterr = stderr;
@@ -71,7 +71,7 @@ export const networkConnections = async (): Promise<NetworkConnectionData[]> => 
           peerip = peeraddress.join('.');
         }
         const hasState = states.indexOf(lineParts[5]) >= 0;
-        const connstate = hasState ? lineParts[5] : 'UNKNOWN';
+        const connstate = hasState ? lineParts[5].replace('SYN_RCVD', 'SYN_RECV') : 'UNKNOWN';
         let pidField = '';
         if (lineParts[lineParts.length - 9] && lineParts[lineParts.length - 9].indexOf(':') >= 0) {
           pidField = lineParts[lineParts.length - 9].split(':')[1];

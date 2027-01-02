@@ -39,7 +39,8 @@ const matchDevicesMac = (data: FsBlockDevicesData[]): FsBlockDevicesData[] => {
     result = result.map((blockdevice) => {
       if (blockdevice.type.startsWith('part') || blockdevice.type.startsWith('disk') || blockdevice.type.startsWith('virtual')) {
         devices.forEach((element: any) => {
-          if (blockdevice.name.startsWith(element.name)) {
+          // disk1 is not the parent of disk10
+          if (blockdevice.name.startsWith(element.name) && !/^\d/.test(blockdevice.name.slice(element.name.length))) {
             blockdevice.device = element.device;
           }
         });
@@ -80,7 +81,7 @@ const parseDarwinDevices = (stdout: string): FsBlockDevicesData[] => {
         uuid: getValue(lines, 'Volume UUID', ':', true),
         physical,
         type: deviceType,
-        removable: getValue(lines, 'Removable Media', ':', true) === 'Yes',
+        removable: getValue(lines, 'Removable Media', ':', true) === 'Removable',
         model: getValue(lines, 'Device / Media Name', ':', true),
         group: '',
         device: ''

@@ -37,7 +37,7 @@ export const battery = async (): Promise<BatteryData[]> => {
     let currentCapacity = Math.round((toInt(`0${getValue(lines, 'POWER_SUPPLY_CHARGE_NOW', '=')}`) / 1000.0) * (voltage || 1));
     if (!maxCapacity) {
       maxCapacity = toInt(`0${getValue(lines, 'POWER_SUPPLY_ENERGY_FULL', '=', true, true)}`) / 1000.0;
-      designedCapacity = (toInt(`0${getValue(lines, 'POWER_SUPPLY_ENERGY_FULL_DESIGN', '=', true, true)}`) / 1000.0) | maxCapacity;
+      designedCapacity = toInt(`0${getValue(lines, 'POWER_SUPPLY_ENERGY_FULL_DESIGN', '=', true, true)}`) / 1000.0 || maxCapacity;
       currentCapacity = toInt(`0${getValue(lines, 'POWER_SUPPLY_ENERGY_NOW', '=')}`) / 1000.0;
     }
     let percent = toInt(`0${getValue(lines, 'POWER_SUPPLY_CAPACITY', '=')}`);
